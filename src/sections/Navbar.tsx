@@ -29,7 +29,7 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
           Soro Falibeta
         </a>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
           <button onClick={onToggleTheme} aria-label={themeLabel} className="icon-btn">
             <ThemeIcon className="w-5 h-5" />
           </button>
@@ -38,7 +38,7 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
           </button>
         </div>
 
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-5">
           {NAV_LINKS.map(link => (
             <a key={link} href={`#${link}`} aria-current={activeSection === link ? 'true' : undefined}
               className={`nav-link ${activeSection === link ? 'nav-link-active' : ''}`}>
@@ -50,15 +50,18 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
             className="text-sm font-semibold text-slate hover:text-ink transition-colors">
             {otherLang.short}
           </button>
-          <button onClick={onToggleTheme} aria-label={themeLabel} className="icon-btn -mr-2">
+          <button onClick={onToggleTheme} aria-label={themeLabel} className="icon-btn">
             <ThemeIcon className="w-4.5 h-4.5" />
           </button>
+          <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf" className="btn-primary !py-2 !px-4">
+            {t('nav.cv')}
+          </a>
         </div>
       </div>
 
       {/* Mobile drawer */}
       {isMenuOpen && (
-        <div className="md:hidden border-t border-rule px-4 py-3">
+        <div className="lg:hidden border-t border-rule px-4 py-3">
           {NAV_LINKS.map(link => (
             <a key={link} href={`#${link}`} onClick={toggleMenu}
               className={`block py-2.5 text-base ${activeSection === link ? 'font-semibold text-ink' : 'text-slate'}`}>
@@ -69,6 +72,9 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
             className="block w-full text-left py-2.5 mt-1 border-t border-rule text-base text-slate">
             {otherLang.label}
           </button>
+          <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf" className="btn-primary w-full mt-3">
+            {t('nav.cv')}
+          </a>
         </div>
       )}
     </nav>

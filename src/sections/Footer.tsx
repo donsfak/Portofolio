@@ -5,17 +5,25 @@ export function Footer() {
   const { t } = useTranslation();
 
   return (
-    <footer className="border-t border-rule">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+    <footer className="band-ink">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col md:flex-row md:items-end justify-between gap-8">
         <div>
-          <p className="font-bold">Soro Falibeta</p>
-          <p className="mt-1 text-sm text-slate">{t('footer.description')}</p>
+          <p className="text-4xl md:text-5xl font-extrabold tracking-tight [font-stretch:78%] [font-variation-settings:'wdth'_78]">
+            Soro Falibeta
+          </p>
+          <p className="mt-2 text-band-mute">{t('footer.description')}</p>
         </div>
-        <div className="flex gap-1 -ml-2 sm:ml-0">
-          <SocialLinks linkClassName="icon-btn" />
+        <div className="flex flex-wrap items-center gap-4">
+          <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf"
+            className="inline-flex items-center px-5 py-3 rounded-md bg-marker text-marker-ink text-sm font-semibold hover:opacity-90 transition-opacity">
+            {t('nav.cv')}
+          </a>
+          <span className="flex gap-1">
+            <SocialLinks linkClassName="inline-flex p-2 rounded-md text-band-mute hover:text-band-ink hover:bg-white/10 transition-colors" />
+          </span>
         </div>
       </div>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 text-2xs text-mute">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-band-rule text-2xs text-band-mute">
         © {new Date().getFullYear()} Soro Falibeta. {t('footer.rights')} {t('footer.builtWith')}
       </div>
     </footer>

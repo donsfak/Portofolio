@@ -10,7 +10,8 @@ import { About } from './sections/About';
 import { Experience } from './sections/Experience';
 import { Projects } from './sections/Projects';
 import { Skills } from './sections/Skills';
-import { Services } from './sections/Services';
+import { KeyFigures } from './sections/KeyFigures';
+import { Method } from './sections/Method';
 import { Contact } from './sections/Contact';
 import { Footer } from './sections/Footer';
 
@@ -87,13 +88,14 @@ function App() {
 
       <main id="main">
         <Hero />
+        <KeyFigures />
         <About />
-        <Experience />
         <Projects />
+        <Method />
+        <Experience />
         <Skills />
         <Certifications />
         <GithubStats theme={theme} />
-        <Services />
         <Contact />
       </main>
 

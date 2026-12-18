@@ -14,14 +14,17 @@ function ProjectCard({ project, featured = false, onScreenshots }: CardProps) {
   const l = useLocalized();
 
   return (
-    <article className={`panel overflow-hidden flex flex-col ${featured ? 'md:grid md:grid-cols-12' : ''}`}>
-      <div className={`bg-paper border-b border-rule ${featured ? 'md:col-span-7 md:border-b-0 md:border-r' : ''}`}>
+    <article className={`group panel overflow-hidden flex flex-col transition-colors hover:border-ink ${featured ? 'md:grid md:grid-cols-12 border-2 border-ink' : ''}`}>
+      <div className={`overflow-hidden border-b border-rule ${featured ? 'bg-white md:col-span-7 md:border-b-0 md:border-r flex items-center' : 'bg-band'}`}>
         <img src={project.image} alt="" loading="lazy"
-          className={`w-full object-contain p-3 ${featured ? 'aspect-video md:aspect-auto md:h-full' : 'aspect-video'}`} />
+          className={`w-full transition-transform duration-500 group-hover:scale-[1.02] ${featured ? 'object-contain p-4 md:p-6' : 'aspect-video object-cover object-top'}`} />
       </div>
 
       <div className={`p-6 flex-1 flex flex-col ${featured ? 'md:col-span-5 md:p-8' : ''}`}>
-        <h3 className={`font-bold tracking-tight ${featured ? 'text-2xl md:text-3xl' : 'text-xl'}`}>{l(project.title)}</h3>
+        <h3 className={`font-extrabold tracking-tight ${featured ? 'text-3xl md:text-4xl' : 'text-2xl'}`}>{l(project.title)}</h3>
+        {project.metric && (
+          <p className="mt-3 font-semibold"><span className="marked">{l(project.metric)}</span></p>
+        )}
         <p className={`mt-3 text-slate flex-1 ${featured ? 'text-body' : 'text-sm leading-relaxed'}`}>{l(project.description)}</p>
 
         <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">

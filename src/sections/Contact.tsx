@@ -138,94 +138,96 @@ export function Contact() {
   const fieldProps = { onInput: recheck, onBlur };
 
   return (
-    <section id="contact" className="section-container">
-      <div className="section-head">
-        <h2 className="section-heading">{t('contact.title')}</h2>
-      </div>
-
-      <div className="grid md:grid-cols-12 gap-10 md:gap-8">
-        <div className="md:col-span-5">
-          <p className="text-2xl font-bold tracking-tight leading-snug max-w-[22ch]">{t('contact.subtitle')}</p>
-          <p className="mt-4 text-body text-slate max-w-[45ch]">{t('contact.description')}</p>
-
-          <dl className="mt-8 divide-y divide-rule border-y border-rule text-sm">
-            {[
-              { term: t('contact.form.email'), value: EMAIL,    href: `mailto:${EMAIL}` },
-              { term: t('contact.phone'),     value: PHONE,    href: `tel:${PHONE.replace(/\s+/g, '')}` },
-              { term: t('about.location'),    value: LOCATION },
-              { term: 'LinkedIn',             value: 'falibeta-soro', href: LINKEDIN_URL },
-              { term: 'GitHub',               value: 'donsfak',       href: GITHUB_URL },
-            ].map(({ term, value, href }) => (
-              <div key={term} className="py-3 grid grid-cols-[6.5rem_1fr] gap-4">
-                <dt className="text-mute">{term}</dt>
-                <dd className="font-medium min-w-0 break-words">
-                  {href
-                    ? <a href={href} className="text-link" {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{value}</a>
-                    : value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+    <section id="contact" className="band-marker">
+      <div className="section-container">
+        <div className="section-head">
+          <h2 className="section-heading">{t('contact.title')}</h2>
         </div>
 
-        <div className="md:col-span-7">
-          {formState === 'success' ? (
-            <div role="status" className="panel p-8 md:p-10">
-              <CheckCircle2 className="w-8 h-8 text-success" aria-hidden="true" />
-              <h3 className="mt-4 text-2xl font-bold tracking-tight">{t('contact.successTitle')}</h3>
-              <p className="mt-2 text-body text-slate">{t('contact.successDesc')}</p>
-              <button onClick={reset} className="btn-secondary mt-6">{t('contact.sendAnother')}</button>
-            </div>
-          ) : (
-            <form ref={formRef} noValidate onSubmit={handleFormSubmit} className="panel p-6 md:p-8 space-y-5">
-              <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true"
-                className="absolute opacity-0 -z-10 h-0 w-0 pointer-events-none" />
+        <div className="grid md:grid-cols-12 gap-10 md:gap-8">
+          <div className="md:col-span-5">
+            <p className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight max-w-[18ch]">{t('contact.subtitle')}</p>
+            <p className="mt-4 text-body text-slate max-w-[45ch]">{t('contact.description')}</p>
 
-              {/* Announced once per submit attempt; the field messages carry the detail */}
-              <div aria-live="polite">
-                {attempted && errorCount > 0 && (
-                  <p className="flex items-start gap-2 p-3 rounded-md bg-danger-soft text-danger text-sm font-medium">
+            <dl className="mt-8 divide-y divide-rule border-y border-rule text-sm">
+              {[
+                { term: t('contact.form.email'), value: EMAIL,    href: `mailto:${EMAIL}` },
+                { term: t('contact.phone'),     value: PHONE,    href: `tel:${PHONE.replace(/\s+/g, '')}` },
+                { term: t('about.location'),    value: LOCATION },
+                { term: 'LinkedIn',             value: 'falibeta-soro', href: LINKEDIN_URL },
+                { term: 'GitHub',               value: 'donsfak',       href: GITHUB_URL },
+              ].map(({ term, value, href }) => (
+                <div key={term} className="py-3 grid grid-cols-[6.5rem_1fr] gap-4">
+                  <dt className="text-mute">{term}</dt>
+                  <dd className="font-medium min-w-0 break-words">
+                    {href
+                      ? <a href={href} className="text-link" {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{value}</a>
+                      : value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="md:col-span-7">
+            {formState === 'success' ? (
+              <div role="status" className="panel border-2 border-ink p-8 md:p-10 shadow-offset">
+                <CheckCircle2 className="w-8 h-8 text-success" aria-hidden="true" />
+                <h3 className="mt-4 text-2xl font-bold tracking-tight">{t('contact.successTitle')}</h3>
+                <p className="mt-2 text-body text-slate">{t('contact.successDesc')}</p>
+                <button onClick={reset} className="btn-secondary mt-6">{t('contact.sendAnother')}</button>
+              </div>
+            ) : (
+              <form ref={formRef} noValidate onSubmit={handleFormSubmit} className="panel border-2 border-ink p-6 md:p-8 space-y-5 shadow-offset">
+                <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true"
+                  className="absolute opacity-0 -z-10 h-0 w-0 pointer-events-none" />
+
+                {/* Announced once per submit attempt; the field messages carry the detail */}
+                <div aria-live="polite">
+                  {attempted && errorCount > 0 && (
+                    <p className="flex items-start gap-2 p-3 rounded-md bg-danger-soft text-danger text-sm font-medium">
+                      <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                      {t('contact.form.errors.summary', { count: errorCount })}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <FormField name="from_name" label={t('contact.form.name')} error={errors.from_name} errorText={errorText(errors.from_name)}>
+                    {a11y => <input type="text" name="from_name" autoComplete="name" className="form-input" placeholder={t('contact.form.namePlaceholder')} maxLength={100} required {...a11y} {...fieldProps} />}
+                  </FormField>
+                  <FormField name="from_email" label={t('contact.form.email')} error={errors.from_email} errorText={errorText(errors.from_email)}>
+                    {a11y => <input type="email" name="from_email" autoComplete="email" inputMode="email" className="form-input" placeholder={t('contact.form.emailPlaceholder')} maxLength={150} required {...a11y} {...fieldProps} />}
+                  </FormField>
+                </div>
+
+                <FormField name="subject" label={t('contact.form.subject')} error={errors.subject} errorText={errorText(errors.subject)}>
+                  {a11y => <input type="text" name="subject" className="form-input" placeholder={t('contact.form.subjectPlaceholder')} maxLength={150} required {...a11y} {...fieldProps} />}
+                </FormField>
+
+                <FormField name="message" label={t('contact.form.message')} error={errors.message} errorText={errorText(errors.message)}>
+                  {a11y => <textarea name="message" className="form-textarea" rows={6} placeholder={t('contact.form.messagePlaceholder')} minLength={MESSAGE_MIN} maxLength={3000} required {...a11y} {...fieldProps} />}
+                </FormField>
+
+                {formState === 'error' && (
+                  <p role="alert" className="flex items-start gap-2 p-3 rounded-md bg-danger-soft text-danger text-sm">
                     <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
-                    {t('contact.form.errors.summary', { count: errorCount })}
+                    {t('contact.errorDesc', { email: EMAIL })}
                   </p>
                 )}
-              </div>
 
-              <div className="grid sm:grid-cols-2 gap-5">
-                <FormField name="from_name" label={t('contact.form.name')} error={errors.from_name} errorText={errorText(errors.from_name)}>
-                  {a11y => <input type="text" name="from_name" autoComplete="name" className="form-input" placeholder={t('contact.form.namePlaceholder')} maxLength={100} required {...a11y} {...fieldProps} />}
-                </FormField>
-                <FormField name="from_email" label={t('contact.form.email')} error={errors.from_email} errorText={errorText(errors.from_email)}>
-                  {a11y => <input type="email" name="from_email" autoComplete="email" inputMode="email" className="form-input" placeholder={t('contact.form.emailPlaceholder')} maxLength={150} required {...a11y} {...fieldProps} />}
-                </FormField>
-              </div>
-
-              <FormField name="subject" label={t('contact.form.subject')} error={errors.subject} errorText={errorText(errors.subject)}>
-                {a11y => <input type="text" name="subject" className="form-input" placeholder={t('contact.form.subjectPlaceholder')} maxLength={150} required {...a11y} {...fieldProps} />}
-              </FormField>
-
-              <FormField name="message" label={t('contact.form.message')} error={errors.message} errorText={errorText(errors.message)}>
-                {a11y => <textarea name="message" className="form-textarea" rows={6} placeholder={t('contact.form.messagePlaceholder')} minLength={MESSAGE_MIN} maxLength={3000} required {...a11y} {...fieldProps} />}
-              </FormField>
-
-              {formState === 'error' && (
-                <p role="alert" className="flex items-start gap-2 p-3 rounded-md bg-danger-soft text-danger text-sm">
-                  <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
-                  {t('contact.errorDesc', { email: EMAIL })}
-                </p>
-              )}
-
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <button type="submit" disabled={formState === 'sending'} className="btn-primary">
-                  {formState === 'sending' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                  {formState === 'sending' ? t('contact.form.sending') : t('contact.form.send')}
-                </button>
-                <p className="text-sm text-mute">
-                  {EMAILJS_READY ? t('contact.privacy') : t('contact.mailtoNote')}
-                </p>
-              </div>
-            </form>
-          )}
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <button type="submit" disabled={formState === 'sending'} className="btn-primary">
+                    {formState === 'sending' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                    {formState === 'sending' ? t('contact.form.sending') : t('contact.form.send')}
+                  </button>
+                  <p className="text-sm text-mute">
+                    {EMAILJS_READY ? t('contact.privacy') : t('contact.mailtoNote')}
+                  </p>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </section>

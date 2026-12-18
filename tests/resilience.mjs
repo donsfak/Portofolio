@@ -167,9 +167,9 @@ for (const [label, init] of [
   for (let i = 0; i < 300; i++) {
     await page.evaluate(y => { window.scrollTo({ top: y, behavior: 'instant' }); return new Promise(r => requestAnimationFrame(r)); }, (i % 2) ? 0 : 4000 + i);
   }
-  const themeBtn = page.locator('nav .hidden.md\\:flex button').last();
+  const themeBtn = page.locator('nav .hidden.lg\\:flex button').last();
   for (let i = 0; i < 100; i++) await themeBtn.click();
-  const langBtn = page.locator('nav .hidden.md\\:flex button').first();
+  const langBtn = page.locator('nav .hidden.lg\\:flex button').first();
   for (let i = 0; i < 40; i++) await langBtn.click();
   const demo = page.getByRole('button', { name: /Captures|Screenshots/i }).first();
   for (let i = 0; i < 30; i++) {

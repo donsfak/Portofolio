@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 interface Certification {
   title: string;
   issuer: string;
-  instructor: string;
+  instructor?: string;
   date: string;
-  hours: number;
+  hours?: number;
   file: string;
   verifyUrl?: string;
   tags: string[];
@@ -13,6 +13,13 @@ interface Certification {
 
 // To add a certificate: drop the PDF in public/assets/certifications/ and add an entry here.
 const CERTIFICATIONS: Certification[] = [
+  {
+    title: "Data Tour 2026, certificat d'excellence (1ʳᵉ place nationale)",
+    issuer: 'Data Afrique Hub et Fatala',
+    date: '2026-07-04',
+    file: '/assets/case-study/certificat-data-tour.webp',
+    tags: ['Machine Learning', 'Fraud detection', 'LightGBM'],
+  },
   {
     title: 'Microsoft Power BI Masterclass',
     issuer: 'Udemy',
@@ -53,11 +60,11 @@ export function Certifications() {
         {CERTIFICATIONS.map(cert => (
           <li key={cert.file} className="grid md:grid-cols-12 gap-2 md:gap-8 py-6 border-b border-rule">
             <p className="md:col-span-3 text-sm text-mute">
-              {formatDate(cert.date)}, {cert.hours} {t('certifications.hours')}
+              {formatDate(cert.date)}{cert.hours ? `, ${cert.hours} ${t('certifications.hours')}` : ''}
             </p>
             <div className="md:col-span-6">
               <h3 className="text-lg font-bold tracking-tight">{cert.title}</h3>
-              <p className="mt-1 text-sm text-slate">{cert.issuer}, {cert.instructor}</p>
+              <p className="mt-1 text-sm text-slate">{cert.instructor ? `${cert.issuer}, ${cert.instructor}` : cert.issuer}</p>
               <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Technologies">
                 {cert.tags.map(tag => <li key={tag} className="tag">{tag}</li>)}
               </ul>

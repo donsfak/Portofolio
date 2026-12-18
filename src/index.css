@@ -14,7 +14,7 @@
   --paper-raised: #ffffff;
   --ink:          #121a2b;
   --slate:        #4a5468;
-  --mute:         #6b7487;
+  --mute:         #636c7e;
   --rule:         #d5dae3;
   --marker:       #ffd84d;
   --marker-ink:   #121a2b;
@@ -22,6 +22,11 @@
   --danger:       #b42318;
   --danger-soft:  #fdecea;
   --success:      #146c43;
+  /* Full-bleed ink bands (results, footer): dark in both themes */
+  --band:         #121a2b;
+  --band-ink:     #f5f6f8;
+  --band-mute:    #a9b2c3;
+  --band-rule:    #2b3650;
   color-scheme: light;
 }
 
@@ -38,6 +43,10 @@
   --danger:       #ff8a7a;
   --danger-soft:  #3a1d1d;
   --success:      #5fd49a;
+  --band:         #070b14;
+  --band-ink:     #f5f6f8;
+  --band-mute:    #9aa3b5;
+  --band-rule:    #222b40;
   color-scheme: dark;
 }
 
@@ -54,6 +63,12 @@
   --color-danger:       var(--danger);
   --color-danger-soft:  var(--danger-soft);
   --color-success:      var(--success);
+  --color-band:         var(--band);
+  --color-band-ink:     var(--band-ink);
+  --color-band-mute:    var(--band-mute);
+  --color-band-rule:    var(--band-rule);
+  /* Hard offset shadow, ink-coloured: marks the one object to act on */
+  --shadow-offset:      6px 6px 0 0 var(--ink);
 }
 
 @theme {
@@ -64,8 +79,10 @@
   --text-2xs--line-height: 1.1rem;
   --text-body: 1.0625rem;              /* 17px — long-form paragraphs */
   --text-body--line-height: 1.65;
-  --text-display: clamp(3.5rem, 11vw, 8.5rem);
-  --text-display--line-height: 0.86;
+  --text-display: clamp(4rem, 13vw, 10rem);
+  --text-display--line-height: 0.84;
+  --text-figure: clamp(3.25rem, 7vw, 6rem);
+  --text-figure--line-height: 0.9;
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -96,132 +113,168 @@
   }
 }
 
-/* ── Typography ────────────────────────────────────────────────────────────── */
+/* Component classes live in the components layer so utilities in markup
+   (border-2, border-ink, !py-2…) can override them. */
+@layer components {
+  /* ── Typography ────────────────────────────────────────────────────────────── */
 
-/* Condensed, heavy display cut of Archivo — the name in the hero */
-.display {
-  @apply text-display font-extrabold tracking-[-0.02em];
-  font-stretch: 72%;
-  font-variation-settings: "wdth" 72;
-}
+  /* Condensed, heavy display cut of Archivo — the name in the hero */
+  .display {
+    @apply text-display font-extrabold tracking-[-0.02em];
+    font-stretch: 72%;
+    font-variation-settings: "wdth" 72;
+  }
 
-/* Section headings: condensed, left-aligned, with a short rule above */
-.section-heading {
-  @apply text-3xl md:text-4xl font-bold tracking-tight pt-5 border-t-2 border-ink inline-block;
-  font-stretch: 85%;
-  font-variation-settings: "wdth" 85;
-}
+  /* Section headings: condensed, left-aligned, with a short rule above */
+  .section-heading {
+    @apply text-4xl md:text-6xl font-extrabold tracking-tight pt-5 border-t-4 border-ink inline-block;
+    font-stretch: 78%;
+    font-variation-settings: "wdth" 78;
+  }
 
-/* The one bold device: measured results are marked like a highlighter on a
-   printed report. Use only on numbers/results that come from real evaluation. */
-.marked {
-  @apply text-marker-ink;
-  background-image: linear-gradient(var(--marker), var(--marker));
-  background-repeat: no-repeat;
-  background-size: 100% 0.62em;
-  background-position: 0 88%;
-  padding-inline: 0.12em;
-  margin-inline: -0.12em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-/* Dark page: the marker covers the full line so the dark ink never meets the
-   dark background (light mode keeps the lower-half highlighter stroke) */
-.dark .marked { background-size: 100% 100%; background-position: 0 0; }
+  /* Large condensed figures in the results band */
+  .figure {
+    @apply text-figure font-extrabold tracking-tight tabular-nums;
+    font-stretch: 75%;
+    font-variation-settings: "wdth" 75;
+  }
 
-/* Hero load: the first marked result sweeps in once */
-@keyframes marker-sweep { from { background-size: 0% 0.62em; } }
-.marked-sweep { animation: marker-sweep 0.9s var(--ease-standard) 0.5s both; }
-@keyframes marker-sweep-full { from { background-size: 0% 100%; } }
-.dark .marked-sweep { animation-name: marker-sweep-full; }
+  /* The one bold device: measured results are marked like a highlighter on a
+     printed report. Use only on numbers/results that come from real evaluation. */
+  .marked {
+    @apply text-marker-ink;
+    background-image: linear-gradient(var(--marker), var(--marker));
+    background-repeat: no-repeat;
+    background-size: 100% 0.62em;
+    background-position: 0 88%;
+    padding-inline: 0.12em;
+    margin-inline: -0.12em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  /* Dark page: the marker covers the full line so the dark ink never meets the
+     dark background (light mode keeps the lower-half highlighter stroke) */
+  .dark .marked { background-size: 100% 100%; background-position: 0 0; }
 
-/* Inline links in running text */
-.text-link {
-  @apply underline decoration-1 underline-offset-[0.2em] decoration-rule hover:decoration-ink transition-colors;
-}
+  /* Hero load — the page's one orchestrated moment: the marker block slides
+     into place behind the portrait */
+  @keyframes marker-block-in { from { translate: 0 0; opacity: 0; } }
+  .marker-block { animation: marker-block-in 0.8s var(--ease-standard) 0.25s both; }
 
-/* ── Layout ────────────────────────────────────────────────────────────────── */
-.section-container {
-  @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24;
-}
+  /* Inline marker sweep (kept for long-form pages) */
+  @keyframes marker-sweep { from { background-size: 0% 0.62em; } }
+  .marked-sweep { animation: marker-sweep 0.9s var(--ease-standard) 0.5s both; }
+  @keyframes marker-sweep-full { from { background-size: 0% 100%; } }
+  .dark .marked-sweep { animation-name: marker-sweep-full; }
 
-/* Section header row: heading left, optional note right */
-.section-head {
-  @apply flex flex-wrap items-end justify-between gap-4 mb-10 md:mb-14;
-}
+  /* Inline links in running text */
+  .text-link {
+    @apply underline decoration-1 underline-offset-[0.2em] decoration-rule hover:decoration-ink transition-colors;
+  }
 
-/* ── Buttons ───────────────────────────────────────────────────────────────── */
-.btn-primary {
-  @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md font-semibold text-sm
-         bg-ink text-paper transition-colors hover:bg-slate
-         disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-ink;
-}
+  /* ── Layout ────────────────────────────────────────────────────────────────── */
+  .section-container {
+    @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24;
+  }
 
-.btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md font-semibold text-sm
-         border border-ink text-ink transition-colors hover:bg-ink hover:text-paper
-         disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-ink;
-}
+  /* Section header row: heading left, optional note right */
+  .section-head {
+    @apply flex flex-wrap items-end justify-between gap-4 mb-10 md:mb-14;
+  }
 
-/* Small text action (card links, "view certificate") */
-.action-link {
-  @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-1 underline-offset-4 decoration-rule hover:decoration-ink transition-colors;
-}
+  /* ── Buttons ───────────────────────────────────────────────────────────────── */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md font-semibold text-sm
+           bg-ink text-paper transition-colors hover:bg-slate
+           disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-ink;
+  }
 
-/* ── Navigation ────────────────────────────────────────────────────────────── */
-.nav-link {
-  @apply relative text-sm text-slate hover:text-ink transition-colors py-1;
-}
-.nav-link-active { @apply text-ink font-semibold; }
-.nav-link-active::after {
-  content: "";
-  @apply absolute left-0 right-0 -bottom-0.5 h-0.5 bg-ink;
-}
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md font-semibold text-sm
+           border border-ink text-ink transition-colors hover:bg-ink hover:text-paper
+           disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-ink;
+  }
 
-.icon-btn {
-  @apply inline-flex items-center justify-center p-2 rounded-md text-slate hover:text-ink hover:bg-ink/5 transition-colors;
-}
+  .btn-lg { @apply px-6 py-3.5 text-base; }
 
-/* ── Surfaces ──────────────────────────────────────────────────────────────── */
-/* Bordered surface for the few things that are objects (projects, form) */
-.panel {
-  @apply bg-paper-raised border border-rule rounded-lg;
-}
+  /* Small text action (card links, "view certificate") */
+  .action-link {
+    @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-1 underline-offset-4 decoration-rule hover:decoration-ink transition-colors;
+  }
 
-/* Tags: plain text chips, no colour coding */
-.tag {
-  @apply inline-block px-2 py-0.5 text-2xs rounded border border-rule text-slate;
-}
+  /* ── Navigation ────────────────────────────────────────────────────────────── */
+  .nav-link {
+    @apply relative text-sm text-slate hover:text-ink transition-colors py-1;
+  }
+  .nav-link-active { @apply text-ink font-semibold; }
+  .nav-link-active::after {
+    content: "";
+    @apply absolute left-0 right-0 -bottom-0.5 h-0.5 bg-ink;
+  }
 
-/* Filter chips (projects) */
-.filter-btn {
-  @apply px-3.5 py-1.5 rounded-md text-sm border transition-colors;
-}
-.filter-btn[aria-pressed="true"]  { @apply bg-ink text-paper border-ink; }
-.filter-btn[aria-pressed="false"] { @apply border-rule text-slate hover:text-ink hover:border-ink; }
+  .icon-btn {
+    @apply inline-flex items-center justify-center p-2 rounded-md text-slate hover:text-ink hover:bg-ink/5 transition-colors;
+  }
 
-/* ── Forms ─────────────────────────────────────────────────────────────────── */
-.form-label {
-  @apply block text-sm font-semibold text-ink mb-1.5;
-}
+  /* Ordinal suffix on a figure (1re, 1st): small, raised, same weight */
+  .figure-sup { font-size: 0.36em; vertical-align: 1.2em; margin-left: 0.04em; letter-spacing: 0; }
 
-.form-input,
-.form-textarea {
-  @apply w-full px-3.5 py-2.5 rounded-md text-body bg-paper-raised text-ink
-         border border-rule placeholder:text-mute
-         hover:border-slate focus:outline-none focus:border-ink focus:ring-2 focus:ring-focus/30
-         transition-colors;
-}
-.form-textarea { @apply resize-y min-h-36; }
+  /* ── Bands ───────────────────────────────────────────────────────────────────
+     Full-bleed blocks that give the page its rhythm: ink (results, footer) and
+     marker (contact). Used at most once each. */
+  .band-ink    { @apply bg-band text-band-ink; }
+  .band-marker {
+    /* Light palette re-declared locally: on yellow, the dark theme's pale
+       greys would fail contrast. Everything inside reads ink-on-marker. */
+    --paper: #f5f6f8; --paper-raised: #ffffff; --ink: #121a2b;
+    --slate: #2f3747; --mute: #3f4759; --rule: #121a2b40;
+    --focus: #2f5bd3; --danger: #b42318; --danger-soft: #fdecea; --success: #146c43;
+    color-scheme: light;
+    background: var(--marker);
+    color: var(--ink);
+  }
 
-/* Error state: driven by aria-invalid so style and semantics never drift */
-.form-input[aria-invalid="true"],
-.form-textarea[aria-invalid="true"] {
-  @apply border-danger focus:border-danger focus:ring-danger/25;
-}
+  /* ── Surfaces ──────────────────────────────────────────────────────────────── */
+  /* Bordered surface for the few things that are objects (projects, form) */
+  .panel {
+    @apply bg-paper-raised border border-rule rounded-lg;
+  }
 
-.form-error {
-  @apply mt-1.5 flex items-start gap-1.5 text-sm text-danger;
+  /* Tags: plain text chips, no colour coding */
+  .tag {
+    @apply inline-block px-2 py-0.5 text-2xs rounded border border-rule text-slate;
+  }
+
+  /* Filter chips (projects) */
+  .filter-btn {
+    @apply px-3.5 py-1.5 rounded-md text-sm border transition-colors;
+  }
+  .filter-btn[aria-pressed="true"]  { @apply bg-ink text-paper border-ink; }
+  .filter-btn[aria-pressed="false"] { @apply border-rule text-slate hover:text-ink hover:border-ink; }
+
+  /* ── Forms ─────────────────────────────────────────────────────────────────── */
+  .form-label {
+    @apply block text-sm font-semibold text-ink mb-1.5;
+  }
+
+  .form-input,
+  .form-textarea {
+    @apply w-full px-3.5 py-2.5 rounded-md text-body bg-paper-raised text-ink
+           border border-rule placeholder:text-mute
+           hover:border-slate focus:outline-none focus:border-ink focus:ring-2 focus:ring-focus/30
+           transition-colors;
+  }
+  .form-textarea { @apply resize-y min-h-36; }
+
+  /* Error state: driven by aria-invalid so style and semantics never drift */
+  .form-input[aria-invalid="true"],
+  .form-textarea[aria-invalid="true"] {
+    @apply border-danger focus:border-danger focus:ring-danger/25;
+  }
+
+  .form-error {
+    @apply mt-1.5 flex items-start gap-1.5 text-sm text-danger;
+  }
 }
 
 /* ── Reduced motion ────────────────────────────────────────────────────────── */

@@ -4,7 +4,7 @@
 export type Localized = { fr: string; en: string };
 
 // Section ids, in page order — drive the navbar and the active-section highlight
-export const NAV_LINKS = ['about', 'experience', 'projects', 'skills', 'certifications', 'services', 'contact'] as const;
+export const NAV_LINKS = ['about', 'projects', 'method', 'experience', 'skills', 'certifications', 'contact'] as const;
 
 export const CASE_STUDY_DATATOUR = '#/etude-de-cas/data-tour-2026';
 
@@ -14,25 +14,19 @@ export const LOCATION = "Abidjan, Côte d'Ivoire";
 export const GITHUB_URL = 'https://github.com/donsfak';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/falibeta-soro-8678b62a1/';
 
-// Hero proof strip — only results that were actually measured. `result` is
-// rendered with the marker (the "measured result" device), `context` after it.
-export const PROOFS: { result: Localized; context: Localized }[] = [
-  {
-    result:  { fr: 'Champion national du Data Tour 2026', en: 'National champion, Data Tour 2026' },
-    context: { fr: "avec l'équipe OUTLIERS : détection de fraude Mobile Money sur ~1,3 M de transactions.", en: 'with team OUTLIERS: Mobile Money fraud detection on ~1.3M transactions.' },
-  },
-  {
-    result:  { fr: '0 faux positif sur 109 inconnus', en: '0 false positives on 109 unknown faces' },
-    context: { fr: 'pour FaceGuard, reconnaissance faciale en temps réel, EER de 0,10 %.', en: 'for FaceGuard, real-time face recognition, 0.10% EER.' },
-  },
-  {
-    result:  { fr: '6 mois chez Huawei', en: '6 months at Huawei' },
-    context: { fr: 'en supervision des plateformes AMEA du Groupe Orange.', en: 'monitoring Orange Group AMEA platforms.' },
-  },
+// Results band under the hero. Every figure comes from a measured result
+// shown elsewhere on the site (case study, project, certificate).
+export const KEY_FIGURES: { value: Localized; sup?: Localized; label: Localized }[] = [
+  { value: { fr: '1', en: '1' }, sup: { fr: 're', en: 'st' }, label: { fr: 'place nationale au Data Tour 2026, avec l’équipe OUTLIERS', en: 'national rank at Data Tour 2026, with team OUTLIERS' } },
+  { value: { fr: '1,3 M', en: '1.3M' }, label: { fr: 'transactions Mobile Money (environ) analysées pour détecter la fraude', en: 'Mobile Money transactions (approx.) analysed for fraud detection' } },
+  { value: { fr: '4,6×', en: '4.6×' },  label: { fr: 'mieux que le hasard : PR-AUC out-of-fold de 0,46 (LightGBM) contre 0,10', en: 'better than chance: out-of-fold PR-AUC of 0.46 (LightGBM) vs 0.10' } },
+  { value: { fr: '0', en: '0' },        label: { fr: 'faux positif sur 109 visages inconnus avec FaceGuard', en: 'false positives on 109 unknown faces with FaceGuard' } },
 ];
 
 export interface Project {
   title: Localized; description: Localized; image: string;
+  /** Measured result shown with the marker on the card */
+  metric?: Localized;
   screenshots?: string[]; technologies: string[]; category: 'web' | 'mobile' | 'dataScience';
   github?: string; demo?: string; caseStudy?: string;
 }
@@ -91,6 +85,7 @@ export const PROJECTS: Project[] = [
       fr: "Contrôle d'accès par reconnaissance faciale en temps réel (SCRFD, ArcFace, FAISS) : 0 faux positif sur 109 inconnus, EER de 0,10 %. Plateforme web FastAPI avec enrôlement guidé et tableau de bord de présence.",
       en: 'Real-time face recognition access control (SCRFD, ArcFace, FAISS): 0 false positives on 109 unknown people, 0.10% EER. FastAPI web platform with guided enrollment and an attendance dashboard.',
     },
+    metric: { fr: '0 faux positif sur 109 inconnus, EER de 0,10 %', en: '0 false positives on 109 unknown faces, 0.10% EER' },
     image: 'assets/faceguard/scanner.webp',
     screenshots: ['assets/faceguard/scanner.webp', 'assets/faceguard/tableau_de_bord.webp', 'assets/faceguard/enrolement.webp', 'assets/faceguard/personnes.webp'],
     technologies: ['Python', 'OpenCV', 'FastAPI', 'Docker', 'ArcFace', 'FAISS', 'Supabase'],
@@ -104,7 +99,8 @@ export const PROJECTS: Project[] = [
       fr: "Champion national du Data Tour 2026 (Côte d'Ivoire) avec l'équipe OUTLIERS. Détection de fraude sur ~1,3 M de transactions : ensemble de 45 modèles de gradient boosting, target encoding out-of-fold et validation par extrapolation temporelle (métrique : PR-AUC).",
       en: "National champion of Data Tour 2026 (Côte d'Ivoire) with team OUTLIERS. Fraud detection on ~1.3M transactions: an ensemble of 45 gradient boosting models, out-of-fold target encoding and temporal extrapolation validation (metric: PR-AUC).",
     },
-    image: 'assets/case-study/equipe-outliers.webp',
+    metric: { fr: 'PR-AUC out-of-fold de 0,46 (LightGBM), contre 0,10 pour le hasard', en: 'Out-of-fold PR-AUC of 0.46 (LightGBM), against 0.10 for chance' },
+    image: 'assets/case-study/courbes-pr.webp',
     technologies: ['Python', 'LightGBM', 'XGBoost', 'CatBoost'],
     category: 'dataScience',
     caseStudy: CASE_STUDY_DATATOUR,

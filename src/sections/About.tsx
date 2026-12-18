@@ -5,7 +5,7 @@ export function About() {
   const { t } = useTranslation();
 
   const facts = [
-    { term: t('about.education'),   value: 'Master Mobiquité, Big Data & Systèmes, ESATIC' },
+    { term: t('about.education'),   value: t('about.educationValue') },
     { term: t('about.currentRole'), value: t('about.currentRoleValue') },
     { term: t('about.location'),    value: LOCATION },
     { term: t('about.available'),   value: t('about.availableDesc') },
