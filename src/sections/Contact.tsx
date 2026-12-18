@@ -220,22 +220,25 @@ export function Contact() {
                   {a11y => <textarea name="message" className="form-textarea" rows={6} placeholder={t('contact.form.messagePlaceholder')} minLength={MESSAGE_MIN} maxLength={3000} required {...a11y} {...fieldProps} />}
                 </FormField>
 
-                {formState === 'mailto' && (
-                  <div role="status" className="p-4 rounded-md border-2 border-ink bg-paper">
-                    <p className="flex items-start gap-2 font-semibold">
-                      <Mail className="w-4 h-4 mt-1 shrink-0" aria-hidden="true" />{t('contact.mailtoTitle')}
-                    </p>
-                    <p className="mt-1 text-sm text-slate">{t('contact.mailtoDesc')}</p>
-                    <p className="mt-3 text-sm text-slate">
-                      {t('contact.mailtoFallback')}{' '}
-                      <a href={`mailto:${EMAIL}`} className="text-link font-semibold text-ink">{EMAIL}</a>
-                    </p>
-                    <button type="button" onClick={copyEmail} className="action-link mt-3">
-                      {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
-                      {copied ? t('contact.copied') : t('contact.copy')}
-                    </button>
-                  </div>
-                )}
+                {/* Always mounted so screen readers announce the text when it appears */}
+                <div role="status">
+                  {formState === 'mailto' && (
+                    <div className="p-4 rounded-md border-2 border-ink bg-paper">
+                      <p className="flex items-start gap-2 font-semibold">
+                        <Mail className="w-4 h-4 mt-1 shrink-0" aria-hidden="true" />{t('contact.mailtoTitle')}
+                      </p>
+                      <p className="mt-1 text-sm text-slate">{t('contact.mailtoDesc')}</p>
+                      <p className="mt-3 text-sm text-slate">
+                        {t('contact.mailtoFallback')}{' '}
+                        <a href={`mailto:${EMAIL}`} className="text-link font-semibold text-ink">{EMAIL}</a>
+                      </p>
+                      <button type="button" onClick={copyEmail} className="action-link mt-3">
+                        {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                        {copied ? t('contact.copied') : t('contact.copy')}
+                      </button>
+                    </div>
+                  )}
+                </div>
 
                 {formState === 'error' && (
                   <p role="alert" className="flex items-start gap-2 p-3 rounded-md bg-danger-soft text-danger text-sm">
