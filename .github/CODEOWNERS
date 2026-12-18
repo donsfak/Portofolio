@@ -1,0 +1,7 @@
+# Every change needs a review from the owner.
+# With branch protection "Require review from Code Owners", these paths gate merges.
+*                     @donsfak
+
+# Design tokens and CI are the two places where one line breaks everything
+/src/index.css        @donsfak
+/.github/             @donsfak
