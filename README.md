@@ -1,5 +1,7 @@
 # Soro Falibeta — Portfolio
 
+[![CI](https://github.com/donsfak/Portofolio/actions/workflows/ci.yml/badge.svg)](https://github.com/donsfak/Portofolio/actions/workflows/ci.yml)
+
 Personal portfolio website built with React, TypeScript, and Tailwind CSS. Features bilingual support (EN/FR), dark/light mode, animated stats, GitHub contribution graph, and a project showcase.
 
 ## Live Demo
@@ -97,10 +99,19 @@ Drop the image into `public/assets/` and it will appear in the Projects section.
 
 ## Customisation
 
-- **Colors & styles** — edit `src/index.css` (Tailwind v4: no `tailwind.config.js`, configuration lives in CSS)
+- **Colors & styles** — design tokens live in the `@theme` block of `src/index.css` (Tailwind v4: no `tailwind.config.js`). See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the token list and component states
 - **Translations** — edit `src/locales/en/translation.json` and `fr/translation.json`
 - **Skills** — update the `SKILL_CATEGORIES` array in `src/data/portfolio.ts` (the stats row counts them automatically)
 - **Resume** — replace `public/assets/CV_Falibeta_Soro.pdf`
+
+## Contributing & CI
+
+Every change goes through a pull request; GitHub Actions runs lint, typecheck, the design-token guard,
+`npm audit`, the build and the Playwright resilience suite. Workflow and review checklist: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+```bash
+npm run check   # same gates as CI, minus the browser suite
+```
 
 ## License
 
@@ -108,7 +119,7 @@ MIT © 2025 Soro Falibeta
 
 ## Resilience tests
 
-`tests/resilience.mjs` runs 26 browser scenarios against the production build: third-party
+`tests/resilience.mjs` runs 29 browser checks against the production build: third-party
 APIs down, GitHub rate-limit, slow 3G, corrupted localStorage, XSS payloads in the form and
 URL hash, interaction stress + memory, mobile overflow and basic accessibility.
 
