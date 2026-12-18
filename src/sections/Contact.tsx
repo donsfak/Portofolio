@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import emailjs from '@emailjs/browser';
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Copy, Loader2, Mail } from 'lucide-react';
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, LOCATION, PHONE } from '../data/portfolio';
 
 // ─── EmailJS config ────────────────────────────────────────────────────────────
@@ -65,7 +65,9 @@ function FormField({ name, label, error, errorText, children }: FieldProps) {
 export function Contact() {
   const { t } = useTranslation();
   const formRef = useRef<HTMLFormElement>(null);
-  const [formState, setFormState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  // 'mailto' = the visitor's email app was opened with a draft: nothing is sent yet
+  const [formState, setFormState] = useState<'idle' | 'sending' | 'success' | 'error' | 'mailto'>('idle');
+  const [copied, setCopied] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [attempted, setAttempted] = useState(false);
 
@@ -120,7 +122,8 @@ export function Contact() {
         `From: ${fd.get('from_name')} <${fd.get('from_email')}>\n\n${fd.get('message')}`
       );
       window.open(`mailto:${EMAIL}?subject=${subject}&body=${body}`);
-      setFormState('success');
+      // Never claim it was sent: it only leaves once the visitor sends the draft
+      setFormState('mailto');
       return;
     }
 
@@ -135,6 +138,14 @@ export function Contact() {
   };
 
   const reset = () => { setFormState('idle'); setErrors({}); setAttempted(false); };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch { /* clipboard blocked: the address stays visible to copy by hand */ }
+  };
   const fieldProps = { onInput: recheck, onBlur };
 
   return (
@@ -209,6 +220,23 @@ export function Contact() {
                   {a11y => <textarea name="message" className="form-textarea" rows={6} placeholder={t('contact.form.messagePlaceholder')} minLength={MESSAGE_MIN} maxLength={3000} required {...a11y} {...fieldProps} />}
                 </FormField>
 
+                {formState === 'mailto' && (
+                  <div role="status" className="p-4 rounded-md border-2 border-ink bg-paper">
+                    <p className="flex items-start gap-2 font-semibold">
+                      <Mail className="w-4 h-4 mt-1 shrink-0" aria-hidden="true" />{t('contact.mailtoTitle')}
+                    </p>
+                    <p className="mt-1 text-sm text-slate">{t('contact.mailtoDesc')}</p>
+                    <p className="mt-3 text-sm text-slate">
+                      {t('contact.mailtoFallback')}{' '}
+                      <a href={`mailto:${EMAIL}`} className="text-link font-semibold text-ink">{EMAIL}</a>
+                    </p>
+                    <button type="button" onClick={copyEmail} className="action-link mt-3">
+                      {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                      {copied ? t('contact.copied') : t('contact.copy')}
+                    </button>
+                  </div>
+                )}
+
                 {formState === 'error' && (
                   <p role="alert" className="flex items-start gap-2 p-3 rounded-md bg-danger-soft text-danger text-sm">
                     <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
@@ -219,7 +247,7 @@ export function Contact() {
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <button type="submit" disabled={formState === 'sending'} className="btn-primary">
                     {formState === 'sending' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                    {formState === 'sending' ? t('contact.form.sending') : t('contact.form.send')}
+                    {formState === 'sending' ? t('contact.form.sending') : EMAILJS_READY ? t('contact.form.send') : t('contact.form.openMail')}
                   </button>
                   <p className="text-sm text-mute">
                     {EMAILJS_READY ? t('contact.privacy') : t('contact.mailtoNote')}

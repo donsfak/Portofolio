@@ -77,7 +77,7 @@
   "contact": {
     "title": "Contact",
     "subtitle": "An internship, a role or a data project?",
-    "description": "Describe what you need in a few lines. The message goes straight to my inbox and I reply to the address you give.",
+    "description": "Describe what you need in a few lines: I reply to the address you give.",
     "successTitle": "Message sent",
     "successDesc": "Thank you. I will reply to the address you gave.",
     "sendAnother": "Write another message",
@@ -101,12 +101,18 @@
         "messageTooShort": "The message is under {{min}} characters: add a few details.",
         "summary_one": "1 field to fix before sending.",
         "summary_other": "{{count}} fields to fix before sending."
-      }
+      },
+      "openMail": "Open my email app"
     },
     "errorDesc": "The message could not be sent. Try again, or write directly to {{email}}.",
     "privacy": "The message goes straight to my inbox.",
-    "mailtoNote": "The button opens your email app with the message filled in.",
-    "phone": "Phone"
+    "mailtoNote": "The button opens your email app with the message filled in: send it from there.",
+    "phone": "Phone",
+    "mailtoTitle": "Your email app opened with the message",
+    "mailtoDesc": "It only reaches me once you send it from your email app.",
+    "mailtoFallback": "No email app opened? Write to me directly at",
+    "copy": "Copy address",
+    "copied": "Address copied"
   },
   "footer": {
     "description": "Data scientist, Abidjan.",

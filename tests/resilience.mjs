@@ -167,9 +167,9 @@ for (const [label, init] of [
   for (let i = 0; i < 300; i++) {
     await page.evaluate(y => { window.scrollTo({ top: y, behavior: 'instant' }); return new Promise(r => requestAnimationFrame(r)); }, (i % 2) ? 0 : 4000 + i);
   }
-  const themeBtn = page.locator('nav .hidden.lg\\:flex button').last();
+  const themeBtn = page.locator('nav .hidden.xl\\:flex button').last();
   for (let i = 0; i < 100; i++) await themeBtn.click();
-  const langBtn = page.locator('nav .hidden.lg\\:flex button').first();
+  const langBtn = page.locator('nav .hidden.xl\\:flex button').first();
   for (let i = 0; i < 40; i++) await langBtn.click();
   const demo = page.getByRole('button', { name: /Captures|Screenshots/i }).first();
   for (let i = 0; i < 30; i++) {
@@ -288,6 +288,14 @@ for (const [label, init] of [
   await page.click('form button[type=submit]');
   await page.waitForTimeout(300);
   record('Formulaire corrigé : envoi déclenché', opened);
+  // Without EmailJS the form only opens a draft: it must not claim the message was sent
+  const after = await page.evaluate(() => ({
+    claimsSent: /Message envoyé|Message sent/.test(document.getElementById('contact').innerText),
+    status: document.querySelector('#contact [role=status]')?.textContent || '',
+    formKept: (document.querySelector('input[name=from_name]')?.value || '') === 'Awa',
+  }));
+  record('Mode messagerie : ne prétend pas que le message est envoyé, explique l’étape suivante', !after.claimsSent && /messagerie|email app/i.test(after.status), after.status.slice(0, 60));
+  record('Mode messagerie : le formulaire reste rempli pour réessayer', after.formKept);
   await ctx.close();
 }
 
@@ -330,6 +338,15 @@ for (const [label, init] of [
   record('Étude de cas : sommaire à 6 entrées', count === 6, `${count} entrées`);
   record('Étude de cas : le sommaire mène à la section sans fermer la page', res.open && res.hash.includes('etude-de-cas') && res.top !== null && res.top < 300, `ouverte=${res.open}, top=${res.top}`);
   record('Étude de cas : la section lue est signalée dans le sommaire', /0?5/.test(res.current), res.current);
+  await ctx.close();
+}
+
+// 17. Barre de navigation : une seule ligne à toutes les largeurs de bureau
+for (const width of [1024, 1100, 1280, 1440]) {
+  const { ctx, page } = await newPage({ viewport: { width, height: 800 } });
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  const h = await page.evaluate(() => Math.round(document.querySelector('nav').firstElementChild.getBoundingClientRect().height));
+  record(`Navigation à ${width} px : 64 px de haut, rien ne passe à la ligne`, h === 64, `${h} px`);
   await ctx.close();
 }
 
