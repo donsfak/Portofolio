@@ -25,11 +25,11 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
   return (
     <nav className={`fixed top-0 inset-x-0 z-50 bg-paper/90 backdrop-blur-md border-b border-rule transition-transform duration-300 ${visible || isMenuOpen ? 'translate-y-0' : '-translate-y-full'}`}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
-        <a href="#main" aria-label={t('nav.home')} className="font-extrabold text-lg tracking-tight [font-stretch:80%] [font-variation-settings:'wdth'_80]">
+        <a href="#main" aria-label={t('nav.home')} className="whitespace-nowrap font-extrabold text-lg tracking-tight [font-stretch:80%] [font-variation-settings:'wdth'_80]">
           Soro Falibeta
         </a>
 
-        <div className="flex items-center gap-1 lg:hidden">
+        <div className="flex items-center gap-1 xl:hidden">
           <button onClick={onToggleTheme} aria-label={themeLabel} className="icon-btn">
             <ThemeIcon className="w-5 h-5" />
           </button>
@@ -38,7 +38,7 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
           </button>
         </div>
 
-        <div className="hidden lg:flex items-center gap-5">
+        <div className="hidden xl:flex items-center gap-5 whitespace-nowrap">
           {NAV_LINKS.map(link => (
             <a key={link} href={`#${link}`} aria-current={activeSection === link ? 'true' : undefined}
               className={`nav-link ${activeSection === link ? 'nav-link-active' : ''}`}>
@@ -61,7 +61,7 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
 
       {/* Mobile drawer */}
       {isMenuOpen && (
-        <div className="lg:hidden border-t border-rule px-4 py-3">
+        <div className="xl:hidden border-t border-rule px-4 py-3">
           {NAV_LINKS.map(link => (
             <a key={link} href={`#${link}`} onClick={toggleMenu}
               className={`block py-2.5 text-base ${activeSection === link ? 'font-semibold text-ink' : 'text-slate'}`}>
