@@ -161,7 +161,12 @@ for (const [label, init] of [
   const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); return (await page.evaluate(() => performance.memory.usedJSHeapSize)) / 1e6; };
   const before = await heap();
   const t0 = Date.now();
-  for (let i = 0; i < 300; i++) await page.evaluate(y => window.scrollTo(0, y), (i % 2) ? 0 : 4000 + i);
+  // Instant scroll + one frame per step: the site's `scroll-behavior: smooth` made each
+  // scrollTo() wait for the animation (~1.1 s with Playwright 1.66), and without the
+  // frame wait Chromium coalesces the 300 scrolls into a few dozen scroll events.
+  for (let i = 0; i < 300; i++) {
+    await page.evaluate(y => { window.scrollTo({ top: y, behavior: 'instant' }); return new Promise(r => requestAnimationFrame(r)); }, (i % 2) ? 0 : 4000 + i);
+  }
   const themeBtn = page.locator('nav .hidden.md\\:flex button').last();
   for (let i = 0; i < 100; i++) await themeBtn.click();
   const langBtn = page.locator('nav .hidden.md\\:flex button').first();
