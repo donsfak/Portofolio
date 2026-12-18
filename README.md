@@ -114,17 +114,25 @@ To receive messages directly in your inbox:
    `{{from_name}}`, `{{from_email}}`, `{{subject}}`, `{{message}}` (set *Reply-To* to `{{from_email}}`).
 2. In Vercel → Project → Settings → Environment Variables, add for **Production** (and Preview):
 
-   | Name | Value |
+   | Name | Where to copy the value from |
    |---|---|
-   | `VITE_EMAILJS_SERVICE_ID` | the service ID (`service_…`) |
-   | `VITE_EMAILJS_TEMPLATE_ID` | the template ID (`template_…`) |
-   | `VITE_EMAILJS_PUBLIC_KEY` | Account → API keys → *Public key* |
+   | `VITE_EMAILJS_SERVICE_ID` | Email Services → your service → *Service ID* (e.g. `service_a1b2c3d`) |
+   | `VITE_EMAILJS_TEMPLATE_ID` | Email Templates → your template → Settings → *Template ID* (e.g. `template_x9y8z7w`) |
+   | `VITE_EMAILJS_PUBLIC_KEY` | Account → API keys → the value under *Public Key* (e.g. `AbCdEf123GhIjK456`) |
+
+   Paste the real values, not these examples or the field labels.
 
 3. **Redeploy**: `VITE_*` variables are inlined at build time, so a new build is required.
 4. Check: the submit button reads "Envoyer le message" (not "Ouvrir ma messagerie").
    In EmailJS → Account → Security, restrict the key to your domain.
 
 For local development, put the same three lines in a `.env.local` file (git-ignored).
+
+**Build guard.** `vite build` checks these variables (`scripts/emailjs-env.mjs`, unit-tested in
+`tests/emailjs-env.test.mjs`): none set is fine (mailto fallback), but a partial setup or a value
+that is clearly not an EmailJS id (spaces, quotes, `…`, a copied label such as `Public Key` or
+`YOUR_SERVICE_ID`) **fails the deploy** with a message naming the variable to fix — instead of
+shipping a form that errors in production.
 
 ## Contributing & CI
 
