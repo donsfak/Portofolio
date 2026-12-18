@@ -5,9 +5,9 @@ import { useLocalized } from '../lib/useLocalized';
 
 // Full class names (not built dynamically) so Tailwind keeps them in the build
 const ACCENT_STYLES: Record<Accent, { dot: string; badge: string; check: string; hover: string; title: string }> = {
-  orange: { dot: 'bg-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.6)]', badge: 'bg-orange-500/10 text-orange-500 border-orange-500/20', check: 'text-orange-500', hover: 'hover:border-orange-500/25', title: 'gradient-text' },
+  orange: { dot: 'bg-orange-500 shadow-dot shadow-orange-500/60', badge: 'bg-orange-500/10 text-orange-500 border-orange-500/20', check: 'text-orange-500', hover: 'hover:border-orange-500/25', title: 'gradient-text' },
   purple: { dot: 'bg-purple-500 glow-border',                            badge: 'bg-purple-500/10 text-purple-500 border-purple-500/20', check: 'text-purple-500', hover: 'hover:border-purple-500/25', title: 'gradient-text' },
-  pink:   { dot: 'bg-pink-500 shadow-[0_0_12px_rgba(236,72,153,0.6)]',   badge: 'bg-pink-500/10 text-pink-500 border-pink-500/20',       check: 'text-pink-500',   hover: 'hover:border-pink-500/25',   title: 'gradient-text-blue' },
+  pink:   { dot: 'bg-pink-500 shadow-dot shadow-pink-500/60',   badge: 'bg-pink-500/10 text-pink-500 border-pink-500/20',       check: 'text-pink-500',   hover: 'hover:border-pink-500/25',   title: 'gradient-text-blue' },
 };
 
 export function Experience() {
@@ -29,7 +29,7 @@ export function Experience() {
           const Icon = exp.kind === 'work' ? Briefcase : Award;
           return (
             <div key={exp.role.fr} className={`relative pl-10 ${i < EXPERIENCES.length - 1 ? 'mb-10' : ''}`}>
-              <div className={`absolute left-0 top-2 w-[15px] h-[15px] rounded-full border-2 border-white dark:border-[#080810] ${a.dot}`} />
+              <div className={`absolute left-0 top-2 w-[15px] h-[15px] rounded-full border-2 border-white dark:border-surface-dark ${a.dot}`} />
               <div className={`glass rounded-2xl p-5 transition-all ${a.hover}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
                   <div>
@@ -49,7 +49,7 @@ export function Experience() {
                 </ul>
                 <div className="flex flex-wrap gap-1.5">
                   {exp.tags.map(tag => (
-                    <span key={tag} className="px-2 py-0.5 text-[11px] rounded-md bg-white/60 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-400 font-medium">{tag}</span>
+                    <span key={tag} className="px-2 py-0.5 text-2xs rounded-md bg-white/60 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-400 font-medium">{tag}</span>
                   ))}
                 </div>
               </div>

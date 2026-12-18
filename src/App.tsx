@@ -97,7 +97,7 @@ function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#080810] text-gray-900 dark:text-white relative overflow-x-hidden">
+    <div className="min-h-screen bg-surface dark:bg-surface-dark text-gray-900 dark:text-white relative overflow-x-hidden">
       {/* Scroll progress */}
       <div className="scroll-progress" style={{ width: `${scrollProgress}%` }} />
 

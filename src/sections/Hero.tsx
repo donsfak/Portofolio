@@ -34,7 +34,7 @@ export function Hero() {
           <div className="relative group">
             <div className="absolute -inset-1 rounded-full blur-md opacity-60 group-hover:opacity-90 animate-spin-slow"
               style={{ background: 'linear-gradient(135deg,#7c3aed,#ec4899,#3b82f6)' }} />
-            <div className="relative rounded-full p-[3px] bg-gray-50 dark:bg-[#080810]">
+            <div className="relative rounded-full p-[3px] bg-surface dark:bg-surface-dark">
               <img src="/assets/photo identite.jpg" alt="Soro Falibeta"
                 className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
             </div>

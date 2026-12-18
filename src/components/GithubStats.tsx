@@ -107,7 +107,7 @@ export function GithubStats() {
         </h2>
       </div>
 
-      <div className="bg-[#0f1115] p-8 rounded-2xl border border-white/5 hover:border-cyan-500/20 transition-colors shadow-lg">
+      <div className="bg-surface-raised p-8 rounded-2xl border border-white/5 hover:border-cyan-500/20 transition-colors shadow-lg">
         <div className="flex justify-center mb-8">
           <GitHubCalendar
             username={GITHUB_USERNAME}

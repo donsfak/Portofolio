@@ -2,6 +2,57 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ── Design tokens ────────────────────────────────────────────────────────────
+   Single source of truth for the visual language. Every value below generates
+   a Tailwind utility (bg-surface-dark, text-2xs, shadow-glow, …) and a CSS
+   variable usable in plain CSS. See DESIGN_SYSTEM.md before adding a token.
+──────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Brand — aliases of the Tailwind palette so CSS and utilities never drift */
+  --color-brand:        var(--color-purple-600);
+  --color-brand-strong: var(--color-purple-700);
+  --color-brand-soft:   var(--color-purple-500);
+  --color-brand-alt:    var(--color-pink-500);
+  --color-brand-alt-strong: var(--color-pink-600);
+  --color-brand-accent: var(--color-blue-500);
+
+  /* Surfaces */
+  --color-surface:      var(--color-gray-50);
+  --color-surface-dark: #080810;
+  --color-surface-raised: #0f1115;    /* always-dark panels (GitHub card) */
+
+  /* Typography — the two off-scale sizes the UI actually uses */
+  --text-2xs: 0.6875rem;              /* 11px — tags, badges, footnotes */
+  --text-2xs--line-height: 1rem;
+  --text-body: 0.9375rem;             /* 15px — long-form paragraphs   */
+  --text-body--line-height: 1.625;
+
+  /* Elevation — brand-tinted glows */
+  --shadow-glow-sm: 0 0 10px rgb(168 85 247 / 0.2);
+  --shadow-glow:    0 8px 32px rgb(147 51 234 / 0.15);
+  --shadow-glow-md: 0 16px 32px -8px rgb(147 51 234 / 0.2);
+  --shadow-glow-lg: 0 20px 40px -12px rgb(147 51 234 / 0.25);
+  --shadow-dot:     0 0 12px rgb(0 0 0 / 0.6);   /* tint with shadow-<color>/60 */
+
+  /* Motion */
+  --ease-standard: var(--ease-standard);
+}
+
+:root {
+  --gradient-brand:       linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-alt) 100%);
+  --gradient-brand-hover: linear-gradient(135deg, var(--color-brand-strong) 0%, var(--color-brand-alt-strong) 100%);
+  --gradient-brand-blue:  linear-gradient(135deg, var(--color-brand-accent) 0%, var(--color-brand) 100%);
+}
+
+/* Reusable glass surface — @apply-able, unlike a plain class in Tailwind 4 */
+@utility glass-surface {
+  @apply bg-white/60 dark:bg-white/4 backdrop-blur-xl border border-white/50 dark:border-white/8;
+}
+
+@utility glass-interactive {
+  @apply glass-surface rounded-2xl p-5 transition-all duration-300 hover:bg-white/80 dark:hover:bg-white/[0.07] hover:border-purple-500/20;
+}
+
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
@@ -21,12 +72,6 @@
 }
 
 @layer base {
-  :root {
-    --color-primary:   147 51 234;
-    --color-secondary: 236 72 153;
-    --color-accent:    59 130 246;
-  }
-
   html {
     scroll-behavior: smooth;
     /* Anchor targets land below the fixed nav */
@@ -34,7 +79,7 @@
   }
 
   body {
-    @apply bg-gray-50 dark:bg-[#080810] text-gray-900 dark:text-white;
+    @apply bg-surface dark:bg-surface-dark text-gray-900 dark:text-white;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -46,7 +91,7 @@
 
   /* Visible keyboard focus without affecting mouse users */
   :focus-visible {
-    @apply outline-hidden ring-2 ring-purple-500/70 ring-offset-2 ring-offset-gray-50 dark:ring-offset-[#080810] rounded-md;
+    @apply outline-hidden ring-2 ring-purple-500/70 ring-offset-2 ring-offset-surface dark:ring-offset-surface-dark rounded-md;
   }
 
   /* Custom scrollbar */
@@ -59,21 +104,21 @@
 /* ── Gradient text ─────────────────────────────────────────────────────────── */
 .gradient-text {
   @apply bg-clip-text text-transparent;
-  background-image: linear-gradient(135deg, rgb(147 51 234) 0%, rgb(236 72 153) 100%);
+  background-image: var(--gradient-brand);
 }
 
 .gradient-text-blue {
   @apply bg-clip-text text-transparent;
-  background-image: linear-gradient(135deg, rgb(59 130 246) 0%, rgb(147 51 234) 100%);
+  background-image: var(--gradient-brand-blue);
 }
 
 /* ── Glassmorphism ─────────────────────────────────────────────────────────── */
 .glass {
-  @apply bg-white/60 dark:bg-white/4 backdrop-blur-xl border border-white/50 dark:border-white/8;
+  @apply glass-surface;
 }
 
 .glass-card {
-  @apply bg-white/60 dark:bg-white/4 backdrop-blur-xl border border-white/50 dark:border-white/8 rounded-2xl p-5 transition-all duration-300 hover:bg-white/80 dark:hover:bg-white/[0.07] hover:border-purple-500/20;
+  @apply glass-interactive;
 }
 
 /* ── Sections ──────────────────────────────────────────────────────────────── */
@@ -112,8 +157,9 @@
 .btn-primary {
   @apply relative overflow-hidden inline-flex items-center justify-center px-7 py-3.5 rounded-full font-semibold
          text-white text-sm transition-all duration-300 transform hover:scale-105 active:scale-[0.97] hover:shadow-xl
-         hover:shadow-purple-500/30;
-  background: linear-gradient(135deg, rgb(147 51 234) 0%, rgb(236 72 153) 100%);
+         hover:shadow-purple-500/30
+         disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none;
+  background: var(--gradient-brand);
 }
 
 /* Sheen sweep on hover */
@@ -124,10 +170,10 @@
   transition: transform 0.6s ease;
 }
 
-.btn-primary:hover::before { transform: translateX(100%); }
+.btn-primary:not(:disabled):hover::before { transform: translateX(100%); }
 
-.btn-primary:hover {
-  background: linear-gradient(135deg, rgb(126 34 206) 0%, rgb(219 39 119) 100%);
+.btn-primary:not(:disabled):hover {
+  background: var(--gradient-brand-hover);
 }
 
 .btn-secondary {
@@ -138,13 +184,12 @@
 
 /* ── Stats ─────────────────────────────────────────────────────────────────── */
 .stat-card {
-  /* Tailwind 4: @apply can't reuse custom classes, so .glass-card is spelled out */
-  @apply bg-white/60 dark:bg-white/4 backdrop-blur-xl border border-white/50 dark:border-white/8 rounded-2xl p-5 transition-all duration-300 hover:bg-white/80 dark:hover:bg-white/[0.07] hover:border-purple-500/20 text-center hover:scale-[1.03];
+  @apply glass-interactive text-center hover:scale-[1.03];
 }
 
 .stat-number {
   @apply text-4xl md:text-5xl font-bold mb-1 bg-clip-text text-transparent;
-  background-image: linear-gradient(135deg, rgb(147 51 234) 0%, rgb(236 72 153) 100%);
+  background-image: var(--gradient-brand);
 }
 
 .stat-label {
@@ -154,12 +199,12 @@
 /* ── Project Cards ─────────────────────────────────────────────────────────── */
 .project-card {
   @apply relative overflow-hidden rounded-2xl shadow-xl;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
+  transition: transform 0.4s var(--ease-standard), box-shadow 0.4s ease;
 }
 
 .project-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 20px 40px -12px rgba(147, 51, 234, 0.25);
+  box-shadow: var(--shadow-glow-lg);
 }
 
 /* ── Skill cards ───────────────────────────────────────────────────────────── */
@@ -167,11 +212,11 @@
 
 /* ── Service Cards ─────────────────────────────────────────────────────────── */
 .service-card {
-  @apply bg-white/60 dark:bg-white/4 backdrop-blur-xl border border-white/50 dark:border-white/8 rounded-2xl p-5 transition-all duration-300 hover:bg-white/80 dark:hover:bg-white/[0.07] hover:border-purple-500/20 cursor-default overflow-hidden relative;
+  @apply glass-interactive cursor-default overflow-hidden relative;
 }
 
 .service-card:hover {
-  box-shadow: 0 16px 32px -8px rgba(147, 51, 234, 0.2);
+  box-shadow: var(--shadow-glow-md);
 }
 
 .service-icon {
@@ -210,14 +255,14 @@
 }
 
 .filter-btn-inactive {
-  @apply bg-white/60 dark:bg-white/4 backdrop-blur-xl border border-white/50 dark:border-white/8 text-gray-600 dark:text-gray-400 hover:bg-white/80 dark:hover:bg-white/10;
+  @apply glass-surface text-gray-600 dark:text-gray-400 hover:bg-white/80 dark:hover:bg-white/10;
 }
 
 /* ── Scroll to top ─────────────────────────────────────────────────────────── */
 .scroll-top-btn {
   @apply fixed bottom-6 right-6 z-50 p-3 rounded-full text-white shadow-lg
          transition-all duration-300 opacity-0 translate-y-4 pointer-events-none;
-  background: linear-gradient(135deg, rgb(147 51 234) 0%, rgb(236 72 153) 100%);
+  background: var(--gradient-brand);
 }
 
 .scroll-top-btn-visible {
@@ -276,8 +321,8 @@
 
 /* ── Glow border ─────────────────────────────────────────────────────────────── */
 @keyframes border-glow {
-  0%, 100% { box-shadow: 0 0 12px rgba(147, 51, 234, 0.6); }
-  50%       { box-shadow: 0 0 24px rgba(236, 72, 153, 0.8); }
+  0%, 100% { box-shadow: 0 0 12px color-mix(in oklab, var(--color-brand) 60%, transparent); }
+  50%       { box-shadow: 0 0 24px color-mix(in oklab, var(--color-brand-alt) 80%, transparent); }
 }
 
 .glow-border { animation: border-glow 2s ease-in-out infinite; }
@@ -294,8 +339,8 @@
 
 /* ── Scroll progress bar ─────────────────────────────────────────────────────── */
 .scroll-progress {
-  @apply fixed top-0 left-0 h-[3px] z-60 pointer-events-none;
-  background: linear-gradient(90deg, rgb(147 51 234), rgb(236 72 153), rgb(59 130 246));
+  @apply fixed top-0 left-0 h-0.75 z-60 pointer-events-none;
+  background: linear-gradient(90deg, var(--color-brand), var(--color-brand-alt), var(--color-brand-accent));
   transition: width 0.1s linear;
 }
 
@@ -312,11 +357,6 @@
   }
 
   .reveal { opacity: 1; transform: none; }
-}
-
-/* ── Dark mode fine-tuning ───────────────────────────────────────────────────── */
-.dark .glass {
-  @apply bg-white/4 border-white/8;
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────────────── */

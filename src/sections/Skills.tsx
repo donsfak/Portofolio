@@ -5,9 +5,9 @@ import { SKILL_CATEGORIES, type SkillAccent } from '../data/portfolio';
 import { getSkillIcon } from '../lib/skillIcon';
 
 const ACCENTS: Record<SkillAccent, { glow: string; border: string }> = {
-  cyan:   { glow: 'rgba(34,211,238,0.3)',  border: 'border-cyan-400'   },
-  purple: { glow: 'rgba(147,51,234,0.3)',  border: 'border-purple-400' },
-  pink:   { glow: 'rgba(236,72,153,0.3)',  border: 'border-pink-400'   },
+  cyan:   { glow: 'var(--color-cyan-400)',   border: 'border-cyan-400'   },
+  purple: { glow: 'var(--color-purple-600)', border: 'border-purple-400' },
+  pink:   { glow: 'var(--color-pink-500)',   border: 'border-pink-400'   },
 };
 
 interface SkillCardProps {
@@ -23,7 +23,7 @@ function SkillCard({ title, skills, accent, isHovered, onHover }: SkillCardProps
       className={`relative bg-white dark:bg-white/[0.04] rounded-2xl p-6 shadow-sm transition-all duration-300 md:hover:-translate-y-1 ${
         isHovered ? `border-2 ${border}` : 'border border-gray-100 dark:border-white/[0.07] md:hover:border-purple-500/30'
       }`}
-      style={isHovered ? { boxShadow: `0 0 28px ${glow}` } : {}}
+      style={isHovered ? { boxShadow: `0 0 28px color-mix(in oklab, ${glow} 30%, transparent)` } : {}}
       onMouseEnter={() => window.matchMedia('(min-width: 768px)').matches && onHover(true)}
       onMouseLeave={() => onHover(false)}
     >
