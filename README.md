@@ -101,7 +101,10 @@ Drop the image into `public/assets/` and it will appear in the Projects section.
 - **Colors & styles** — design tokens live in the `@theme` block of `src/index.css` (Tailwind v4: no `tailwind.config.js`). See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the token list and component states
 - **Translations** — edit `src/locales/en/translation.json` and `fr/translation.json`
 - **Skills** — update the `SKILL_CATEGORIES` array in `src/data/portfolio.ts` (the stats row counts them automatically)
-- **Resume** — replace `public/assets/CV_Falibeta_Soro.pdf`
+- **Resume** — edit `cv/cv-fr.html` (same tokens as the site), then `npm run cv` regenerates
+  `public/assets/CV_Falibeta_Soro.pdf` with headless Chromium. The script fails if the CV spills
+  onto a second A4 page or if the Archivo font did not load. The PDF keeps a real text layer, so
+  applicant-tracking systems can read it.
 
 ## Contact form (EmailJS)
 
