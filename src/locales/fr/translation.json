@@ -9,99 +9,95 @@
     "contact": "Contact",
     "menu": "Menu",
     "lightMode": "Passer en mode clair",
-    "darkMode": "Passer en mode sombre"
+    "darkMode": "Passer en mode sombre",
+    "home": "Soro Falibeta, retour en haut de page",
+    "skip": "Aller au contenu"
   },
   "hero": {
-    "role": "Data Scientist Junior",
-    "tagline": "Transformer les données en insights · Créer des solutions intelligentes",
-    "downloadCv": "Télécharger CV",
-    "getInTouch": "Me Contacter",
-    "available": "Disponible",
-    "scrollTop": "Remonter en haut"
-  },
-  "stats": {
-    "experience": "Mois d'Expérience",
-    "projects": "Projets Réalisés",
-    "technologies": "Technologies"
+    "downloadCv": "Télécharger le CV",
+    "getInTouch": "Écrire un message",
+    "available": "Ouvert aux stages et postes juniors en data.",
+    "scrollTop": "Remonter en haut",
+    "intro": "Data scientist junior à Abidjan. Je conçois des modèles de détection et de vision par ordinateur, et je les évalue sur des données réelles.",
+    "portraitAlt": "Portrait de Soro Falibeta",
+    "proofs": "Résultats"
   },
   "about": {
-    "title": "À Propos de Moi",
+    "title": "À propos",
     "description1": "Actuellement étudiant en Master Mobiquité, Big Data et Systèmes à l'ESATIC (en partenariat avec l'Université Côte d'Azur), je souhaite mettre à profit les compétences développées lors de mon diplôme en informatique et consolidées durant un stage de six mois en analyse de données.",
     "description2": "Je poursuis actuellement un parcours en IA & Machine Learning à l'Orange Digital Center, où je travaille sur des projets IA / Machine Learning. Parmi mes réalisations récentes : FaceGuard, un système de reconnaissance faciale en temps réel (ArcFace, FAISS, FastAPI). Je suis déterminé à relever de nouveaux défis et à contribuer au succès d'une équipe data innovante.",
     "education": "Formation",
-    "currentRole": "Statut Actuel",
-    "currentRoleValue": "Apprenant IA & Machine Learning — Orange Digital Center",
+    "currentRole": "Aujourd’hui",
+    "currentRoleValue": "Apprenant IA & Machine Learning, Orange Digital Center",
     "location": "Localisation",
     "available": "Ouvert aux opportunités",
-    "availableDesc": "À la recherche de stages et postes juniors"
+    "availableDesc": "Stages et postes juniors en data science."
   },
   "experience": {
     "title": "Expérience"
   },
   "projects": {
     "title": "Projets",
-    "viewCode": "Voir le Code",
-    "liveDemo": "Captures",
-    "caseStudy": "Étude de cas",
+    "liveDemo": "Voir les captures",
+    "caseStudy": "Lire l’étude de cas",
     "filters": {
       "all": "Tout",
       "mobile": "Mobile",
       "web": "Web",
       "dataScience": "Data Science"
-    }
+    },
+    "empty": "Aucun projet dans cette catégorie pour l’instant."
   },
   "skills": {
-    "title": "Compétences & Technologies",
-    "frontend": "Développement Frontend",
-    "backend": "Backend & Bases de Données",
-    "mobile": "Développement Mobile",
-    "dataScience": "Data Science & Analytique",
-    "tools": "Outils & Plateformes",
-    "devops": "DevOps & Cloud",
-    "design": "Design & Création"
+    "title": "Compétences",
+    "frontend": "Développement frontend",
+    "backend": "Backend et bases de données",
+    "mobile": "Développement mobile",
+    "dataScience": "Data science et analyse",
+    "devops": "DevOps et cloud",
+    "design": "Design"
   },
   "certifications": {
     "title": "Certifications",
-    "view": "Voir le Certificat",
+    "view": "Voir le certificat",
     "download": "Télécharger",
-    "verify": "Vérifier",
+    "verify": "Vérifier sur Udemy",
     "hours": "heures"
   },
   "services": {
-    "title": "Ce que je fais",
+    "title": "Ce que je peux prendre en charge",
     "dataAnalysis": {
-      "title": "Analyse de Données & Visualisation",
+      "title": "Analyse et visualisation de données",
       "description": "Transformer les données brutes en insights exploitables avec une analyse statistique avancée et des visualisations convaincantes utilisant Python, R et les outils BI modernes."
     },
     "ml": {
-      "title": "Solutions Machine Learning",
+      "title": "Modèles de machine learning",
       "description": "Développer et déployer des modèles ML intelligents pour la prédiction, la classification et la reconnaissance de formes afin de résoudre des problèmes métier complexes."
     },
     "web": {
-      "title": "Développement Web",
+      "title": "Développement web",
       "description": "Construire des applications web modernes et réactives avec React, TypeScript et des frameworks de pointe, en mettant l'accent sur la performance et l'expérience utilisateur."
     },
     "mobile": {
-      "title": "Développement Mobile",
+      "title": "Développement mobile",
       "description": "Créer de belles applications mobiles multiplateformes avec Flutter, offrant des performances natives et des expériences utilisateur fluides."
     },
     "db": {
-      "title": "Gestion de Base de Données",
+      "title": "Conception de bases de données",
       "description": "Concevoir et optimiser des architectures de bases de données SQL et NoSQL, en assurant l'intégrité des données, la sécurité et la scalabilité."
     },
     "bi": {
-      "title": "Business Intelligence",
+      "title": "Business intelligence",
       "description": "Mettre en œuvre des solutions BI complètes avec des tableaux de bord interactifs et des rapports automatisés pour une prise de décision basée sur les données."
     }
   },
   "contact": {
-    "title": "Me Contacter",
-    "subtitle": "Travaillons ensemble !",
-    "description": "Je suis toujours intéressé par de nouveaux projets et opportunités. N'hésitez pas à me contacter pour toute question ou collaboration !",
-    "available": "Disponible pour contact",
-    "successTitle": "Message envoyé !",
-    "successDesc": "Merci de m'avoir contacté. Je vous répondrai dans les meilleurs délais.",
-    "sendAnother": "Envoyer un autre",
+    "title": "Contact",
+    "subtitle": "Un stage, un poste ou un projet data ?",
+    "description": "Décrivez votre besoin en quelques lignes. Le message arrive directement dans ma boîte mail et je réponds à l’adresse que vous indiquez.",
+    "successTitle": "Message envoyé",
+    "successDesc": "Merci. Je vous réponds à l’adresse indiquée.",
+    "sendAnother": "Écrire un autre message",
     "form": {
       "name": "Nom",
       "email": "Email",
@@ -109,23 +105,33 @@
       "subjectPlaceholder": "De quoi s'agit-il ?",
       "message": "Message",
       "messagePlaceholder": "Parlez-moi de votre projet ou question...",
-      "send": "Envoyer le Message",
-      "sending": "Envoi en cours..."
+      "send": "Envoyer le message",
+      "sending": "Envoi du message…",
+      "namePlaceholder": "Votre nom",
+      "emailPlaceholder": "nom@entreprise.com",
+      "errors": {
+        "nameRequired": "Indiquez votre nom.",
+        "emailRequired": "Indiquez votre adresse e-mail pour recevoir la réponse.",
+        "emailInvalid": "Cette adresse e-mail est incomplète. Exemple : nom@entreprise.com",
+        "subjectRequired": "Indiquez le sujet du message.",
+        "messageRequired": "Écrivez votre message.",
+        "messageTooShort": "Le message fait moins de {{min}} caractères : ajoutez quelques détails.",
+        "summary_one": "1 champ à corriger avant l’envoi.",
+        "summary_other": "{{count}} champs à corriger avant l’envoi."
+      }
     },
-    "errorDesc": "Une erreur est survenue. Veuillez réessayer ou m'écrire directement.",
-    "privacy": "Votre message est envoyé directement dans ma boîte mail.",
-    "mailtoNote": "⚡ Ouvre votre messagerie · ",
+    "errorDesc": "Le message n’a pas pu être envoyé. Réessayez, ou écrivez directement à {{email}}.",
+    "privacy": "Le message arrive directement dans ma boîte mail.",
+    "mailtoNote": "Le bouton ouvre votre messagerie avec le message pré-rempli.",
     "phone": "Téléphone"
   },
   "footer": {
-    "description": "Data Scientist passionné par l'IA et la transformation des données en insights exploitables.",
-    "quickLinks": "Liens Rapides",
-    "connect": "Connecter",
+    "description": "Data scientist junior, Abidjan.",
     "rights": "Tous droits réservés.",
-    "builtWith": "Construit avec React · TypeScript · Tailwind CSS"
+    "builtWith": "Construit avec React, TypeScript et Tailwind CSS."
   },
   "github": {
-    "title": "Contributions GitHub",
+    "title": "Activité GitHub",
     "contributionsLastYear": "contributions sur les 12 derniers mois",
     "followers": "Abonnés",
     "repos": "Dépôts publics",

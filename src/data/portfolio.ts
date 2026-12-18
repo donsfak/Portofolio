@@ -14,12 +14,21 @@ export const LOCATION = "Abidjan, Côte d'Ivoire";
 export const GITHUB_URL = 'https://github.com/donsfak';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/falibeta-soro-8678b62a1/';
 
-// Months of professional experience (Huawei internship) — shown in the stats row
-export const EXPERIENCE_MONTHS = 6;
-
-export const ROLES: Localized[] = [
-  { fr: 'Data Scientist Junior', en: 'Junior Data Scientist' },
-  { fr: 'Apprenant IA & Machine Learning · ODC', en: 'AI & Machine Learning Learner · ODC' },
+// Hero proof strip — only results that were actually measured. `result` is
+// rendered with the marker (the "measured result" device), `context` after it.
+export const PROOFS: { result: Localized; context: Localized }[] = [
+  {
+    result:  { fr: 'Champion national du Data Tour 2026', en: 'National champion, Data Tour 2026' },
+    context: { fr: "avec l'équipe OUTLIERS : détection de fraude Mobile Money sur ~1,3 M de transactions.", en: 'with team OUTLIERS: Mobile Money fraud detection on ~1.3M transactions.' },
+  },
+  {
+    result:  { fr: '0 faux positif sur 109 inconnus', en: '0 false positives on 109 unknown faces' },
+    context: { fr: 'pour FaceGuard, reconnaissance faciale en temps réel, EER de 0,10 %.', en: 'for FaceGuard, real-time face recognition, 0.10% EER.' },
+  },
+  {
+    result:  { fr: '6 mois chez Huawei', en: '6 months at Huawei' },
+    context: { fr: 'en supervision des plateformes AMEA du Groupe Orange.', en: 'monitoring Orange Group AMEA platforms.' },
+  },
 ];
 
 export interface Project {
@@ -28,14 +37,11 @@ export interface Project {
   github?: string; demo?: string; caseStudy?: string;
 }
 
-export type Accent = 'orange' | 'purple' | 'pink';
-
 export interface Experience {
   role: Localized;
   organization: string;
   period: Localized;
   kind: 'work' | 'education';
-  accent: Accent;
   bullets: Localized[];
   tags: string[];
 }
@@ -43,10 +49,9 @@ export interface Experience {
 export const EXPERIENCES: Experience[] = [
   {
     role: { fr: 'Apprenant en IA & Machine Learning', en: 'AI & Machine Learning Learner' },
-    organization: 'Orange Digital Center · Abidjan',
+    organization: 'Orange Digital Center, Abidjan',
     period: { fr: 'Juillet 2026 – En cours', en: 'July 2026 – Present' },
     kind: 'education',
-    accent: 'orange',
     bullets: [
       { fr: 'Formation en Intelligence Artificielle & Machine Learning', en: 'Training program in Artificial Intelligence & Machine Learning' },
       { fr: 'Réalisation de projets IA / ML appliqués, de la préparation des données à l’évaluation des modèles', en: 'Applied AI / ML projects, from data preparation to model evaluation' },
@@ -58,7 +63,6 @@ export const EXPERIENCES: Experience[] = [
     organization: 'Huawei Technologies',
     period: { fr: 'Juil. – Déc. 2024', en: 'Jul. – Dec. 2024' },
     kind: 'work',
-    accent: 'purple',
     bullets: [
       { fr: 'Suivi des tickets et gestion des incidents pour assurer la continuité des services', en: 'Ticket tracking and incident management to ensure service continuity' },
       { fr: 'Gestion proactive des plaintes clients avec résolution rapide et efficace', en: 'Proactive handling of customer complaints with fast, effective resolution' },
@@ -68,10 +72,9 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     role: { fr: 'Master Mobiquité, Big Data & Systèmes', en: "Master's in Mobiquity, Big Data & Systems" },
-    organization: "ESATIC × Université Côte d'Azur",
+    organization: "ESATIC et Université Côte d'Azur",
     period: { fr: '2024 – En cours', en: '2024 – Present' },
     kind: 'education',
-    accent: 'pink',
     bullets: [
       { fr: 'Machine Learning & Intelligence Artificielle', en: 'Machine Learning & Artificial Intelligence' },
       { fr: 'Big Data : Hadoop, architectures distribuées', en: 'Big Data: Hadoop, distributed architectures' },
@@ -135,16 +138,13 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export type SkillAccent = 'cyan' | 'purple' | 'pink';
-
-export const SKILL_CATEGORIES: { id: string; titleKey: string; accent: SkillAccent; skills: string[] }[] = [
-  { id: 'frontend',    titleKey: 'skills.frontend',    accent: 'cyan',   skills: ['react','typescript','tailwind','vite','html','css'] },
-  { id: 'backend',     titleKey: 'skills.backend',     accent: 'purple', skills: ['python','fastapi','firebase','supabase','mysql','postgresql','sqlite'] },
-  { id: 'mobile',      titleKey: 'skills.mobile',      accent: 'pink',   skills: ['flutter'] },
-  { id: 'dataScience', titleKey: 'skills.dataScience', accent: 'cyan',   skills: ['python','opencv','r','tableau'] },
-  { id: 'devops',      titleKey: 'skills.devops',      accent: 'purple', skills: ['git','docker','kubernetes','linux','vercel'] },
-  { id: 'design',      titleKey: 'skills.design',      accent: 'pink',   skills: ['figma','rive','ai'] },
+// Listed in the order a data team reads them; everything here is used in a project
+// or certificate shown on the page.
+export const SKILL_CATEGORIES: { id: string; titleKey: string; skills: string[] }[] = [
+  { id: 'dataScience', titleKey: 'skills.dataScience', skills: ['Python', 'Pandas', 'LightGBM', 'XGBoost', 'CatBoost', 'OpenCV', 'ArcFace', 'FAISS', 'R', 'Power BI', 'Tableau'] },
+  { id: 'backend',     titleKey: 'skills.backend',     skills: ['FastAPI', 'PostgreSQL', 'MySQL', 'SQLite', 'Supabase', 'Firebase'] },
+  { id: 'devops',      titleKey: 'skills.devops',      skills: ['Git', 'Docker', 'Kubernetes', 'Linux', 'Vercel'] },
+  { id: 'frontend',    titleKey: 'skills.frontend',    skills: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'HTML', 'CSS'] },
+  { id: 'mobile',      titleKey: 'skills.mobile',      skills: ['Flutter', 'Riverpod'] },
+  { id: 'design',      titleKey: 'skills.design',      skills: ['Figma', 'Rive'] },
 ];
-
-// Distinct technologies across all skill cards — shown in the stats row
-export const TECHNOLOGY_COUNT = new Set(SKILL_CATEGORIES.flatMap(c => c.skills)).size;

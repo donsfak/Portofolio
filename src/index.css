@@ -3,72 +3,71 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ── Design tokens ────────────────────────────────────────────────────────────
-   Single source of truth for the visual language. Every value below generates
-   a Tailwind utility (bg-surface-dark, text-2xs, shadow-glow, …) and a CSS
-   variable usable in plain CSS. See DESIGN_SYSTEM.md before adding a token.
+   "Annotated report": quiet ink on cool paper, and one marker colour that is
+   reserved for measured results. Raw values live in :root / .dark; @theme
+   inline maps them to utilities (bg-paper, text-ink, border-rule, bg-marker…),
+   so every utility switches with the theme without a dark: twin.
+   See DESIGN_SYSTEM.md before adding a token.
 ──────────────────────────────────────────────────────────────────────────── */
-@theme {
-  /* Brand — aliases of the Tailwind palette so CSS and utilities never drift */
-  --color-brand:        var(--color-purple-600);
-  --color-brand-strong: var(--color-purple-700);
-  --color-brand-soft:   var(--color-purple-500);
-  --color-brand-alt:    var(--color-pink-500);
-  --color-brand-alt-strong: var(--color-pink-600);
-  --color-brand-accent: var(--color-blue-500);
-
-  /* Surfaces */
-  --color-surface:      var(--color-gray-50);
-  --color-surface-dark: #080810;
-  --color-surface-raised: #0f1115;    /* always-dark panels (GitHub card) */
-
-  /* Typography — the two off-scale sizes the UI actually uses */
-  --text-2xs: 0.6875rem;              /* 11px — tags, badges, footnotes */
-  --text-2xs--line-height: 1rem;
-  --text-body: 0.9375rem;             /* 15px — long-form paragraphs   */
-  --text-body--line-height: 1.625;
-
-  /* Elevation — brand-tinted glows */
-  --shadow-glow-sm: 0 0 10px rgb(168 85 247 / 0.2);
-  --shadow-glow:    0 8px 32px rgb(147 51 234 / 0.15);
-  --shadow-glow-md: 0 16px 32px -8px rgb(147 51 234 / 0.2);
-  --shadow-glow-lg: 0 20px 40px -12px rgb(147 51 234 / 0.25);
-  --shadow-dot:     0 0 12px rgb(0 0 0 / 0.6);   /* tint with shadow-<color>/60 */
-
-  /* Motion */
-  --ease-standard: var(--ease-standard);
-}
-
 :root {
-  --gradient-brand:       linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-alt) 100%);
-  --gradient-brand-hover: linear-gradient(135deg, var(--color-brand-strong) 0%, var(--color-brand-alt-strong) 100%);
-  --gradient-brand-blue:  linear-gradient(135deg, var(--color-brand-accent) 0%, var(--color-brand) 100%);
+  --paper:        #f5f6f8;
+  --paper-raised: #ffffff;
+  --ink:          #121a2b;
+  --slate:        #4a5468;
+  --mute:         #6b7487;
+  --rule:         #d5dae3;
+  --marker:       #ffd84d;
+  --marker-ink:   #121a2b;
+  --focus:        #2f5bd3;
+  --danger:       #b42318;
+  --danger-soft:  #fdecea;
+  --success:      #146c43;
+  color-scheme: light;
 }
 
-/* Reusable glass surface — @apply-able, unlike a plain class in Tailwind 4 */
-@utility glass-surface {
-  @apply bg-white/60 dark:bg-white/4 backdrop-blur-xl border border-white/50 dark:border-white/8;
+.dark {
+  --paper:        #0f1522;
+  --paper-raised: #161e2e;
+  --ink:          #e7ebf2;
+  --slate:        #b3bccb;
+  --mute:         #8a94a8;
+  --rule:         #283249;
+  --marker:       #e8c547;
+  --marker-ink:   #121a2b;
+  --focus:        #7d9cf5;
+  --danger:       #ff8a7a;
+  --danger-soft:  #3a1d1d;
+  --success:      #5fd49a;
+  color-scheme: dark;
 }
 
-@utility glass-interactive {
-  @apply glass-surface rounded-2xl p-5 transition-all duration-300 hover:bg-white/80 dark:hover:bg-white/[0.07] hover:border-purple-500/20;
+@theme inline {
+  --color-paper:        var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink:          var(--ink);
+  --color-slate:        var(--slate);
+  --color-mute:         var(--mute);
+  --color-rule:         var(--rule);
+  --color-marker:       var(--marker);
+  --color-marker-ink:   var(--marker-ink);
+  --color-focus:        var(--focus);
+  --color-danger:       var(--danger);
+  --color-danger-soft:  var(--danger-soft);
+  --color-success:      var(--success);
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
+  /* Type scale (1.25 ratio from 16px) — see DESIGN_SYSTEM.md */
+  --text-2xs: 0.75rem;                 /* 12px — captions, tags       */
+  --text-2xs--line-height: 1.1rem;
+  --text-body: 1.0625rem;              /* 17px — long-form paragraphs */
+  --text-body--line-height: 1.65;
+  --text-display: clamp(3.5rem, 11vw, 8.5rem);
+  --text-display--line-height: 0.86;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @layer base {
@@ -79,272 +78,153 @@
   }
 
   body {
-    @apply bg-surface dark:bg-surface-dark text-gray-900 dark:text-white;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    @apply bg-paper text-ink font-sans;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  ::selection {
-    @apply bg-purple-500/30 text-inherit;
-  }
+  ::selection { @apply bg-marker text-marker-ink; }
 
-  /* Visible keyboard focus without affecting mouse users */
+  /* One focus style everywhere: visible, high contrast, keyboard only */
   :focus-visible {
-    @apply outline-hidden ring-2 ring-purple-500/70 ring-offset-2 ring-offset-surface dark:ring-offset-surface-dark rounded-md;
+    @apply outline-2 outline-offset-2 outline-focus rounded-sm;
   }
 
-  /* Custom scrollbar */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { @apply bg-transparent; }
-  ::-webkit-scrollbar-thumb { @apply bg-purple-600/40 rounded-full; }
-  ::-webkit-scrollbar-thumb:hover { @apply bg-purple-600/70; }
+  /* Pixel-aligned borders default to the rule colour */
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--rule);
+  }
 }
 
-/* ── Gradient text ─────────────────────────────────────────────────────────── */
-.gradient-text {
-  @apply bg-clip-text text-transparent;
-  background-image: var(--gradient-brand);
+/* ── Typography ────────────────────────────────────────────────────────────── */
+
+/* Condensed, heavy display cut of Archivo — the name in the hero */
+.display {
+  @apply text-display font-extrabold tracking-[-0.02em];
+  font-stretch: 72%;
+  font-variation-settings: "wdth" 72;
 }
 
-.gradient-text-blue {
-  @apply bg-clip-text text-transparent;
-  background-image: var(--gradient-brand-blue);
+/* Section headings: condensed, left-aligned, with a short rule above */
+.section-heading {
+  @apply text-3xl md:text-4xl font-bold tracking-tight pt-5 border-t-2 border-ink inline-block;
+  font-stretch: 85%;
+  font-variation-settings: "wdth" 85;
 }
 
-/* ── Glassmorphism ─────────────────────────────────────────────────────────── */
-.glass {
-  @apply glass-surface;
+/* The one bold device: measured results are marked like a highlighter on a
+   printed report. Use only on numbers/results that come from real evaluation. */
+.marked {
+  @apply text-marker-ink;
+  background-image: linear-gradient(var(--marker), var(--marker));
+  background-repeat: no-repeat;
+  background-size: 100% 0.62em;
+  background-position: 0 88%;
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/* Dark page: the marker covers the full line so the dark ink never meets the
+   dark background (light mode keeps the lower-half highlighter stroke) */
+.dark .marked { background-size: 100% 100%; background-position: 0 0; }
+
+/* Hero load: the first marked result sweeps in once */
+@keyframes marker-sweep { from { background-size: 0% 0.62em; } }
+.marked-sweep { animation: marker-sweep 0.9s var(--ease-standard) 0.5s both; }
+@keyframes marker-sweep-full { from { background-size: 0% 100%; } }
+.dark .marked-sweep { animation-name: marker-sweep-full; }
+
+/* Inline links in running text */
+.text-link {
+  @apply underline decoration-1 underline-offset-[0.2em] decoration-rule hover:decoration-ink transition-colors;
 }
 
-.glass-card {
-  @apply glass-interactive;
-}
-
-/* ── Sections ──────────────────────────────────────────────────────────────── */
+/* ── Layout ────────────────────────────────────────────────────────────────── */
 .section-container {
-  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24;
+  @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24;
 }
 
-.section-title-bar {
-  @apply flex items-center gap-3 mb-10;
+/* Section header row: heading left, optional note right */
+.section-head {
+  @apply flex flex-wrap items-end justify-between gap-4 mb-10 md:mb-14;
 }
 
-.section-icon {
-  @apply p-2 rounded-xl;
-}
-
-/* ── Navigation ───────────────────────────────────────────────────────────── */
-.nav-link {
-  @apply relative text-sm font-medium text-gray-600 dark:text-gray-400
-         hover:text-purple-600 dark:hover:text-purple-400 transition-colors pb-0.5;
-}
-
-.nav-link::after {
-  content: "";
-  @apply absolute left-0 -bottom-0.5 w-0 h-0.5
-         bg-linear-to-r from-purple-600 to-pink-500 transition-all duration-300;
-}
-
-.nav-link:hover::after,
-.nav-link-active::after { @apply w-full; }
-
-.nav-link-active {
-  @apply text-purple-600 dark:text-purple-400;
-}
-
-/* ── Buttons ──────────────────────────────────────────────────────────────── */
+/* ── Buttons ───────────────────────────────────────────────────────────────── */
 .btn-primary {
-  @apply relative overflow-hidden inline-flex items-center justify-center px-7 py-3.5 rounded-full font-semibold
-         text-white text-sm transition-all duration-300 transform hover:scale-105 active:scale-[0.97] hover:shadow-xl
-         hover:shadow-purple-500/30
-         disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none;
-  background: var(--gradient-brand);
-}
-
-/* Sheen sweep on hover */
-.btn-primary::before {
-  content: "";
-  @apply absolute inset-0 -translate-x-full;
-  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.25) 50%, transparent 60%);
-  transition: transform 0.6s ease;
-}
-
-.btn-primary:not(:disabled):hover::before { transform: translateX(100%); }
-
-.btn-primary:not(:disabled):hover {
-  background: var(--gradient-brand-hover);
+  @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md font-semibold text-sm
+         bg-ink text-paper transition-colors hover:bg-slate
+         disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-ink;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center px-7 py-3.5 rounded-full font-semibold
-         text-sm border-2 border-purple-600 text-purple-600 dark:text-purple-400
-         hover:bg-purple-600 hover:text-white transition-all duration-300 transform hover:scale-105 active:scale-[0.97];
+  @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md font-semibold text-sm
+         border border-ink text-ink transition-colors hover:bg-ink hover:text-paper
+         disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-ink;
 }
 
-/* ── Stats ─────────────────────────────────────────────────────────────────── */
-.stat-card {
-  @apply glass-interactive text-center hover:scale-[1.03];
+/* Small text action (card links, "view certificate") */
+.action-link {
+  @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-1 underline-offset-4 decoration-rule hover:decoration-ink transition-colors;
 }
 
-.stat-number {
-  @apply text-4xl md:text-5xl font-bold mb-1 bg-clip-text text-transparent;
-  background-image: var(--gradient-brand);
+/* ── Navigation ────────────────────────────────────────────────────────────── */
+.nav-link {
+  @apply relative text-sm text-slate hover:text-ink transition-colors py-1;
+}
+.nav-link-active { @apply text-ink font-semibold; }
+.nav-link-active::after {
+  content: "";
+  @apply absolute left-0 right-0 -bottom-0.5 h-0.5 bg-ink;
 }
 
-.stat-label {
-  @apply text-gray-500 dark:text-gray-400 text-xs md:text-sm font-medium uppercase tracking-wider;
+.icon-btn {
+  @apply inline-flex items-center justify-center p-2 rounded-md text-slate hover:text-ink hover:bg-ink/5 transition-colors;
 }
 
-/* ── Project Cards ─────────────────────────────────────────────────────────── */
-.project-card {
-  @apply relative overflow-hidden rounded-2xl shadow-xl;
-  transition: transform 0.4s var(--ease-standard), box-shadow 0.4s ease;
+/* ── Surfaces ──────────────────────────────────────────────────────────────── */
+/* Bordered surface for the few things that are objects (projects, form) */
+.panel {
+  @apply bg-paper-raised border border-rule rounded-lg;
 }
 
-.project-card:hover {
-  transform: translateY(-8px);
-  box-shadow: var(--shadow-glow-lg);
+/* Tags: plain text chips, no colour coding */
+.tag {
+  @apply inline-block px-2 py-0.5 text-2xs rounded border border-rule text-slate;
 }
 
-/* ── Skill cards ───────────────────────────────────────────────────────────── */
-.skill-category { @apply mb-10; }
+/* Filter chips (projects) */
+.filter-btn {
+  @apply px-3.5 py-1.5 rounded-md text-sm border transition-colors;
+}
+.filter-btn[aria-pressed="true"]  { @apply bg-ink text-paper border-ink; }
+.filter-btn[aria-pressed="false"] { @apply border-rule text-slate hover:text-ink hover:border-ink; }
 
-/* ── Service Cards ─────────────────────────────────────────────────────────── */
-.service-card {
-  @apply glass-interactive cursor-default overflow-hidden relative;
+/* ── Forms ─────────────────────────────────────────────────────────────────── */
+.form-label {
+  @apply block text-sm font-semibold text-ink mb-1.5;
 }
 
-.service-card:hover {
-  box-shadow: var(--shadow-glow-md);
-}
-
-.service-icon {
-  @apply mb-4 transition-transform duration-300;
-}
-
-.service-card:hover .service-icon {
-  @apply scale-110;
-}
-
-/* ── Contact Form ──────────────────────────────────────────────────────────── */
 .form-input,
 .form-textarea {
-  @apply w-full px-4 py-3 rounded-xl text-sm
-         bg-white/70 dark:bg-white/4
-         border border-gray-200 dark:border-white/8
-         text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600
-         focus:outline-hidden focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50
-         transition-all duration-200;
+  @apply w-full px-3.5 py-2.5 rounded-md text-body bg-paper-raised text-ink
+         border border-rule placeholder:text-mute
+         hover:border-slate focus:outline-none focus:border-ink focus:ring-2 focus:ring-focus/30
+         transition-colors;
+}
+.form-textarea { @apply resize-y min-h-36; }
+
+/* Error state: driven by aria-invalid so style and semantics never drift */
+.form-input[aria-invalid="true"],
+.form-textarea[aria-invalid="true"] {
+  @apply border-danger focus:border-danger focus:ring-danger/25;
 }
 
-.form-textarea { @apply resize-none; }
-
-.form-label {
-  @apply block text-xs font-semibold uppercase tracking-wider
-         text-gray-500 dark:text-gray-400 mb-1.5;
+.form-error {
+  @apply mt-1.5 flex items-start gap-1.5 text-sm text-danger;
 }
 
-/* ── Filter Buttons ────────────────────────────────────────────────────────── */
-.filter-btn {
-  @apply px-5 py-2 rounded-full text-sm font-medium transition-all duration-300;
-}
-
-.filter-btn-active {
-  @apply bg-linear-to-r from-purple-600 to-pink-500 text-white shadow-lg shadow-purple-500/25;
-}
-
-.filter-btn-inactive {
-  @apply glass-surface text-gray-600 dark:text-gray-400 hover:bg-white/80 dark:hover:bg-white/10;
-}
-
-/* ── Scroll to top ─────────────────────────────────────────────────────────── */
-.scroll-top-btn {
-  @apply fixed bottom-6 right-6 z-50 p-3 rounded-full text-white shadow-lg
-         transition-all duration-300 opacity-0 translate-y-4 pointer-events-none;
-  background: var(--gradient-brand);
-}
-
-.scroll-top-btn-visible {
-  @apply opacity-100 translate-y-0 pointer-events-auto;
-}
-
-.scroll-top-btn:hover { @apply scale-110 shadow-2xl; }
-
-/* ── Particle Background ────────────────────────────────────────────────────── */
-.particle-bg { @apply fixed inset-0 -z-10 overflow-hidden; }
-
-.particle {
-  @apply absolute rounded-full opacity-[0.12] dark:opacity-[0.18];
-  filter: blur(60px);
-  animation: float 24s infinite ease-in-out;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0)   translateX(0); }
-  33%       { transform: translateY(-80px) translateX(60px); }
-  66%       { transform: translateY(-40px) translateX(-60px); }
-}
-
-/* ── Animations ─────────────────────────────────────────────────────────────── */
-.animate-slide-up {
-  animation: slideUp 0.7s ease forwards;
-  opacity: 0;
-  transform: translateY(16px);
-}
-
-@keyframes slideUp {
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.8s ease forwards;
-  opacity: 0;
-}
-
-@keyframes fadeIn { to { opacity: 1; } }
-
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
-.animate-spin-slow { animation: spin-slow 10s linear infinite; }
-
-@keyframes wave {
-  0%, 100% { transform: rotate(0deg); }
-  25%       { transform: rotate(18deg); }
-  75%       { transform: rotate(-18deg); }
-}
-
-.animate-waving-hand { animation: wave 1.8s infinite ease-in-out; }
-
-/* ── Glow border ─────────────────────────────────────────────────────────────── */
-@keyframes border-glow {
-  0%, 100% { box-shadow: 0 0 12px color-mix(in oklab, var(--color-brand) 60%, transparent); }
-  50%       { box-shadow: 0 0 24px color-mix(in oklab, var(--color-brand-alt) 80%, transparent); }
-}
-
-.glow-border { animation: border-glow 2s ease-in-out infinite; }
-
-/* ── Reveal on scroll ────────────────────────────────────────────────────────── */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
-  will-change: opacity, transform;
-}
-
-.reveal.active { opacity: 1; transform: translateY(0); }
-
-/* ── Scroll progress bar ─────────────────────────────────────────────────────── */
-.scroll-progress {
-  @apply fixed top-0 left-0 h-0.75 z-60 pointer-events-none;
-  background: linear-gradient(90deg, var(--color-brand), var(--color-brand-alt), var(--color-brand-accent));
-  transition: width 0.1s linear;
-}
-
-/* ── Reduced motion ──────────────────────────────────────────────────────────── */
+/* ── Reduced motion ────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 
@@ -355,11 +235,4 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-
-  .reveal { opacity: 1; transform: none; }
-}
-
-/* ── Responsive ──────────────────────────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .section-container { @apply py-12; }
 }

@@ -1,13 +1,52 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Award, ExternalLink, Github, Layers } from 'lucide-react';
+import { Github, Images } from 'lucide-react';
 import { ProjectModal } from '../components/ProjectModal';
 import { PROJECTS, type Project } from '../data/portfolio';
-import { getSkillIcon, NO_ICON_TECHS } from '../lib/skillIcon';
 import { useLocalized } from '../lib/useLocalized';
 
-const FILTERS = ['all', 'mobile', 'web', 'dataScience'] as const;
-const CATEGORY_LABEL: Record<Project['category'], string> = { mobile: 'Mobile', web: 'Web', dataScience: 'Data' };
+const FILTERS = ['all', 'dataScience', 'mobile', 'web'] as const;
+
+interface CardProps { project: Project; featured?: boolean; onScreenshots: (p: Project) => void }
+
+function ProjectCard({ project, featured = false, onScreenshots }: CardProps) {
+  const { t } = useTranslation();
+  const l = useLocalized();
+
+  return (
+    <article className={`panel overflow-hidden flex flex-col ${featured ? 'md:grid md:grid-cols-12' : ''}`}>
+      <div className={`bg-paper border-b border-rule ${featured ? 'md:col-span-7 md:border-b-0 md:border-r' : ''}`}>
+        <img src={project.image} alt="" loading="lazy"
+          className={`w-full object-contain p-3 ${featured ? 'aspect-video md:aspect-auto md:h-full' : 'aspect-video'}`} />
+      </div>
+
+      <div className={`p-6 flex-1 flex flex-col ${featured ? 'md:col-span-5 md:p-8' : ''}`}>
+        <h3 className={`font-bold tracking-tight ${featured ? 'text-2xl md:text-3xl' : 'text-xl'}`}>{l(project.title)}</h3>
+        <p className={`mt-3 text-slate flex-1 ${featured ? 'text-body' : 'text-sm leading-relaxed'}`}>{l(project.description)}</p>
+
+        <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
+          {project.technologies.map(tech => <li key={tech} className="tag">{tech}</li>)}
+        </ul>
+
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          {project.caseStudy && (
+            <a href={project.caseStudy} className="btn-primary">{t('projects.caseStudy')}</a>
+          )}
+          {project.demo && project.screenshots && (
+            <button onClick={() => onScreenshots(project)} className="action-link">
+              <Images className="w-4 h-4" aria-hidden="true" />{t('projects.liveDemo')}
+            </button>
+          )}
+          {project.github && (
+            <a href={project.github} target="_blank" rel="noreferrer" className="action-link">
+              <Github className="w-4 h-4" aria-hidden="true" />GitHub
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export function Projects() {
   const { t } = useTranslation();
@@ -16,83 +55,39 @@ export function Projects() {
   const [selected, setSelected] = useState<Project | null>(null);
   const closeModal = useCallback(() => setSelected(null), []);
 
-  const filteredProjects = activeFilter === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === activeFilter);
+  const filtered = activeFilter === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === activeFilter);
+  // The project with a written case study leads, full width
+  const featured = filtered.find(p => p.caseStudy);
+  const rest = filtered.filter(p => p !== featured);
 
   return (
     <>
-      <section id="projects" className="reveal section-container border-t border-gray-100 dark:border-white/[0.05]">
-        <div className="section-title-bar">
-          <span className="section-icon bg-blue-500/10"><Layers className="w-6 h-6 text-blue-500" /></span>
-          <h2 className="text-3xl md:text-4xl font-bold">{t('projects.title')}</h2>
+      <section id="projects" className="section-container">
+        <div className="section-head">
+          <h2 className="section-heading">{t('projects.title')}</h2>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t('projects.title')}>
+            {FILTERS.map(f => (
+              <button key={f} onClick={() => setActiveFilter(f)} aria-pressed={activeFilter === f} className="filter-btn">
+                {t(`projects.filters.${f}`)}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 mb-8">
-          {FILTERS.map(f => (
-            <button key={f} onClick={() => setActiveFilter(f)} aria-pressed={activeFilter === f}
-              className={`filter-btn ${activeFilter === f ? 'filter-btn-active' : 'filter-btn-inactive'}`}>
-              {t(`projects.filters.${f}`)}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid sm:grid-cols-2 gap-6">
-          {filteredProjects.map(project => (
-            <div key={project.title.fr} className="group relative bg-white dark:bg-white/[0.03] rounded-2xl overflow-hidden border border-gray-200 dark:border-white/[0.07] hover:border-purple-500/40 transition-all duration-300 hover:shadow-glow md:hover:-translate-y-1.5 flex flex-col">
-              {/* Category badge */}
-              <div className="absolute top-3 left-3 z-10">
-                <span className="px-2.5 py-0.5 text-2xs font-bold rounded-full bg-black/60 text-white backdrop-blur-sm">
-                  {CATEGORY_LABEL[project.category]}
-                </span>
+        {filtered.length === 0 ? (
+          <p className="py-12 text-body text-slate border-y border-rule">{t('projects.empty')}</p>
+        ) : (
+          <div className="space-y-6">
+            {featured && <ProjectCard project={featured} featured onScreenshots={setSelected} />}
+            {rest.length > 0 && (
+              <div className="grid md:grid-cols-2 gap-6">
+                {rest.map(p => <ProjectCard key={p.title.fr} project={p} onScreenshots={setSelected} />)}
               </div>
-              {/* Image */}
-              <div className="relative w-full aspect-video bg-gray-100 dark:bg-black/40 overflow-hidden">
-                <img src={project.image} alt={l(project.title)}
-                  className="w-full h-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.04]" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              </div>
-              {/* Body */}
-              <div className="p-5 flex-1 flex flex-col">
-                <div className="flex items-start justify-between mb-2">
-                  <h3 className="text-base font-bold group-hover:text-purple-500 dark:group-hover:text-purple-400 transition-colors">{l(project.title)}</h3>
-                  <div className="flex gap-1">
-                    {project.technologies.filter(tech => !NO_ICON_TECHS.has(tech.toLowerCase())).slice(0,4).map(tech => (
-                      <img key={tech} src={getSkillIcon(tech)} alt={tech} className="w-5 h-5" />
-                    ))}
-                  </div>
-                </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-3 flex-1 mb-4">{l(project.description)}</p>
-                <div className="flex flex-wrap gap-1 mb-4">
-                  {project.technologies.map(tech => (
-                    <span key={tech} className="px-2 py-0.5 text-2xs rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-medium">{tech}</span>
-                  ))}
-                </div>
-                <div className="flex gap-4 mt-auto">
-                  {project.caseStudy && (
-                    <a href={project.caseStudy}
-                      className="flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-500 font-semibold transition-colors">
-                      <Award className="w-3.5 h-3.5" />{t('projects.caseStudy')}
-                    </a>
-                  )}
-                  {project.demo && project.screenshots && (
-                    <button onClick={() => setSelected(project)}
-                      className="flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-500 font-semibold transition-colors">
-                      <ExternalLink className="w-3.5 h-3.5" />{t('projects.liveDemo')}
-                    </button>
-                  )}
-                  {project.github && (
-                    <a href={project.github} target="_blank" rel="noreferrer"
-                      className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 font-semibold transition-colors">
-                      <Github className="w-3.5 h-3.5" />GitHub
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+            )}
+          </div>
+        )}
       </section>
 
-      {/* Outside the section: .reveal's transform would trap position:fixed */}
       <ProjectModal isOpen={selected !== null} onClose={closeModal}
         project={selected && { title: l(selected.title), screenshots: selected.screenshots ?? [] }} />
     </>

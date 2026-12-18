@@ -1,81 +1,56 @@
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, MessageSquare } from 'lucide-react';
-import { ROLES } from '../data/portfolio';
+import { Download } from 'lucide-react';
+import { PROOFS } from '../data/portfolio';
 import { useLocalized } from '../lib/useLocalized';
 import { SocialLinks } from './SocialLinks';
 
 export function Hero() {
   const { t } = useTranslation();
   const l = useLocalized();
-  const [roleIndex,  setRoleIndex]  = useState(0);
-  const [roleFading, setRoleFading] = useState(false);
-
-  // Rotating role
-  useEffect(() => {
-    let fade: ReturnType<typeof setTimeout>;
-    const iv = setInterval(() => {
-      setRoleFading(true);
-      fade = setTimeout(() => { setRoleIndex((p) => (p + 1) % ROLES.length); setRoleFading(false); }, 350);
-    }, 3200);
-    return () => { clearInterval(iv); clearTimeout(fade); };
-  }, []);
 
   return (
-    <section className="min-h-screen flex items-center justify-center relative pt-24 pb-12">
-      {/* Radial hero glow */}
-      <div className="absolute inset-0 -z-10 flex items-center justify-center pointer-events-none">
-        <div className="w-[700px] h-[700px] rounded-full bg-purple-600/[0.07] blur-[100px]" />
-      </div>
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 md:pt-36 pb-16 md:pb-20">
+      <div className="grid md:grid-cols-12 gap-10 md:gap-8 items-end">
+        <div className="md:col-span-8">
+          <h1 className="display">
+            Soro<br />Falibeta
+          </h1>
 
-      <div className="max-w-4xl mx-auto px-4 text-center">
-        {/* Avatar */}
-        <div className="flex justify-center mb-7">
-          <div className="relative group">
-            <div className="absolute -inset-1 rounded-full blur-md opacity-60 group-hover:opacity-90 animate-spin-slow"
-              style={{ background: 'linear-gradient(135deg,#7c3aed,#ec4899,#3b82f6)' }} />
-            <div className="relative rounded-full p-[3px] bg-surface dark:bg-surface-dark">
-              <img src="/assets/photo identite.jpg" alt="Soro Falibeta"
-                className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
-            </div>
-            {/* Availability badge */}
-            <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-gray-900 border border-gray-100 dark:border-white/10 shadow-lg text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-              <span className="text-gray-700 dark:text-gray-300">{t('hero.available')}</span>
-            </div>
+          <p className="mt-8 text-xl md:text-2xl leading-snug text-ink max-w-[34ch]">
+            {t('hero.intro')}
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf" className="btn-primary">
+              <Download className="w-4 h-4" aria-hidden="true" />{t('hero.downloadCv')}
+            </a>
+            <a href="#contact" className="btn-secondary">{t('hero.getInTouch')}</a>
+            <span className="flex gap-1 ml-1">
+              <SocialLinks linkClassName="icon-btn" />
+            </span>
           </div>
-        </div>
 
-        <h1 className="text-5xl sm:text-7xl md:text-8xl font-black mb-3 animate-slide-up tracking-tight" style={{ animationDelay: '0.15s' }}>
-          Soro <span className="gradient-text">Falibeta</span>
-        </h1>
-
-        {/* Rotating role */}
-        <div className="h-10 flex items-center justify-center mb-4 overflow-hidden animate-slide-up" style={{ animationDelay: '0.3s' }}>
-          <p className={`text-base sm:text-2xl font-semibold text-gray-500 dark:text-gray-400 transition-all duration-300 ${roleFading ? 'opacity-0 -translate-y-3' : 'opacity-100 translate-y-0'}`}>
-            {l(ROLES[roleIndex])}
+          <p className="mt-6 flex items-center gap-2 text-sm text-slate">
+            <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
+            {t('hero.available')}
           </p>
         </div>
 
-        <p className="text-sm sm:text-base text-gray-500 dark:text-gray-500 mb-9 max-w-xl mx-auto animate-slide-up" style={{ animationDelay: '0.45s' }}>
-          {t('hero.tagline')}
-        </p>
-
-        {/* Socials */}
-        <div className="flex gap-3 justify-center mb-8 animate-slide-up" style={{ animationDelay: '0.55s' }}>
-          <SocialLinks linkClassName="p-2.5 rounded-xl glass hover:bg-purple-500/15 hover:border-purple-500/30 text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-all hover:scale-110" />
-        </div>
-
-        {/* CTAs */}
-        <div className="flex flex-col sm:flex-row gap-3 justify-center animate-slide-up" style={{ animationDelay: '0.7s' }}>
-          <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf" className="btn-primary">
-            <Download className="w-4 h-4 mr-2" />{t('hero.downloadCv')}
-          </a>
-          <a href="#contact" className="btn-secondary">
-            <MessageSquare className="w-4 h-4 mr-2" />{t('hero.getInTouch')}
-          </a>
-        </div>
+        <figure className="md:col-span-4 order-first md:order-none w-40 sm:w-48 md:w-full max-w-xs md:justify-self-end">
+          <img src="/assets/photo identite.jpg" alt={t('hero.portraitAlt')} width={320} height={400}
+            className="w-full aspect-[4/5] object-cover rounded-lg border border-rule" />
+        </figure>
       </div>
+
+      {/* Proof strip: measured results only — the marker means "this was measured" */}
+      <ul aria-label={t('hero.proofs')} className="mt-16 md:mt-20 grid md:grid-cols-3 border-t border-ink">
+        {PROOFS.map((p, i) => (
+          <li key={p.result.fr} className={`pt-5 pb-6 md:pr-8 text-body text-slate ${i > 0 ? 'border-t md:border-t-0 md:border-l md:pl-8 border-rule' : ''}`}>
+            <strong className={`font-semibold text-ink marked ${i === 0 ? 'marked-sweep' : ''}`}>{l(p.result)}</strong>{' '}
+            {l(p.context)}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

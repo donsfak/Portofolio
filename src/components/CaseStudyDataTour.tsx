@@ -2,17 +2,17 @@ import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft, Trophy, Users, Database, Target, Clock, CheckCircle2,
-  Lightbulb, FlaskConical, GitBranch, ShieldCheck, BarChart3, Repeat,
+  GitBranch, ShieldCheck, BarChart3, Repeat,
 } from 'lucide-react';
 
 // Decision cards: icon/colour shared, text per language (same order in both)
 const DECISION_STYLES = [
-  { icon: <Clock className="w-5 h-5 text-purple-500" />,       bg: 'bg-purple-500/10' },
-  { icon: <ShieldCheck className="w-5 h-5 text-pink-500" />,   bg: 'bg-pink-500/10'   },
-  { icon: <GitBranch className="w-5 h-5 text-cyan-500" />,     bg: 'bg-cyan-500/10'   },
-  { icon: <Target className="w-5 h-5 text-green-500" />,       bg: 'bg-green-500/10'  },
-  { icon: <BarChart3 className="w-5 h-5 text-orange-500" />,   bg: 'bg-orange-500/10' },
-  { icon: <Repeat className="w-5 h-5 text-blue-500" />,        bg: 'bg-blue-500/10'   },
+  { icon: <Clock className="w-5 h-5 text-slate" /> },
+  { icon: <ShieldCheck className="w-5 h-5 text-slate" /> },
+  { icon: <GitBranch className="w-5 h-5 text-slate" /> },
+  { icon: <Target className="w-5 h-5 text-slate" /> },
+  { icon: <BarChart3 className="w-5 h-5 text-slate" /> },
+  { icon: <Repeat className="w-5 h-5 text-slate" /> },
 ];
 
 interface CaseStudyText {
@@ -38,7 +38,7 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
     back: 'Retour au portfolio',
     label: 'Étude de cas',
     champion: 'Champion national',
-    title: <>Prédire la fraude de <span className="gradient-text">demain</span></>,
+    title: <>Prédire la fraude de demain</>,
     subtitle: 'Comment une validation « tournée vers le futur » a mené l\'équipe OUTLIERS à la 1ʳᵉ place nationale en détection de fraude Mobile Money.',
     tldr: <>
       Avec l'équipe <strong>OUTLIERS</strong> (3 membres), nous avons remporté la phase nationale du
@@ -166,7 +166,7 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
     back: 'Back to portfolio',
     label: 'Case study',
     champion: 'National champion',
-    title: <>Predicting <span className="gradient-text">tomorrow's</span> fraud</>,
+    title: <>Predicting tomorrow's fraud</>,
     subtitle: 'How a "future-facing" validation strategy took team OUTLIERS to 1st place nationally in Mobile Money fraud detection.',
     tldr: <>
       With team <strong>OUTLIERS</strong> (3 members), we won the national round of Data Tour 2026 by
@@ -289,10 +289,10 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
 };
 
 const FIGURE_ICONS = [
-  <Trophy className="w-5 h-5 text-yellow-500" />,
-  <Database className="w-5 h-5 text-cyan-500" />,
-  <GitBranch className="w-5 h-5 text-purple-500" />,
-  <Users className="w-5 h-5 text-pink-500" />,
+  <Trophy className="w-5 h-5 text-slate" />,
+  <Database className="w-5 h-5 text-slate" />,
+  <GitBranch className="w-5 h-5 text-slate" />,
+  <Users className="w-5 h-5 text-slate" />,
 ];
 
 export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
@@ -308,15 +308,15 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
   const [rank, volume, rankLabel, volumeLabel, modelsLabel, membersLabel] = c.figures;
 
   return (
-    <div className="fixed inset-0 z-70 overflow-y-auto overscroll-contain bg-surface dark:bg-surface-dark text-gray-900 dark:text-white">
+    <div className="fixed inset-0 z-70 overflow-y-auto overscroll-contain bg-paper text-ink">
       {/* Top bar */}
-      <div className="sticky top-0 z-10 glass border-b border-white/[0.08]">
+      <div className="sticky top-0 z-10 bg-paper/90 backdrop-blur-md border-b border-rule">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
           <button onClick={onBack}
-            className="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+            className="flex items-center gap-2 text-sm font-medium text-slate hover:text-ink transition-colors">
             <ArrowLeft className="w-4 h-4" /> {c.back}
           </button>
-          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{c.label}</span>
+          <span className="text-xs font-semibold text-mute">{c.label}</span>
         </div>
       </div>
 
@@ -324,21 +324,21 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
         {/* Hero */}
         <header className="mb-12">
           <div className="flex items-center gap-2 mb-4">
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20">
+            <span className="flex items-center gap-1.5 px-2 py-0.5 rounded text-sm font-semibold marked">
               <Trophy className="w-3.5 h-3.5" /> {c.champion}
             </span>
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-500 border border-purple-500/20">
+            <span className="tag">
               Data Tour 2026 · Côte d'Ivoire
             </span>
           </div>
           <h1 className="text-3xl md:text-5xl font-black mb-4 leading-tight">{c.title}</h1>
-          <p className="text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed">{c.subtitle}</p>
+          <p className="text-base md:text-lg text-slate leading-relaxed">{c.subtitle}</p>
         </header>
 
         {/* TL;DR */}
-        <div className="glass rounded-2xl p-6 mb-12 border-l-4 !border-l-purple-500">
-          <p className="text-xs font-bold uppercase tracking-wider text-purple-500 mb-2">TL;DR</p>
-          <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{c.tldr}</p>
+        <div className="panel p-6 mb-12 border-l-4 !border-l-ink">
+          <p className="text-sm font-bold text-ink mb-2">TL;DR</p>
+          <p className="text-sm text-ink leading-relaxed">{c.tldr}</p>
         </div>
 
         {/* Key figures */}
@@ -349,10 +349,10 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
             { val: '45',   label: modelsLabel  },
             { val: '3',    label: membersLabel },
           ].map(({ val, label }, i) => (
-            <div key={label} className="glass rounded-xl p-4 text-center">
+            <div key={label} className="panel p-4 text-center">
               <div className="flex justify-center mb-2">{FIGURE_ICONS[i]}</div>
-              <div className="text-2xl font-bold gradient-text">{val}</div>
-              <div className="text-2xs text-gray-500 uppercase tracking-wider mt-1">{label}</div>
+              <div className="text-2xl font-bold tabular-nums">{val}</div>
+              <div className="text-2xs text-mute mt-1">{label}</div>
             </div>
           ))}
         </div>
@@ -360,12 +360,11 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
         {/* Contexte */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            <span className="section-icon bg-purple-500/10"><Lightbulb className="w-5 h-5 text-purple-500" /></span>
             {c.contextTitle}
           </h2>
-          <div className="space-y-4 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+          <div className="space-y-4 text-sm text-slate leading-relaxed">
             {c.context.map((p, i) => (
-              <p key={i} className={i === c.context.length - 1 ? 'text-gray-700 dark:text-gray-300' : undefined}>{p}</p>
+              <p key={i} className={i === c.context.length - 1 ? 'text-ink' : undefined}>{p}</p>
             ))}
           </div>
         </section>
@@ -373,18 +372,17 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
         {/* Données & défi */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            <span className="section-icon bg-cyan-500/10"><Database className="w-5 h-5 text-cyan-500" /></span>
             {c.dataTitle}
           </h2>
           <div className="grid sm:grid-cols-2 gap-3 mb-5">
             {c.dataFacts.map(({ k, v }) => (
-              <div key={k} className="glass rounded-xl p-4">
-                <p className="text-2xs font-semibold uppercase tracking-wider text-gray-400 mb-1">{k}</p>
+              <div key={k} className="panel p-4">
+                <p className="text-2xs font-semibold text-mute mb-1">{k}</p>
                 <p className="text-sm font-semibold">{v}</p>
               </div>
             ))}
           </div>
-          <div className="space-y-4 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+          <div className="space-y-4 text-sm text-slate leading-relaxed">
             {c.data.map((p, i) => <p key={i}>{p}</p>)}
           </div>
         </section>
@@ -392,20 +390,19 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
         {/* Démarche / pipeline */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-            <span className="section-icon bg-pink-500/10"><FlaskConical className="w-5 h-5 text-pink-500" /></span>
             {c.approachTitle}
           </h2>
           <div className="relative">
-            <div className="absolute left-[19px] top-4 bottom-4 w-px bg-gradient-to-b from-purple-500 via-pink-500 to-cyan-500" />
+            <div className="absolute left-5 top-4 bottom-4 w-px bg-rule" />
             <div className="space-y-4">
               {c.pipeline.map(({ label, detail }, i) => (
                 <div key={label} className="relative pl-12">
-                  <span className="absolute left-0 top-1 w-10 h-10 rounded-full glass flex items-center justify-center text-xs font-bold gradient-text">
+                  <span className="absolute left-0 top-1 w-10 h-10 rounded-full bg-paper border border-ink flex items-center justify-center text-xs font-bold">
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <div className="glass rounded-xl p-4">
+                  <div className="panel p-4">
                     <p className="text-sm font-bold mb-1">{label}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{detail}</p>
+                    <p className="text-xs text-slate leading-relaxed">{detail}</p>
                   </div>
                 </div>
               ))}
@@ -413,30 +410,29 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
           </div>
           <figure className="mt-8">
             <img src="/assets/case-study/courbes-pr.webp" alt={c.prAlt}
-              className="rounded-2xl border border-gray-200 dark:border-white/10 w-full bg-white" loading="lazy" />
-            <figcaption className="text-xs text-gray-500 text-center mt-3 leading-relaxed">{c.prCaption}</figcaption>
+              className="rounded-lg border border-rule w-full bg-white" loading="lazy" />
+            <figcaption className="text-xs text-mute text-center mt-3 leading-relaxed">{c.prCaption}</figcaption>
           </figure>
         </section>
 
         {/* Décisions techniques */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold mb-2 flex items-center gap-2">
-            <span className="section-icon bg-orange-500/10"><Target className="w-5 h-5 text-orange-500" /></span>
             {c.decisionsTitle}
           </h2>
-          <p className="text-sm text-gray-500 mb-6">{c.decisionsIntro}</p>
+          <p className="text-sm text-mute mb-6">{c.decisionsIntro}</p>
           <div className="space-y-4">
             {c.decisions.map(({ title, quoi, pourquoi }, i) => (
-              <div key={title} className="glass rounded-2xl p-5">
+              <div key={title} className="panel p-5">
                 <div className="flex items-start gap-3 mb-3">
-                  <span className={`p-2 rounded-lg ${DECISION_STYLES[i].bg} flex-shrink-0`}>{DECISION_STYLES[i].icon}</span>
+                  <span className="p-2 rounded-md border border-rule flex-shrink-0">{DECISION_STYLES[i].icon}</span>
                   <h3 className="text-sm font-bold leading-snug pt-1.5">{i + 1}. {title}</h3>
                 </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mb-2">
-                  <span className="font-bold text-gray-700 dark:text-gray-300">{c.what}</span>{quoi}
+                <p className="text-xs text-slate leading-relaxed mb-2">
+                  <span className="font-bold text-ink">{c.what}</span>{quoi}
                 </p>
-                <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
-                  <span className="font-bold text-purple-600 dark:text-purple-400">{c.why}</span>{pourquoi}
+                <p className="text-xs text-slate leading-relaxed">
+                  <span className="font-bold text-ink">{c.why}</span>{pourquoi}
                 </p>
               </div>
             ))}
@@ -446,29 +442,28 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
         {/* Résultats */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            <span className="section-icon bg-yellow-500/10"><Trophy className="w-5 h-5 text-yellow-500" /></span>
             {c.resultsTitle}
           </h2>
           <ul className="space-y-2.5 mb-6">
             {c.results.map(item => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-gray-600 dark:text-gray-300">
-                <CheckCircle2 className="w-4 h-4 mt-0.5 text-green-500 flex-shrink-0" />{item}
+              <li key={item} className="flex items-start gap-2.5 text-sm text-slate">
+                <CheckCircle2 className="w-4 h-4 mt-0.5 text-success flex-shrink-0" />{item}
               </li>
             ))}
           </ul>
-          <blockquote className="glass rounded-2xl p-5 border-l-4 !border-l-yellow-500 text-sm text-gray-700 dark:text-gray-300 italic mb-8">
+          <blockquote className="panel p-5 border-l-4 !border-l-marker text-sm text-ink italic mb-8">
             {c.quote}
           </blockquote>
           <div className="grid sm:grid-cols-2 gap-4 items-start">
             <figure>
               <img src="/assets/case-study/certificat-data-tour.webp" alt={c.certAlt}
-                className="rounded-2xl border border-gray-200 dark:border-white/10 w-full" loading="lazy" />
-              <figcaption className="text-xs text-gray-500 text-center mt-2">{c.certCaption}</figcaption>
+                className="rounded-lg border border-rule w-full" loading="lazy" />
+              <figcaption className="text-xs text-mute text-center mt-2">{c.certCaption}</figcaption>
             </figure>
             <figure>
               <img src="/assets/case-study/equipe-outliers.webp" alt={c.teamAlt}
-                className="rounded-2xl border border-gray-200 dark:border-white/10 w-full" loading="lazy" />
-              <figcaption className="text-xs text-gray-500 text-center mt-2">{c.teamCaption}</figcaption>
+                className="rounded-lg border border-rule w-full" loading="lazy" />
+              <figcaption className="text-xs text-mute text-center mt-2">{c.teamCaption}</figcaption>
             </figure>
           </div>
         </section>
@@ -476,13 +471,12 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
         {/* Leçons */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            <span className="section-icon bg-green-500/10"><Lightbulb className="w-5 h-5 text-green-500" /></span>
             {c.lessonsTitle}
           </h2>
           <ol className="space-y-3">
             {c.lessons.map((lesson, i) => (
-              <li key={i} className="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-500/10 text-purple-500 text-xs font-bold flex items-center justify-center mt-0.5">
+              <li key={i} className="flex items-start gap-3 text-sm text-slate leading-relaxed">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full border border-ink text-ink text-xs font-bold flex items-center justify-center mt-0.5">
                   {i + 1}
                 </span>
                 {lesson}
@@ -496,7 +490,7 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
           <h2 className="text-2xl font-bold mb-4">{c.skillsTitle}</h2>
           <div className="flex flex-wrap gap-2">
             {c.skills.map(skill => (
-              <span key={skill} className="px-3 py-1 text-xs rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-medium">
+              <span key={skill} className="tag">
                 {skill}
               </span>
             ))}
@@ -504,7 +498,7 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
         </section>
 
         {/* Footer nav */}
-        <div className="pt-8 border-t border-gray-100 dark:border-white/[0.05] flex justify-center">
+        <div className="pt-8 border-t border-rule flex justify-center">
           <button onClick={onBack} className="btn-secondary text-sm">
             <ArrowLeft className="w-4 h-4 mr-2" /> {c.back}
           </button>
