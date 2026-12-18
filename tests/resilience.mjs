@@ -298,7 +298,7 @@ for (const [label, init] of [
   await page.locator('#skills').scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
   const res = await page.evaluate(() => {
-    const rows = [...document.querySelectorAll('#skills ol ul > li')];
+    const rows = [...document.querySelectorAll('#skills ol ul:not([aria-label]) > li')];
     return {
       rows: rows.length,
       withMark: rows.filter(r => r.querySelector('img, span[aria-hidden]')).length,

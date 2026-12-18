@@ -135,10 +135,33 @@ export const PROJECTS: Project[] = [
 ];
 
 // Skills laid out along the data pipeline, from raw data to the interface people use.
-export const SKILL_STAGES: { id: string; titleKey: string; skills: string[] }[] = [
-  { id: 'data',     titleKey: 'skills.stages.data',     skills: ['Python', 'Pandas', 'R', 'Power BI', 'Tableau'] },
-  { id: 'models',   titleKey: 'skills.stages.models',   skills: ['LightGBM', 'XGBoost', 'CatBoost', 'OpenCV', 'ArcFace', 'FAISS'] },
-  { id: 'backend',  titleKey: 'skills.stages.backend',  skills: ['FastAPI', 'PostgreSQL', 'MySQL', 'SQLite', 'Supabase', 'Firebase'] },
-  { id: 'deploy',   titleKey: 'skills.stages.deploy',   skills: ['Docker', 'Kubernetes', 'Git', 'Linux', 'Vercel'] },
-  { id: 'frontend', titleKey: 'skills.stages.frontend', skills: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Flutter', 'Riverpod', 'Figma', 'Rive'] },
+// A stage holds one or more groups; `methods` are techniques (no logo) shown as tags
+// under the library that implements them.
+export interface SkillGroup { titleKey?: string; skills: string[]; methods?: Localized[] }
+export interface SkillStage { id: string; titleKey: string; wide?: boolean; groups: SkillGroup[] }
+
+export const SKILL_STAGES: SkillStage[] = [
+  { id: 'data', titleKey: 'skills.stages.data', groups: [{ skills: ['Python', 'Pandas', 'R', 'Power BI', 'Tableau'] }] },
+  {
+    id: 'models', titleKey: 'skills.stages.models', wide: true,
+    groups: [
+      {
+        titleKey: 'skills.groups.classic', skills: ['scikit-learn'],
+        methods: [
+          { fr: 'Régression linéaire', en: 'Linear regression' },
+          { fr: 'Régression logistique', en: 'Logistic regression' },
+          { fr: 'Arbre de décision', en: 'Decision tree' },
+          { fr: 'Random forest', en: 'Random forest' },
+          { fr: 'k plus proches voisins (k-NN)', en: 'k-nearest neighbours (k-NN)' },
+        ],
+      },
+      { titleKey: 'skills.groups.boosting', skills: ['LightGBM', 'XGBoost', 'CatBoost'] },
+      { titleKey: 'skills.groups.vision',   skills: ['OpenCV', 'ArcFace', 'FAISS'] },
+      { titleKey: 'skills.groups.mlops',    skills: ['Optuna', 'MLflow'] },
+    ],
+  },
+  { id: 'backend',  titleKey: 'skills.stages.backend',  groups: [{ skills: ['FastAPI', 'PostgreSQL', 'MySQL', 'SQLite', 'Supabase', 'Firebase'] }] },
+  { id: 'deploy',   titleKey: 'skills.stages.deploy',   groups: [{ skills: ['Docker', 'Kubernetes', 'Git', 'Linux', 'Vercel'] }] },
+  { id: 'frontend', titleKey: 'skills.stages.frontend', groups: [{ skills: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Flutter', 'Riverpod', 'Figma', 'Rive'] }] },
 ];
+

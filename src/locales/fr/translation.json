@@ -59,6 +59,12 @@
       "backend": "Back-end et stockage",
       "deploy": "Déploiement",
       "frontend": "Interfaces"
+    },
+    "groups": {
+      "classic": "Apprentissage classique",
+      "boosting": "Gradient boosting",
+      "vision": "Vision par ordinateur",
+      "mlops": "Expérimentation et MLOps"
     }
   },
   "certifications": {

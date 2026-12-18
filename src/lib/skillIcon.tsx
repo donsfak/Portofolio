@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 // Logos from skillicons.dev (allowed in the CSP), keyed by the label shown on the page
 const SKILLICONS: Record<string, string> = {
-  Python: 'python', OpenCV: 'opencv', R: 'r',
+  Python: 'python', OpenCV: 'opencv', R: 'r', 'scikit-learn': 'sklearn',
   FastAPI: 'fastapi', PostgreSQL: 'postgres', MySQL: 'mysql', SQLite: 'sqlite', Supabase: 'supabase', Firebase: 'firebase',
   Git: 'git', Docker: 'docker', Kubernetes: 'kubernetes', Linux: 'linux', Vercel: 'vercel',
   React: 'react', TypeScript: 'ts', 'Tailwind CSS': 'tailwind', Vite: 'vite', HTML: 'html', CSS: 'css',
@@ -13,6 +13,8 @@ const SKILLICONS: Record<string, string> = {
 const LOCAL: Record<string, string> = {
   Pandas: '/assets/icons/pandas.svg',
   Rive: '/assets/icons/rive.svg',
+  MLflow: '/assets/icons/mlflow.svg',
+  Optuna: '/assets/icons/optuna.svg',
 };
 
 // No open logo exists for these: a monogram on the same tile keeps the grid even
