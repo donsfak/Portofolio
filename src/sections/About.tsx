@@ -13,8 +13,8 @@ export function About() {
       </div>
       <div className="grid md:grid-cols-2 gap-10 items-start">
         <div>
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4 text-[15px]">{t('about.description1')}</p>
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6 text-[15px]">{t('about.description2')}</p>
+          <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4 text-body">{t('about.description1')}</p>
+          <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6 text-body">{t('about.description2')}</p>
           <div className="flex flex-wrap gap-2">
             {['Python','Flutter','React','SQL','Machine Learning','TypeScript'].map(tag => (
               <span key={tag} className="px-3 py-1 text-xs rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-medium">

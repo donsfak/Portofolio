@@ -1,0 +1,80 @@
+# Contributing
+
+`main` is what Vercel serves in production. Nothing lands there without a pull request that is green in CI.
+
+## Workflow
+
+```bash
+git switch main && git pull --ff-only     # always start from the latest main
+git switch -c feat/short-description      # one topic per branch
+# … work …
+npm run check                             # lint · typecheck · tokens · build
+git push -u origin HEAD
+gh pr create --fill                       # the PR template opens with the checklist
+```
+
+| Branch prefix | For |
+|---|---|
+| `feat/` | New section, project, feature |
+| `fix/` | Bug fix |
+| `chore/` | Tooling, deps, CI |
+| `docs/` | README, case studies, design-system docs |
+
+**Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `chore(deps):`, `docs:`, `refactor:`, `ci:`.
+
+**Merge** with *Squash and merge* so `main` keeps one commit per PR, then delete the branch.
+Vercel builds a preview URL for every PR — open it before merging.
+
+## What CI checks
+
+| Job | Command | Fails when |
+|---|---|---|
+| quality | `npm run lint` | ESLint error |
+| quality | `npm run typecheck` | TypeScript error |
+| quality | `npm run lint:tokens` | Hardcoded colour / font size / shadow in a component |
+| audit (non-blocking, also weekly) | `npm audit --audit-level=high` | A high or critical advisory in dependencies — shows red but does not block the merge |
+| quality | `npm run build` | Vite build fails |
+| resilience | `npm run test:resilience` | Any of the 29 Playwright checks fails (offline GitHub API, corrupted storage, XSS, a11y, 360 px layout, memory) |
+
+Run the resilience suite locally:
+
+```bash
+npm run build && npm run preview -- --port 4173 &
+npm run test:resilience
+```
+
+## Code review checklist
+
+Reviewers (and authors, before asking) go through this:
+
+**Correctness** — does it work in FR *and* EN, light *and* dark, at 360 px and desktop? Any new text in both `src/locales/*/translation.json`?
+
+**Design system** — uses tokens from `src/index.css` and existing classes (`.btn-primary`, `.glass-card`…) rather than one-off values? New patterns documented in `DESIGN_SYSTEM.md`?
+
+**Accessibility** — real `<button>`/`<a>`, `aria-label` on icon-only controls, inputs linked to labels, keyboard reachable, focus visible?
+
+**Security** — no secret in the client bundle (EmailJS keys are public by design; anything else is not), external links use `rel="noreferrer"`, nothing loosens the CSP in `index.html`?
+
+**Performance** — images in WebP and sized, no new heavy dependency without a reason in the PR?
+
+Leave comments as **blocking** (must fix), **suggestion** (worth doing), or **nit** (style), so the author knows what gates the merge.
+
+## Repository settings (one-time, owner)
+
+Protect `main` so these rules are enforced rather than remembered:
+
+```bash
+gh api -X PUT repos/donsfak/Portofolio/branches/main/protection \
+  --input - <<'JSON'
+{
+  "required_status_checks": { "strict": true, "contexts": ["Lint · Types · Tokens · Build", "Resilience tests (Playwright)"] },
+  "enforce_admins": false,
+  "required_pull_request_reviews": { "required_approving_review_count": 0, "require_code_owner_reviews": false },
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
+JSON
+```
+
+(Approval count stays at 0 because GitHub does not let you approve your own PR; raise it when a second maintainer joins.)

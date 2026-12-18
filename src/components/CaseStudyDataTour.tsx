@@ -308,7 +308,7 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
   const [rank, volume, rankLabel, volumeLabel, modelsLabel, membersLabel] = c.figures;
 
   return (
-    <div className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-gray-50 dark:bg-[#080810] text-gray-900 dark:text-white">
+    <div className="fixed inset-0 z-70 overflow-y-auto overscroll-contain bg-surface dark:bg-surface-dark text-gray-900 dark:text-white">
       {/* Top bar */}
       <div className="sticky top-0 z-10 glass border-b border-white/[0.08]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
@@ -352,7 +352,7 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
             <div key={label} className="glass rounded-xl p-4 text-center">
               <div className="flex justify-center mb-2">{FIGURE_ICONS[i]}</div>
               <div className="text-2xl font-bold gradient-text">{val}</div>
-              <div className="text-[11px] text-gray-500 uppercase tracking-wider mt-1">{label}</div>
+              <div className="text-2xs text-gray-500 uppercase tracking-wider mt-1">{label}</div>
             </div>
           ))}
         </div>
@@ -379,7 +379,7 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
           <div className="grid sm:grid-cols-2 gap-3 mb-5">
             {c.dataFacts.map(({ k, v }) => (
               <div key={k} className="glass rounded-xl p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">{k}</p>
+                <p className="text-2xs font-semibold uppercase tracking-wider text-gray-400 mb-1">{k}</p>
                 <p className="text-sm font-semibold">{v}</p>
               </div>
             ))}

@@ -126,13 +126,13 @@ export function Contact() {
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />{t('contact.errorDesc')}
               </div>
             )}
-            <button type="submit" disabled={formState === 'sending'} className="btn-primary w-full disabled:opacity-70 disabled:cursor-not-allowed">
+            <button type="submit" disabled={formState === 'sending'} className="btn-primary w-full">
               {formState === 'sending'
                 ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t('contact.form.sending')}</>
                 : <><Send className="w-4 h-4 mr-2" />{t('contact.form.send')}</>
               }
             </button>
-            <p className="text-[11px] text-center text-gray-400">
+            <p className="text-2xs text-center text-gray-400">
               {!EMAILJS_READY && t('contact.mailtoNote')}
               {t('contact.privacy')}
             </p>

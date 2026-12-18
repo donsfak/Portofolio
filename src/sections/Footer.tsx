@@ -14,8 +14,8 @@ export function Footer() {
         </div>
         <p className="text-xs text-gray-500 mb-1 max-w-sm">{t('footer.description')}</p>
         <div className="w-16 h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent my-4" />
-        <p className="text-[11px] text-gray-500">© {new Date().getFullYear()} Soro Falibeta — {t('footer.rights')}</p>
-        <p className="text-[11px] text-gray-600 mt-1">{t('footer.builtWith')}</p>
+        <p className="text-2xs text-gray-500">© {new Date().getFullYear()} Soro Falibeta — {t('footer.rights')}</p>
+        <p className="text-2xs text-gray-600 mt-1">{t('footer.builtWith')}</p>
       </div>
     </footer>
   );

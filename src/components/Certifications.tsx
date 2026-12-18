@@ -83,7 +83,7 @@ export function Certifications() {
 
               <div className="flex flex-wrap gap-1.5 mb-4">
                 {cert.tags.map(tag => (
-                  <span key={tag} className="px-2 py-0.5 text-[11px] rounded-md bg-white/60 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-400 font-medium">
+                  <span key={tag} className="px-2 py-0.5 text-2xs rounded-md bg-white/60 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-400 font-medium">
                     {tag}
                   </span>
                 ))}

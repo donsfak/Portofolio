@@ -26,7 +26,7 @@ export function DigitalClock() {
 
   return (
     <div className="hidden lg:block">
-      <div className="bg-black/50 border border-white/10 rounded-md px-3 py-1.5 shadow-[0_0_10px_rgba(168,85,247,0.2)] backdrop-blur-sm">
+      <div className="bg-black/50 border border-white/10 rounded-md px-3 py-1.5 shadow-glow-sm backdrop-blur-sm">
         <span className="font-mono text-sm md:text-base text-purple-400 tracking-widest font-bold">
           {formatTime(time)}
         </span>

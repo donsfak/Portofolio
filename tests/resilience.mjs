@@ -78,7 +78,9 @@ const rootFilled = page => page.evaluate(() => (document.getElementById('root')?
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   await page.waitForSelector('h1', { timeout: 90_000 });
   const ms = Date.now() - t0;
-  record('Réseau 3G : titre visible en < 10 s', ms < 10_000, `${(ms / 1000).toFixed(1)} s`);
+  // Shared CI runners are slower and noisier than a dev machine: wider budget there
+  const budget = process.env.CI ? 15_000 : 10_000;
+  record(`Réseau 3G : titre visible en < ${budget / 1000} s`, ms < budget, `${(ms / 1000).toFixed(1)} s`);
   await ctx.close();
 }
 
@@ -253,3 +255,4 @@ for (const [label, init] of [
 await browser.close();
 const ok = results.filter(r => r.pass).length;
 console.log(`\n${ok}/${results.length} tests réussis`);
+process.exitCode = ok === results.length ? 0 : 1;
