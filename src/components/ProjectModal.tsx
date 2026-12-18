@@ -119,7 +119,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
                     onClick={() => setCurrentImageIndex(index)}
                     aria-label={t('modal.image', { n: index + 1 })}
                     className={`relative w-16 h-12 rounded-lg overflow-hidden border-2 transition-all ${
-                      currentImageIndex === index ? 'border-purple-500 opacity-100' : 'border-transparent opacity-50 hover:opacity-100'
+                      currentImageIndex === index ? 'border-marker opacity-100' : 'border-transparent opacity-50 hover:opacity-100'
                     }`}
                   >
                     <img src={shot} alt={`Thumbnail ${index + 1}`} className="w-full h-full object-cover" />

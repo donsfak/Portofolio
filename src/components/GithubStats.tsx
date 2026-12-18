@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { GitHubCalendar } from 'react-github-calendar';
 import { useTranslation } from 'react-i18next';
-import { Github, Users, Star, GitCommit, FolderGit2, ExternalLink } from 'lucide-react';
+import { Star } from 'lucide-react';
 
 const GITHUB_USERNAME = 'donsfak';
 const CACHE_KEY = 'github-stats-cache';
@@ -23,6 +23,13 @@ interface RepoInfo {
   stargazers_count: number;
   pushed_at: string;
 }
+
+// Contribution scale in the site's ink (light) and focus-blue (dark) ramps.
+// The calendar library takes raw colours, so they cannot be CSS variables.
+const CALENDAR_THEME = {
+  light: ['#e4e8ef', '#b9c3d6', '#8494b4', '#4a5c86', '#121a2b'],
+  dark:  ['#1c2436', '#2e3d63', '#4a63a3', '#7d9cf5', '#c3d2ff'],
+};
 
 const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: '#3178c6',
@@ -88,7 +95,7 @@ async function fetchGithubData(): Promise<GithubData> {
   return data;
 }
 
-export function GithubStats() {
+export function GithubStats({ theme }: { theme: 'light' | 'dark' }) {
   const { t, i18n } = useTranslation();
   const [data, setData] = useState<GithubData | null>(null);
 
@@ -98,110 +105,72 @@ export function GithubStats() {
       .catch(err => console.error('Error fetching GitHub stats:', err));
   }, []);
 
+  const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
+
   return (
-    <section className="reveal section-container">
-      <div className="flex items-center gap-4 mb-12 justify-center">
-        <Github className="w-8 h-8 text-cyan-400" />
-        <h2 className="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-purple-500">
-          {t('github.title')}
-        </h2>
+    <section id="github" className="section-container">
+      <div className="section-head">
+        <h2 className="section-heading">{t('github.title')}</h2>
+        <a href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noreferrer" className="action-link">
+          github.com/{GITHUB_USERNAME}
+        </a>
       </div>
 
-      <div className="bg-surface-raised p-8 rounded-2xl border border-white/5 hover:border-cyan-500/20 transition-colors shadow-lg">
-        <div className="flex justify-center mb-8">
-          <GitHubCalendar
-            username={GITHUB_USERNAME}
-            colorScheme="dark"
-            theme={{
-              dark: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'],
-            }}
-            labels={{
-              totalCount: `{{count}} ${t('github.contributionsLastYear')}`,
-            }}
-          />
-        </div>
+      <div className="panel p-5 md:p-8 overflow-x-auto">
+        <GitHubCalendar
+          username={GITHUB_USERNAME}
+          colorScheme={theme}
+          theme={CALENDAR_THEME}
+          fontSize={12}
+          labels={{ totalCount: `{{count}} ${t('github.contributionsLastYear')}` }}
+        />
+      </div>
 
-        {data && (
-          <>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-              <StatsCard
-                icon={<Users className="w-5 h-5 text-purple-400" />}
-                label={t('github.followers')}
-                value={data.followers}
-              />
-              <StatsCard
-                icon={<FolderGit2 className="w-5 h-5 text-pink-400" />}
-                label={t('github.repos')}
-                value={data.publicRepos}
-              />
-              <StatsCard
-                icon={<GitCommit className="w-5 h-5 text-cyan-400" />}
-                label={t('github.commits')}
-                value={data.totalCommits >= 500 ? '500+' : data.totalCommits || '—'}
-              />
-              <StatsCard
-                icon={<Star className="w-5 h-5 text-yellow-400" />}
-                label={t('github.stars')}
-                value={data.totalStars}
-              />
-            </div>
+      {data && (
+        <div className="mt-8 grid md:grid-cols-12 gap-8">
+          <dl className="md:col-span-4 grid grid-cols-2 gap-px bg-rule border border-rule rounded-lg overflow-hidden self-start">
+            {[
+              { label: t('github.followers'), value: data.followers },
+              { label: t('github.repos'),     value: data.publicRepos },
+              { label: t('github.commits'),   value: data.totalCommits >= 500 ? '500+' : data.totalCommits || '—' },
+              { label: t('github.stars'),     value: data.totalStars },
+            ].map(({ label, value }) => (
+              <div key={label} className="bg-paper-raised p-4">
+                <dt className="text-sm text-mute">{label}</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
-              {data.recentRepos.map(repo => (
-                <a
-                  key={repo.name}
-                  href={repo.html_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="bg-white/5 p-4 rounded-xl border border-white/5 hover:border-cyan-500/30 hover:bg-white/10 transition-colors group"
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-semibold text-white group-hover:text-cyan-400 transition-colors">
-                      {repo.name}
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-gray-500 group-hover:text-cyan-400 transition-colors" />
-                  </div>
-                  {repo.description && (
-                    <p className="text-xs text-gray-400 mb-2 line-clamp-2">{repo.description}</p>
-                  )}
-                  <div className="flex items-center gap-4 text-xs text-gray-400">
+          <ul className="md:col-span-8 border-t border-rule">
+            {data.recentRepos.map(repo => (
+              <li key={repo.name} className="py-4 border-b border-rule">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <a href={repo.html_url} target="_blank" rel="noreferrer" className="font-semibold text-link">{repo.name}</a>
+                  <span className="text-sm text-mute">
+                    {t('github.updated')} {new Date(repo.pushed_at).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}
+                  </span>
+                </div>
+                {repo.description && <p className="mt-1 text-sm text-slate line-clamp-2">{repo.description}</p>}
+                {(repo.language || repo.stargazers_count > 0) && (
+                  <p className="mt-2 flex items-center gap-4 text-sm text-slate">
                     {repo.language && (
                       <span className="flex items-center gap-1.5">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full"
-                          style={{ backgroundColor: LANGUAGE_COLORS[repo.language] ?? '#8b949e' }}
-                        />
+                        <span className="w-2.5 h-2.5 rounded-full" aria-hidden="true"
+                          style={{ backgroundColor: LANGUAGE_COLORS[repo.language] ?? 'var(--mute)' }} />
                         {repo.language}
                       </span>
                     )}
                     {repo.stargazers_count > 0 && (
-                      <span className="flex items-center gap-1">
-                        <Star className="w-3 h-3 text-yellow-400" />
-                        {repo.stargazers_count}
-                      </span>
+                      <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5" aria-hidden="true" />{repo.stargazers_count}</span>
                     )}
-                    <span className="ml-auto">
-                      {t('github.updated')} {new Date(repo.pushed_at).toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'fr-FR', { month: 'short', day: 'numeric' })}
-                    </span>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
-  );
-}
-
-function StatsCard({ icon, label, value }: { icon: React.ReactNode, label: string, value: string | number }) {
-  return (
-    <div className="bg-white/5 p-4 rounded-xl border border-white/5 flex flex-col items-center justify-center gap-2 hover:bg-white/10 transition-colors group">
-      <div className="p-2 bg-white/5 rounded-full group-hover:scale-110 transition-transform">
-        {icon}
-      </div>
-      <span className="text-2xl font-bold text-white">{value}</span>
-      <span className="text-xs text-gray-400 uppercase tracking-wider">{label}</span>
-    </div>
   );
 }

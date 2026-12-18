@@ -1,10 +1,14 @@
 # Design System
 
-The portfolio's visual language lives in one file: **`src/index.css`**.
-Tailwind CSS 4 reads the `@theme` block there and turns every token into both a utility class
-(`bg-surface-dark`, `text-2xs`, `shadow-glow`) and a CSS variable (`var(--color-brand)`).
+**Direction: the annotated report.** Quiet ink on cool paper, one typeface, and one bold device:
+results that were actually measured are marked like a highlighter on a printed report.
+Everything else stays disciplined so the marks are what the eye finds.
 
-> Rule of thumb: if you are about to type `#`, `rgba(` or `text-[NNpx]` in a component, you need a token.
+All tokens live in **`src/index.css`**. Raw values sit in `:root` (light) and `.dark`;
+`@theme inline` maps them to Tailwind utilities, so `bg-paper`, `text-ink`, `border-rule`…
+switch with the theme on their own — no `dark:` twins in components.
+
+> If you are about to type `#`, `rgba(` or `text-[NNpx]` in a component, you need a token.
 > `npm run lint:tokens` (also in CI) rejects those values.
 
 ---
@@ -13,125 +17,169 @@ Tailwind CSS 4 reads the `@theme` block there and turns every token into both a 
 
 ### Colour
 
-| Token | Value | Utility | Use for |
-|---|---|---|---|
-| `--color-brand` | purple-600 | `bg-brand`, `text-brand` | Primary actions, links, focus |
-| `--color-brand-strong` | purple-700 | `bg-brand-strong` | Hover of primary |
-| `--color-brand-soft` | purple-500 | `text-brand-soft` | Icons, tints (`/10`, `/20`) |
-| `--color-brand-alt` | pink-500 | `bg-brand-alt` | Second stop of the brand gradient |
-| `--color-brand-alt-strong` | pink-600 | — | Hover gradient |
-| `--color-brand-accent` | blue-500 | `text-brand-accent` | Blue gradient, progress bar |
-| `--color-surface` | gray-50 | `bg-surface` | Page background, light |
-| `--color-surface-dark` | `#080810` | `bg-surface-dark` | Page background, dark |
-| `--color-surface-raised` | `#0f1115` | `bg-surface-raised` | Always-dark panels (GitHub card) |
+| Token | Light | Dark | Utility | Use for |
+|---|---|---|---|---|
+| `--paper` | `#f5f6f8` | `#0f1522` | `bg-paper` | Page background |
+| `--paper-raised` | `#ffffff` | `#161e2e` | `bg-paper-raised` | Panels: project cards, form |
+| `--ink` | `#121a2b` | `#e7ebf2` | `text-ink`, `bg-ink` | Text, primary button, heading rules |
+| `--slate` | `#4a5468` | `#b3bccb` | `text-slate` | Body copy, secondary text |
+| `--mute` | `#636c7e` | `#8a94a8` | `text-mute` | Dates, captions, `dt` labels |
+| `--rule` | `#d5dae3` | `#283249` | `border-rule` | Hairlines, panel borders (default border colour) |
+| `--marker` | `#ffd84d` | `#e8c547` | `bg-marker` | **Measured results only** (`.marked`) |
+| `--marker-ink` | `#121a2b` | `#121a2b` | `text-marker-ink` | Text on the marker, both themes |
+| `--focus` | `#2f5bd3` | `#7d9cf5` | `outline-focus` | Keyboard focus ring, input focus |
+| `--danger` | `#b42318` | `#ff8a7a` | `text-danger`, `border-danger` | Form errors |
+| `--danger-soft` | `#fdecea` | `#3a1d1d` | `bg-danger-soft` | Error summary / send-failure banner |
+| `--success` | `#146c43` | `#5fd49a` | `text-success`, `bg-success` | Availability dot, "message sent" |
+| `--band` | `#121a2b` | `#070b14` | `bg-band` | Ink band (key figures, footer) — dark in **both** themes |
+| `--tile` / `--tile-ink` | `#242938` / `#ffffff` | same | `bg-tile`, `text-tile-ink` | Skill logo tile — matches skillicons.dev so monograms sit in the same grid |
+| `--band-ink` / `--band-mute` / `--band-rule` | `#f5f6f8` / `#a9b2c3` / `#2b3650` | `#f5f6f8` / `#9aa3b5` / `#222b40` | `text-band-ink`… | Text and rules on the ink band |
 
-Brand tokens are **aliases** of the Tailwind palette, so `bg-purple-600` in a component and
-`var(--color-brand)` in CSS are guaranteed to be the same colour.
+`--mute` (light) is `#636c7e`, not lighter: `#6b7487` measured 4.34:1 on paper, below AA.
 
-Section accents (cyan, orange, green, yellow) stay on the raw Tailwind palette: each section owns
-one accent, and the class maps in `Skills.tsx` / `Experience.tsx` are the place to change them.
+There is no brand gradient and no per-section accent colour. Colour carries meaning
+(marker = measured, red = error, green = available) and nothing else.
 
-### Gradients (plain CSS variables, `:root`)
-
-| Variable | Stops | Used by |
-|---|---|---|
-| `--gradient-brand` | brand → brand-alt, 135° | `.btn-primary`, `.gradient-text`, `.stat-number`, `.scroll-top-btn` |
-| `--gradient-brand-hover` | brand-strong → brand-alt-strong | `.btn-primary:hover` |
-| `--gradient-brand-blue` | brand-accent → brand | `.gradient-text-blue` |
+**Contrast is enforced, not assumed.** `npm run lint:contrast` (`scripts/check-contrast.mjs`)
+reads the tokens from `src/index.css` and checks every text/background pair the UI uses, in
+both themes, against WCAG AA (4.5:1 text, 3:1 large text and UI). It runs in CI.
 
 ### Typography
 
-Font: Inter, system fallback. Scale = Tailwind's default plus two off-scale sizes the UI needs:
+One family, **Archivo** (Google Fonts, variable width 62–125), used at different widths:
 
-| Token | Size | Utility | Use for |
-|---|---|---|---|
-| `--text-2xs` | 11 px / 16 px | `text-2xs` | Tags, badges, footnotes |
-| `--text-body` | 15 px / 1.625 | `text-body` | Long-form paragraphs (About) |
+| Role | Class / utility | Size | Width | Weight |
+|---|---|---|---|---|
+| Name in hero | `.display` | `clamp(4rem, 13vw, 10rem)`, leading 0.84 | 72 % | 800 |
+| Key figure | `.figure` (+ `.figure-sup` for ordinals) | `clamp(3.25rem, 7vw, 6rem)` | 75 % | 800 |
+| Section heading | `.section-heading` (4 px rule above) | `text-4xl` → `md:text-6xl` | 78 % | 800 |
+| Card / entry title | `text-xl`–`text-3xl font-bold tracking-tight` | — | 100 % | 700 |
+| Long-form paragraph | `text-body` | 17 px / 1.65 | 100 % | 400 |
+| UI text | `text-sm` | 14 px | 100 % | 400–600 |
+| Tags, footnotes | `text-2xs` | 12 px | 100 % | 400 |
 
-### Elevation
+Rules: sentence case everywhere (no all-caps labels), no single word accented inside a
+headline, line length capped with `max-w-[34ch]`–`max-w-[68ch]`.
 
-| Token | Utility | Use for |
-|---|---|---|
-| `--shadow-glow-sm` | `shadow-glow-sm` | Small chrome (clock) |
-| `--shadow-glow` | `shadow-glow` | Project card hover |
-| `--shadow-glow-md` | — (CSS) | Service card hover |
-| `--shadow-glow-lg` | — (CSS) | `.project-card:hover` |
-| `--shadow-dot` | `shadow-dot shadow-<colour>/60` | Timeline dots — colour comes from the shadow-colour utility |
+### Layout
 
-### Radius, spacing, motion
+- **Grid** — `max-w-6xl`, 12 columns from `md`. Left-aligned throughout.
+- **Section** — `.section-container` (`py-16 md:py-24`) + `.section-head` (heading left, optional action right).
+- **Lists over cards** — experience, certifications, skills, approach steps and contact details are
+  ruled lists (`border-t` + `border-b` per row, `divide-rule`). Only real objects — projects and
+  the contact form — get a `.panel`.
+- **Margin dates** — timelines put the period in a left column (`md:col-span-3`), like a CV.
+- **Full-bleed bands give the rhythm**, each used once: `.band-ink` (key figures under the
+  hero, footer) and `.band-marker` (contact). `.band-marker` re-declares the light palette
+  locally, so its content stays ink-on-yellow in dark mode too.
+- **Page order** — hero, key figures, about, projects, approach, experience, skills,
+  certifications, GitHub, contact: proof first, then method, then background.
 
-Tailwind defaults. Conventions in use:
+### CSS layers
 
-- **Radius** — `rounded-full` pills/buttons · `rounded-2xl` cards · `rounded-xl` inputs and icon tiles · `rounded-lg` icon buttons.
-- **Spacing** — sections use `.section-container` (`py-16 md:py-24`, `max-w-7xl`); cards `p-5`/`p-6`.
-- **Motion** — `duration-300` for hover, `--ease-standard` for card lifts, 0.7 s for reveals.
-  `prefers-reduced-motion` neutralises every animation globally.
+Component classes (`.btn-*`, `.panel`, `.tag`, `.form-*`, `.section-heading`…) live in
+`@layer components`. Utilities in markup therefore override them (`panel border-2 border-ink`,
+`btn-primary !py-2`). Never add a component class outside that layer: an unlayered class beats
+every utility and silently cancels overrides — this happened once and hid the featured
+project's border.
+
+### Motion
+
+One orchestrated moment: on load the marker block slides into place behind the portrait
+(`.marker-block`, 0.8 s, `--ease-standard`). Nothing animates on scroll. User-triggered changes (menu, filters, modal,
+form errors) respond immediately. `prefers-reduced-motion` neutralises all of it.
 
 ---
 
 ## 2. Components
 
-| Component | Class | Variants | States covered | Notes |
-|---|---|---|---|---|
-| Button | `.btn-primary` | — | default · hover (sheen, lift) · active · focus-visible · **disabled** | Gradient fill. Disabled state is built in. |
-| Button | `.btn-secondary` | — | default · hover · active · focus-visible | Outline. No disabled state yet. |
-| Filter chip | `.filter-btn` + `-active` / `-inactive` | 2 | default · hover · selected (`aria-pressed`) | Projects filter |
-| Card | `.glass-card` | `.stat-card`, `.service-card` | default · hover | All built on `@utility glass-interactive` |
-| Surface | `.glass` | — | — | `@utility glass-surface`; nav, panels |
-| Input | `.form-input`, `.form-textarea` | — | default · focus · placeholder | **No invalid state** — see backlog |
-| Label | `.form-label` | — | — | Always paired via `htmlFor` |
-| Nav link | `.nav-link` | `.nav-link-active` | default · hover · active (underline) | |
-| Section header | `.section-title-bar` + `.section-icon` | per-accent icon tint | — | |
+| Component | Class | States | Notes |
+|---|---|---|---|
+| Primary button | `.btn-primary` | default · hover · focus-visible · disabled | Ink fill. One per view. |
+| Secondary button | `.btn-secondary` | default · hover · focus-visible · disabled | Ink outline. |
+| Text action | `.action-link` | default · hover · focus-visible | Underlined; for card / row actions. |
+| Icon button | `.icon-btn` | default · hover · focus-visible | Needs `aria-label`. |
+| Filter chip | `.filter-btn` | `aria-pressed="true|false"` | Style is driven by `aria-pressed`. |
+| Panel | `.panel` | — | Raised surface + rule border. |
+| Tag | `.tag` | — | Neutral chip, no colour coding. |
+| Measured result | `.marked` | — | Only on numbers that come from a real evaluation (project metric line). |
+| Key figures band | `KeyFigures` + `.figure` | — | 4 results; each must be traceable to a source on the site. |
+| Skill logo | `SkillIcon` (`src/lib/skillIcon.tsx`) | image · monogram fallback | skillicons.dev, else self-hosted SVG (`public/assets/icons`, paths from simple-icons, CC0), else a monogram on `bg-tile`. An image that fails to load falls back to its monogram. |
+| Skills pipeline | `Skills` | — | Five stages (data → models → back end → deployment → interfaces) on a ruled line with nodes; numbered because it is a sequence. |
+| Approach steps | `Method` | — | Numbered because it is a real sequence; each step names the project it was applied in. |
+| Offset shadow | `shadow-offset` | — | Ink, 6 px: only on the object to act on (contact form). |
+| Input / textarea | `.form-input`, `.form-textarea` | default · hover · focus · **invalid** · disabled | Invalid style is driven by `aria-invalid="true"`. |
+| Field error | `.form-error` | — | `id` referenced by the field's `aria-describedby`. |
 
-### Button — usage
+### Form error state (contact form)
+
+| Moment | Behaviour |
+|---|---|
+| Submit with problems | Every invalid field gets `aria-invalid="true"` + a message linked by `aria-describedby`; focus moves to the first one; a summary ("2 champs à corriger avant l'envoi.") is announced through an `aria-live="polite"` region. Nothing is sent. |
+| Leaving a field | Flags a malformed value (e.g. `awa@banque`). Leaving it **empty** does not — no scolding before the first submit. |
+| Typing in a flagged field | Re-validated on every keystroke; the message disappears as soon as the value is valid and the summary count updates. |
+| Send failure (EmailJS) | `role="alert"` banner naming the fallback: the email address to write to directly. |
+
+Messages say what to do, not what went wrong in system terms: *"Cette adresse e-mail est
+incomplète. Exemple : nom@entreprise.com"*. Covered by the resilience suite (checks 30–34).
+
+### Do / don't
 
 | ✅ Do | ❌ Don't |
 |---|---|
-| One `.btn-primary` per view (main CTA) | Two primary buttons side by side |
-| `<button disabled>` and let the class handle it | Re-add `disabled:opacity-*` at the call site |
-| `<a className="btn-primary">` for navigation | `<a><button/></a>` (invalid HTML, caught by the resilience tests) |
-
-Accessibility: native `<button>`/`<a>`; focus ring comes from the global `:focus-visible` rule;
-icon-only buttons need `aria-label` (checked by the resilience tests).
-
-### Adding a token or component
-
-1. Add the token to `@theme` in `src/index.css` (or a `@utility` for a reusable bundle of utilities).
-2. Document it in the tables above.
-3. `npm run check` must stay green.
+| Mark only measured results (`0 faux positif sur 109 inconnus`) | Mark adjectives or titles for emphasis |
+| Use a ruled list for anything that is a list | Wrap every item in its own card |
+| Let `aria-invalid` / `aria-pressed` drive the visual state | Toggle a separate `.is-error` / `.active` class |
+| Write labels and buttons in sentence case, saying what happens ("Envoyer le message") | All-caps eyebrow labels, "Submit", "→" in buttons |
 
 ---
 
-## 3. Audit — 2026-12-18
+## 3. Audit log
 
-**Scope:** `src/index.css`, 5 components, 11 sections · **Score before → after:** 58 → 86 / 100
+### 2026-12-18 — case study as a technical report
 
-### Token coverage
+The Data Tour case study moved from stacked panels to a report layout: condensed title and
+standfirst with a project sheet (`dl`), the ink key-figures band, a sticky numbered contents
+rail that follows the reading position, numbered sections, decisions as "what we did / why"
+pairs, numbered figures with captions, and a marker band to act (contact, CV).
+Rule learned: the page scrolls inside its overlay, so the contents use buttons and an
+IntersectionObserver rooted on the overlay — `#anchors` would change the route and close it.
+Sub-components (`Section`, `Figure`) live at module level so they do not remount on state
+changes. Covered by resilience checks 36–38.
 
-| Category | Before | After |
-|---|---|---|
-| Hardcoded hex in arbitrary classes | 5 (`#080810` ×4, `#0f1115`) | 0 outside `GithubStats` (GitHub's own palette, allow-listed) |
-| Raw `rgb()/rgba()` | 21 (14 CSS, 7 TSX) | 1 (white sheen on `.btn-primary`, intentional) |
-| Off-scale font sizes | 11 (`text-[11px]` ×9, `text-[15px]` ×2) | 0 → `text-2xs`, `text-body` |
-| Arbitrary shadows | 4 | 0 → `shadow-glow*`, `shadow-dot` |
-| Dead tokens | 3 (`--color-primary/secondary/accent`, never read) | 0 |
-| Duplicated glass recipe | 5 copies | 1 (`@utility glass-surface` / `glass-interactive`) |
+### 2026-12-18 — review round 2
 
-### Component completeness
+Photo badge removed; "junior" removed from all copy and metadata (title, description,
+Open Graph, Twitter). Skills rebuilt as a pipeline with logos: 44 px tiles, monograms for
+tools with no open logo (LightGBM, XGBoost, CatBoost, ArcFace, FAISS, Power BI, Tableau,
+Riverpod). Two "logos" in `public/assets` turned out to be screenshots of search results
+(`rive.png`, `tableau.png`) and were replaced or dropped.
 
-| Component | States | Variants | A11y | Docs | Score |
-|---|---|---|---|---|---|
-| `.btn-primary` | ✅ incl. disabled | ✅ | ✅ | ✅ | 10/10 |
-| `.btn-secondary` | ⚠️ no disabled | ✅ | ✅ | ✅ | 8/10 |
-| Filter chip | ✅ | ✅ | ✅ `aria-pressed` added | ✅ | 10/10 |
-| Glass cards | ✅ | ✅ | n/a | ✅ | 9/10 |
-| Form input | ⚠️ no invalid/error | — | ✅ labels | ✅ | 6/10 |
-| Navbar icon buttons | ⚠️ `hover:bg-white/10` invisible in light mode | — | ✅ | ⚠️ | 6/10 |
+### 2026-12-18 — impact pass
 
-### Backlog (priority order)
+Feedback: "too plain for a selective market". Kept the system, used it with more conviction:
+ink key-figures band, portrait on a marker block with the Data Tour badge, real PR curve as the
+featured project visual, metric line per project, marker contact band, ink footer, CV button in
+the nav, Data Tour certificate added. "Services" (freelance tone) replaced by **Approach**, five
+steps drawn from the projects. Rigour: every figure cross-checked against its source (PR-AUC
+is LightGBM's out-of-fold score, not the ensemble's; 1.3M is approximate), contrast guard
+added (found and fixed `--mute` at 4.34:1), component classes moved to `@layer components`.
 
-1. **Form error state** — `.form-input` needs `aria-invalid` styling (`aria-[invalid=true]:border-red-500`) and an error message slot linked with `aria-describedby`.
-2. **Navbar icon buttons** — hover is invisible on the light theme; use `hover:bg-gray-900/5 dark:hover:bg-white/10`.
-3. **`.btn-secondary` disabled state** — mirror the primary one.
-4. **Raw `white/[0.03]`–`white/[0.07]` opacities** on cards — fold into the `glass-*` utilities so cards share one surface recipe.
-5. **Section accent maps** (`Skills`, `Experience`) — extract one shared `ACCENTS` map in `src/lib/` so accents stay in sync.
+### 2026-12-18 — redesign (annotated report)
+
+Replaced the purple/pink gradient, glassmorphism, particles, rotating roles, count-up stats,
+digital clock and per-section icon badges with the system above. Token set rebuilt as semantic
+light/dark pairs. Contact form gained the accessible error state. Removed `Stats`,
+`DigitalClock` and `skillIcon` (skills are now text, so no third-party icon requests on the
+skills section).
+
+### 2026-12-18 — first audit (tokens)
+
+Moved hardcoded hex/rgba/px values into `@theme` and added the `lint:tokens` CI guard.
+
+### Backlog
+
+1. **Project images** — several are app screenshots on busy backgrounds; a consistent crop
+   (device frame or plain background) would make the grid calmer.
+2. **Self-hosted font** — Archivo comes from Google Fonts; self-hosting would remove a
+   third-party request and the CSP entry.

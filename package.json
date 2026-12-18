@@ -9,9 +9,10 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:tokens": "node scripts/check-tokens.mjs",
+    "lint:contrast": "node scripts/check-contrast.mjs",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "test:resilience": "node tests/resilience.mjs http://localhost:4173",
-    "check": "npm run lint && npm run typecheck && npm run lint:tokens && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run lint:tokens && npm run lint:contrast && npm run build"
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",

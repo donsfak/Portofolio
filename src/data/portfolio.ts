@@ -4,7 +4,7 @@
 export type Localized = { fr: string; en: string };
 
 // Section ids, in page order — drive the navbar and the active-section highlight
-export const NAV_LINKS = ['about', 'experience', 'projects', 'skills', 'certifications', 'services', 'contact'] as const;
+export const NAV_LINKS = ['about', 'projects', 'method', 'experience', 'skills', 'certifications', 'contact'] as const;
 
 export const CASE_STUDY_DATATOUR = '#/etude-de-cas/data-tour-2026';
 
@@ -14,28 +14,28 @@ export const LOCATION = "Abidjan, Côte d'Ivoire";
 export const GITHUB_URL = 'https://github.com/donsfak';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/falibeta-soro-8678b62a1/';
 
-// Months of professional experience (Huawei internship) — shown in the stats row
-export const EXPERIENCE_MONTHS = 6;
-
-export const ROLES: Localized[] = [
-  { fr: 'Data Scientist Junior', en: 'Junior Data Scientist' },
-  { fr: 'Apprenant IA & Machine Learning · ODC', en: 'AI & Machine Learning Learner · ODC' },
+// Results band under the hero. Every figure comes from a measured result
+// shown elsewhere on the site (case study, project, certificate).
+export const KEY_FIGURES: { value: Localized; sup?: Localized; label: Localized }[] = [
+  { value: { fr: '1', en: '1' }, sup: { fr: 're', en: 'st' }, label: { fr: 'place nationale au Data Tour 2026, avec l’équipe OUTLIERS', en: 'national rank at Data Tour 2026, with team OUTLIERS' } },
+  { value: { fr: '1,3 M', en: '1.3M' }, label: { fr: 'transactions Mobile Money (environ) analysées pour détecter la fraude', en: 'Mobile Money transactions (approx.) analysed for fraud detection' } },
+  { value: { fr: '4,6×', en: '4.6×' },  label: { fr: 'mieux que le hasard : PR-AUC out-of-fold de 0,46 (LightGBM) contre 0,10', en: 'better than chance: out-of-fold PR-AUC of 0.46 (LightGBM) vs 0.10' } },
+  { value: { fr: '0', en: '0' },        label: { fr: 'faux positif sur 109 visages inconnus avec FaceGuard', en: 'false positives on 109 unknown faces with FaceGuard' } },
 ];
 
 export interface Project {
   title: Localized; description: Localized; image: string;
+  /** Measured result shown with the marker on the card */
+  metric?: Localized;
   screenshots?: string[]; technologies: string[]; category: 'web' | 'mobile' | 'dataScience';
   github?: string; demo?: string; caseStudy?: string;
 }
-
-export type Accent = 'orange' | 'purple' | 'pink';
 
 export interface Experience {
   role: Localized;
   organization: string;
   period: Localized;
   kind: 'work' | 'education';
-  accent: Accent;
   bullets: Localized[];
   tags: string[];
 }
@@ -43,10 +43,9 @@ export interface Experience {
 export const EXPERIENCES: Experience[] = [
   {
     role: { fr: 'Apprenant en IA & Machine Learning', en: 'AI & Machine Learning Learner' },
-    organization: 'Orange Digital Center · Abidjan',
+    organization: 'Orange Digital Center, Abidjan',
     period: { fr: 'Juillet 2026 – En cours', en: 'July 2026 – Present' },
     kind: 'education',
-    accent: 'orange',
     bullets: [
       { fr: 'Formation en Intelligence Artificielle & Machine Learning', en: 'Training program in Artificial Intelligence & Machine Learning' },
       { fr: 'Réalisation de projets IA / ML appliqués, de la préparation des données à l’évaluation des modèles', en: 'Applied AI / ML projects, from data preparation to model evaluation' },
@@ -58,7 +57,6 @@ export const EXPERIENCES: Experience[] = [
     organization: 'Huawei Technologies',
     period: { fr: 'Juil. – Déc. 2024', en: 'Jul. – Dec. 2024' },
     kind: 'work',
-    accent: 'purple',
     bullets: [
       { fr: 'Suivi des tickets et gestion des incidents pour assurer la continuité des services', en: 'Ticket tracking and incident management to ensure service continuity' },
       { fr: 'Gestion proactive des plaintes clients avec résolution rapide et efficace', en: 'Proactive handling of customer complaints with fast, effective resolution' },
@@ -68,10 +66,9 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     role: { fr: 'Master Mobiquité, Big Data & Systèmes', en: "Master's in Mobiquity, Big Data & Systems" },
-    organization: "ESATIC × Université Côte d'Azur",
+    organization: "ESATIC et Université Côte d'Azur",
     period: { fr: '2024 – En cours', en: '2024 – Present' },
     kind: 'education',
-    accent: 'pink',
     bullets: [
       { fr: 'Machine Learning & Intelligence Artificielle', en: 'Machine Learning & Artificial Intelligence' },
       { fr: 'Big Data : Hadoop, architectures distribuées', en: 'Big Data: Hadoop, distributed architectures' },
@@ -88,6 +85,7 @@ export const PROJECTS: Project[] = [
       fr: "Contrôle d'accès par reconnaissance faciale en temps réel (SCRFD, ArcFace, FAISS) : 0 faux positif sur 109 inconnus, EER de 0,10 %. Plateforme web FastAPI avec enrôlement guidé et tableau de bord de présence.",
       en: 'Real-time face recognition access control (SCRFD, ArcFace, FAISS): 0 false positives on 109 unknown people, 0.10% EER. FastAPI web platform with guided enrollment and an attendance dashboard.',
     },
+    metric: { fr: '0 faux positif sur 109 inconnus, EER de 0,10 %', en: '0 false positives on 109 unknown faces, 0.10% EER' },
     image: 'assets/faceguard/scanner.webp',
     screenshots: ['assets/faceguard/scanner.webp', 'assets/faceguard/tableau_de_bord.webp', 'assets/faceguard/enrolement.webp', 'assets/faceguard/personnes.webp'],
     technologies: ['Python', 'OpenCV', 'FastAPI', 'Docker', 'ArcFace', 'FAISS', 'Supabase'],
@@ -101,7 +99,8 @@ export const PROJECTS: Project[] = [
       fr: "Champion national du Data Tour 2026 (Côte d'Ivoire) avec l'équipe OUTLIERS. Détection de fraude sur ~1,3 M de transactions : ensemble de 45 modèles de gradient boosting, target encoding out-of-fold et validation par extrapolation temporelle (métrique : PR-AUC).",
       en: "National champion of Data Tour 2026 (Côte d'Ivoire) with team OUTLIERS. Fraud detection on ~1.3M transactions: an ensemble of 45 gradient boosting models, out-of-fold target encoding and temporal extrapolation validation (metric: PR-AUC).",
     },
-    image: 'assets/case-study/equipe-outliers.webp',
+    metric: { fr: 'PR-AUC out-of-fold de 0,46 (LightGBM), contre 0,10 pour le hasard', en: 'Out-of-fold PR-AUC of 0.46 (LightGBM), against 0.10 for chance' },
+    image: 'assets/case-study/courbes-pr.webp',
     technologies: ['Python', 'LightGBM', 'XGBoost', 'CatBoost'],
     category: 'dataScience',
     caseStudy: CASE_STUDY_DATATOUR,
@@ -135,16 +134,35 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export type SkillAccent = 'cyan' | 'purple' | 'pink';
+// Skills laid out along the data pipeline, from raw data to the interface people use.
+// A stage holds one or more groups; `methods` are techniques (no logo) listed under
+// the library that implements them, each with a glyph of its shape.
+export type MethodGlyph = 'linear' | 'logistic' | 'tree' | 'forest' | 'knn';
+export interface SkillGroup { titleKey?: string; skills: string[]; methods?: { label: Localized; glyph: MethodGlyph }[] }
+export interface SkillStage { id: string; titleKey: string; wide?: boolean; groups: SkillGroup[] }
 
-export const SKILL_CATEGORIES: { id: string; titleKey: string; accent: SkillAccent; skills: string[] }[] = [
-  { id: 'frontend',    titleKey: 'skills.frontend',    accent: 'cyan',   skills: ['react','typescript','tailwind','vite','html','css'] },
-  { id: 'backend',     titleKey: 'skills.backend',     accent: 'purple', skills: ['python','fastapi','firebase','supabase','mysql','postgresql','sqlite'] },
-  { id: 'mobile',      titleKey: 'skills.mobile',      accent: 'pink',   skills: ['flutter'] },
-  { id: 'dataScience', titleKey: 'skills.dataScience', accent: 'cyan',   skills: ['python','opencv','r','tableau'] },
-  { id: 'devops',      titleKey: 'skills.devops',      accent: 'purple', skills: ['git','docker','kubernetes','linux','vercel'] },
-  { id: 'design',      titleKey: 'skills.design',      accent: 'pink',   skills: ['figma','rive','ai'] },
+export const SKILL_STAGES: SkillStage[] = [
+  { id: 'data', titleKey: 'skills.stages.data', groups: [{ skills: ['Python', 'Pandas', 'R', 'Power BI', 'Tableau'] }] },
+  {
+    id: 'models', titleKey: 'skills.stages.models', wide: true,
+    groups: [
+      {
+        titleKey: 'skills.groups.classic', skills: ['scikit-learn'],
+        methods: [
+          { label: { fr: 'Régression linéaire', en: 'Linear regression' },     glyph: 'linear' },
+          { label: { fr: 'Régression logistique', en: 'Logistic regression' }, glyph: 'logistic' },
+          { label: { fr: 'Arbre de décision', en: 'Decision tree' },           glyph: 'tree' },
+          { label: { fr: 'Random forest', en: 'Random forest' },               glyph: 'forest' },
+          { label: { fr: 'k-NN', en: 'k-NN' },                                 glyph: 'knn' },
+        ],
+      },
+      { titleKey: 'skills.groups.boosting', skills: ['LightGBM', 'XGBoost', 'CatBoost'] },
+      { titleKey: 'skills.groups.vision',   skills: ['OpenCV', 'ArcFace', 'FAISS'] },
+      { titleKey: 'skills.groups.mlops',    skills: ['Optuna', 'MLflow'] },
+    ],
+  },
+  { id: 'backend',  titleKey: 'skills.stages.backend',  groups: [{ skills: ['FastAPI', 'PostgreSQL', 'MySQL', 'SQLite', 'Supabase', 'Firebase'] }] },
+  { id: 'deploy',   titleKey: 'skills.stages.deploy',   groups: [{ skills: ['Docker', 'Kubernetes', 'Git', 'Linux', 'Vercel'] }] },
+  { id: 'frontend', titleKey: 'skills.stages.frontend', groups: [{ skills: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Flutter', 'Riverpod', 'Figma', 'Rive'] }] },
 ];
 
-// Distinct technologies across all skill cards — shown in the stats row
-export const TECHNOLOGY_COUNT = new Set(SKILL_CATEGORIES.flatMap(c => c.skills)).size;

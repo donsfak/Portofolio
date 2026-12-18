@@ -167,9 +167,9 @@ for (const [label, init] of [
   for (let i = 0; i < 300; i++) {
     await page.evaluate(y => { window.scrollTo({ top: y, behavior: 'instant' }); return new Promise(r => requestAnimationFrame(r)); }, (i % 2) ? 0 : 4000 + i);
   }
-  const themeBtn = page.locator('nav .hidden.md\\:flex button').last();
+  const themeBtn = page.locator('nav .hidden.lg\\:flex button').last();
   for (let i = 0; i < 100; i++) await themeBtn.click();
-  const langBtn = page.locator('nav .hidden.md\\:flex button').first();
+  const langBtn = page.locator('nav .hidden.lg\\:flex button').first();
   for (let i = 0; i < 40; i++) await langBtn.click();
   const demo = page.getByRole('button', { name: /Captures|Screenshots/i }).first();
   for (let i = 0; i < 30; i++) {
@@ -254,6 +254,82 @@ for (const [label, init] of [
   await page.waitForTimeout(400);
   const box = await page.locator('[role=dialog]').boundingBox();
   record('Modale plein écran, alignée sur la fenêtre', !!box && Math.abs(box.y) < 1 && Math.abs(box.height - 900) < 2, box ? `y=${Math.round(box.y)} h=${Math.round(box.height)}` : 'absente');
+  await ctx.close();
+}
+
+// 14. Formulaire : état d'erreur accessible
+{
+  const { ctx, page } = await newPage();
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  let opened = false;
+  await page.exposeFunction('__opened', () => { opened = true; });
+  await page.evaluate(() => { window.open = () => { window.__opened(); return null; }; });
+  await page.click('form button[type=submit]');
+  await page.waitForTimeout(200);
+  const empty = await page.evaluate(() => {
+    const invalid = [...document.querySelectorAll('form [aria-invalid="true"]')];
+    return {
+      count: invalid.length,
+      linked: invalid.every(el => { const m = document.getElementById(el.getAttribute('aria-describedby') || ''); return m && m.textContent.trim().length > 0; }),
+      focused: document.activeElement?.getAttribute('name'),
+      summary: document.querySelector('form [aria-live]')?.textContent.trim() || '',
+    };
+  });
+  record('Formulaire vide : 4 champs en erreur, messages reliés (aria-describedby)', empty.count === 4 && empty.linked, `${empty.count} champs`);
+  record('Formulaire vide : focus sur le premier champ en erreur + récapitulatif', empty.focused === 'from_name' && empty.summary.length > 0, `focus=${empty.focused}`);
+  record('Formulaire vide : aucun envoi déclenché', !opened);
+
+  await page.fill('input[name=from_email]', 'awa@banque');
+  await page.locator('input[name=from_email]').blur();
+  const badEmail = await page.getAttribute('input[name=from_email]', 'aria-invalid');
+  for (const [sel, v] of [['input[name=from_name]', 'Awa'], ['input[name=from_email]', 'awa@banque.ci'], ['input[name=subject]', 'Stage data'], ['textarea[name=message]', 'Bonjour, une offre de stage en data science.']]) await page.fill(sel, v);
+  const left = await page.evaluate(() => document.querySelectorAll('form [aria-invalid="true"]').length);
+  record('Formulaire : e-mail incomplet signalé, erreurs effacées une fois corrigées', badEmail === 'true' && left === 0, `restantes=${left}`);
+  await page.click('form button[type=submit]');
+  await page.waitForTimeout(300);
+  record('Formulaire corrigé : envoi déclenché', opened);
+  await ctx.close();
+}
+
+// 15. Compétences : chaque compétence a un logo (ou un monogramme), aucun cassé
+{
+  const { ctx, page } = await newPage();
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.locator('#skills').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const res = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#skills ol ul:not([aria-label]) > li')];
+    return {
+      rows: rows.length,
+      withMark: rows.filter(r => r.querySelector('img, span[aria-hidden]')).length,
+      broken: [...document.querySelectorAll('#skills img')].filter(i => i.complete && i.naturalWidth === 0).length,
+    };
+  });
+  record('Compétences : un logo ou monogramme par compétence, aucun cassé', res.rows > 0 && res.withMark === res.rows && res.broken === 0, `${res.rows} compétences, ${res.broken} cassés`);
+  await ctx.close();
+}
+
+// 16. Étude de cas : le sommaire fait défiler sans fermer la page
+{
+  const { ctx, page } = await newPage();
+  await page.goto(BASE + '/#/etude-de-cas/data-tour-2026', { waitUntil: 'networkidle' });
+  const toc = page.locator('nav[aria-label] ol button');
+  const count = await toc.count();
+  await toc.nth(4).click();
+  await page.waitForTimeout(1200);
+  const res = await page.evaluate(() => {
+    const sc = document.querySelector('.z-70');
+    const target = sc?.querySelector('#cs-results');
+    return {
+      open: !!sc,
+      hash: location.hash,
+      top: target ? Math.round(target.getBoundingClientRect().top) : null,
+      current: document.querySelector('nav[aria-label] [aria-current]')?.textContent || '',
+    };
+  });
+  record('Étude de cas : sommaire à 6 entrées', count === 6, `${count} entrées`);
+  record('Étude de cas : le sommaire mène à la section sans fermer la page', res.open && res.hash.includes('etude-de-cas') && res.top !== null && res.top < 300, `ouverte=${res.open}, top=${res.top}`);
+  record('Étude de cas : la section lue est signalée dans le sommaire', /0?5/.test(res.current), res.current);
   await ctx.close();
 }
 

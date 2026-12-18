@@ -5,7 +5,7 @@
 <!-- Bullet list of the visible changes. Screenshots (light + dark) for any UI change. -->
 
 ## How it was verified
-- [ ] `npm run check` passes (lint · typecheck · design tokens · build)
+- [ ] `npm run check` passes (lint · typecheck · design tokens · contrast · build)
 - [ ] `npm run test:resilience` passes against `npm run preview`
 - [ ] Checked in light **and** dark mode, FR **and** EN
 - [ ] Checked at 360 px wide (no horizontal scroll)

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import emailjs from '@emailjs/browser';
-import { AlertCircle, CheckCircle2, Github, Linkedin, Loader2, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, LOCATION, PHONE } from '../data/portfolio';
 
 // ─── EmailJS config ────────────────────────────────────────────────────────────
@@ -11,18 +11,105 @@ const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || '';
 const EMAILJS_PUBLIC_KEY  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY  || '';
 const EMAILJS_READY = Boolean(EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID && EMAILJS_PUBLIC_KEY);
 
+// ─── Validation ────────────────────────────────────────────────────────────────
+const FIELDS = ['from_name', 'from_email', 'subject', 'message'] as const;
+type Field = (typeof FIELDS)[number];
+type Errors = Partial<Record<Field, string>>; // value = i18n key under contact.form.errors
+
+const MESSAGE_MIN = 10;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function validateField(field: Field, raw: string): string | undefined {
+  const value = raw.trim();
+  switch (field) {
+    case 'from_name':  return value ? undefined : 'nameRequired';
+    case 'from_email': return !value ? 'emailRequired' : EMAIL_RE.test(value) ? undefined : 'emailInvalid';
+    case 'subject':    return value ? undefined : 'subjectRequired';
+    case 'message':    return !value ? 'messageRequired' : value.length < MESSAGE_MIN ? 'messageTooShort' : undefined;
+  }
+}
+
+function validateForm(form: HTMLFormElement): Errors {
+  const fd = new FormData(form);
+  const errors: Errors = {};
+  for (const f of FIELDS) {
+    const e = validateField(f, String(fd.get(f) ?? ''));
+    if (e) errors[f] = e;
+  }
+  return errors;
+}
+
+// ─── Field ─────────────────────────────────────────────────────────────────────
+interface FieldProps {
+  name: Field; label: string; error?: string; errorText?: string;
+  children: (a11y: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => React.ReactNode;
+}
+
+function FormField({ name, label, error, errorText, children }: FieldProps) {
+  const id = `cf-${name}`;
+  const errorId = `${id}-error`;
+  return (
+    <div>
+      <label htmlFor={id} className="form-label">{label}</label>
+      {children({ id, 'aria-invalid': Boolean(error), 'aria-describedby': error ? errorId : undefined })}
+      {error && (
+        <p id={errorId} className="form-error">
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />{errorText}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ─── Section ───────────────────────────────────────────────────────────────────
 export function Contact() {
   const { t } = useTranslation();
   const formRef = useRef<HTMLFormElement>(null);
   const [formState, setFormState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [errors, setErrors] = useState<Errors>({});
+  const [attempted, setAttempted] = useState(false);
+
+  const errorText = (key?: string) => key && t(`contact.form.errors.${key}`, { min: MESSAGE_MIN });
+  const errorCount = Object.keys(errors).length;
+
+  // Once a field shows an error, re-check it as the visitor types so the
+  // message disappears as soon as it is fixed
+  const recheck = (e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const field = e.currentTarget.name as Field;
+    if (!(field in errors) && !attempted) return;
+    const next = validateField(field, e.currentTarget.value);
+    setErrors(prev => {
+      const copy = { ...prev };
+      if (next) copy[field] = next; else delete copy[field];
+      return copy;
+    });
+  };
+
+  // Leaving a field with a malformed value flags it; leaving it empty does not
+  const onBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const field = e.currentTarget.name as Field;
+    if (!e.currentTarget.value.trim()) return;
+    const next = validateField(field, e.currentTarget.value);
+    if (next) setErrors(prev => ({ ...prev, [field]: next }));
+  };
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
 
     // Honeypot: hidden field that only bots fill in
     if ((fd.get('company') as string)?.length) {
       setFormState('success');
+      return;
+    }
+
+    const found = validateForm(form);
+    setAttempted(true);
+    setErrors(found);
+    const first = FIELDS.find(f => found[f]);
+    if (first) {
+      form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
 
@@ -39,105 +126,109 @@ export function Contact() {
 
     setFormState('sending');
     try {
-      await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, formRef.current!, EMAILJS_PUBLIC_KEY);
+      await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form, EMAILJS_PUBLIC_KEY);
       setFormState('success');
-      formRef.current?.reset();
+      form.reset();
     } catch {
       setFormState('error');
     }
   };
 
-  return (
-    <section id="contact" className="reveal section-container border-t border-gray-100 dark:border-white/[0.05] bg-white/40 dark:bg-white/[0.015]">
-      <div className="section-title-bar">
-        <span className="section-icon bg-purple-500/10"><Send className="w-6 h-6 text-purple-500" /></span>
-        <h2 className="text-3xl md:text-4xl font-bold">{t('contact.title')}</h2>
-      </div>
+  const reset = () => { setFormState('idle'); setErrors({}); setAttempted(false); };
+  const fieldProps = { onInput: recheck, onBlur };
 
-      <div className="grid md:grid-cols-2 gap-10">
-        {/* Left info */}
-        <div>
-          <h3 className="text-lg font-semibold mb-2">{t('contact.subtitle')}</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 leading-relaxed">{t('contact.description')}</p>
-          <div className="space-y-2.5 mb-6">
-            {[
-              { icon: <Mail className="w-4 h-4 text-purple-500" />,   label: EMAIL,    href: `mailto:${EMAIL}` },
-              { icon: <Phone className="w-4 h-4 text-purple-500" />,  label: PHONE,    href: `tel:${PHONE.replace(/\s+/g, '')}` },
-              { icon: <MapPin className="w-4 h-4 text-purple-500" />, label: LOCATION },
-            ].map(({ icon, label, href }) => (
-              <div key={label} className="flex items-center gap-3 p-3 rounded-xl glass hover:border-purple-500/25 transition-all">
-                <span className="p-2 rounded-lg bg-purple-500/10">{icon}</span>
-                {href
-                  ? <a href={href} className="text-sm font-medium hover:text-purple-600 transition-colors">{label}</a>
-                  : <span className="text-sm font-medium">{label}</span>
-                }
-              </div>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            {[
-              { href: GITHUB_URL,   icon: <Github className="w-4 h-4" />,   label: 'GitHub'   },
-              { href: LINKEDIN_URL, icon: <Linkedin className="w-4 h-4" />, label: 'LinkedIn' },
-            ].map(({ href, icon, label }) => (
-              <a key={href} href={href} target="_blank" rel="noreferrer"
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl glass hover:bg-purple-500/10 hover:border-purple-500/25 text-sm font-medium transition-all">
-                {icon}{label}
-              </a>
-            ))}
-          </div>
+  return (
+    <section id="contact" className="band-marker">
+      <div className="section-container">
+        <div className="section-head">
+          <h2 className="section-heading">{t('contact.title')}</h2>
         </div>
 
-        {/* Right: form */}
-        {formState === 'success' ? (
-          <div className="flex flex-col items-center justify-center text-center gap-4 p-10 glass rounded-2xl min-h-[320px]">
-            <div className="w-14 h-14 rounded-full bg-green-500/15 flex items-center justify-center">
-              <CheckCircle2 className="w-7 h-7 text-green-400" />
-            </div>
-            <h4 className="text-lg font-bold text-green-400">{t('contact.successTitle')}</h4>
-            <p className="text-sm text-gray-500">{t('contact.successDesc')}</p>
-            <button onClick={() => setFormState('idle')} className="btn-secondary text-xs px-5 py-2">
-              {t('contact.sendAnother')}
-            </button>
+        <div className="grid md:grid-cols-12 gap-10 md:gap-8">
+          <div className="md:col-span-5">
+            <p className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight max-w-[18ch]">{t('contact.subtitle')}</p>
+            <p className="mt-4 text-body text-slate max-w-[45ch]">{t('contact.description')}</p>
+
+            <dl className="mt-8 divide-y divide-rule border-y border-rule text-sm">
+              {[
+                { term: t('contact.form.email'), value: EMAIL,    href: `mailto:${EMAIL}` },
+                { term: t('contact.phone'),     value: PHONE,    href: `tel:${PHONE.replace(/\s+/g, '')}` },
+                { term: t('about.location'),    value: LOCATION },
+                { term: 'LinkedIn',             value: 'falibeta-soro', href: LINKEDIN_URL },
+                { term: 'GitHub',               value: 'donsfak',       href: GITHUB_URL },
+              ].map(({ term, value, href }) => (
+                <div key={term} className="py-3 grid grid-cols-[6.5rem_1fr] gap-4">
+                  <dt className="text-mute">{term}</dt>
+                  <dd className="font-medium min-w-0 break-words">
+                    {href
+                      ? <a href={href} className="text-link" {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{value}</a>
+                      : value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        ) : (
-          <form ref={formRef} className="space-y-4" onSubmit={handleFormSubmit}>
-            <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true"
-              className="absolute opacity-0 -z-10 h-0 w-0 pointer-events-none" />
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="cf-name" className="form-label">{t('contact.form.name')}</label>
-                <input type="text" id="cf-name" name="from_name" className="form-input" placeholder="John Doe" maxLength={100} required />
+
+          <div className="md:col-span-7">
+            {formState === 'success' ? (
+              <div role="status" className="panel border-2 border-ink p-8 md:p-10 shadow-offset">
+                <CheckCircle2 className="w-8 h-8 text-success" aria-hidden="true" />
+                <h3 className="mt-4 text-2xl font-bold tracking-tight">{t('contact.successTitle')}</h3>
+                <p className="mt-2 text-body text-slate">{t('contact.successDesc')}</p>
+                <button onClick={reset} className="btn-secondary mt-6">{t('contact.sendAnother')}</button>
               </div>
-              <div>
-                <label htmlFor="cf-email" className="form-label">{t('contact.form.email')}</label>
-                <input type="email" id="cf-email" name="from_email" className="form-input" placeholder="john@email.com" maxLength={150} required />
-              </div>
-            </div>
-            <div>
-              <label htmlFor="cf-subject" className="form-label">{t('contact.form.subject')}</label>
-              <input type="text" id="cf-subject" name="subject" className="form-input" placeholder={t('contact.form.subjectPlaceholder')} maxLength={150} required />
-            </div>
-            <div>
-              <label htmlFor="cf-message" className="form-label">{t('contact.form.message')}</label>
-              <textarea id="cf-message" name="message" className="form-textarea" rows={5} placeholder={t('contact.form.messagePlaceholder')} maxLength={3000} required />
-            </div>
-            {formState === 'error' && (
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />{t('contact.errorDesc')}
-              </div>
+            ) : (
+              <form ref={formRef} noValidate onSubmit={handleFormSubmit} className="panel border-2 border-ink p-6 md:p-8 space-y-5 shadow-offset">
+                <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true"
+                  className="absolute opacity-0 -z-10 h-0 w-0 pointer-events-none" />
+
+                {/* Announced once per submit attempt; the field messages carry the detail */}
+                <div aria-live="polite">
+                  {attempted && errorCount > 0 && (
+                    <p className="flex items-start gap-2 p-3 rounded-md bg-danger-soft text-danger text-sm font-medium">
+                      <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                      {t('contact.form.errors.summary', { count: errorCount })}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <FormField name="from_name" label={t('contact.form.name')} error={errors.from_name} errorText={errorText(errors.from_name)}>
+                    {a11y => <input type="text" name="from_name" autoComplete="name" className="form-input" placeholder={t('contact.form.namePlaceholder')} maxLength={100} required {...a11y} {...fieldProps} />}
+                  </FormField>
+                  <FormField name="from_email" label={t('contact.form.email')} error={errors.from_email} errorText={errorText(errors.from_email)}>
+                    {a11y => <input type="email" name="from_email" autoComplete="email" inputMode="email" className="form-input" placeholder={t('contact.form.emailPlaceholder')} maxLength={150} required {...a11y} {...fieldProps} />}
+                  </FormField>
+                </div>
+
+                <FormField name="subject" label={t('contact.form.subject')} error={errors.subject} errorText={errorText(errors.subject)}>
+                  {a11y => <input type="text" name="subject" className="form-input" placeholder={t('contact.form.subjectPlaceholder')} maxLength={150} required {...a11y} {...fieldProps} />}
+                </FormField>
+
+                <FormField name="message" label={t('contact.form.message')} error={errors.message} errorText={errorText(errors.message)}>
+                  {a11y => <textarea name="message" className="form-textarea" rows={6} placeholder={t('contact.form.messagePlaceholder')} minLength={MESSAGE_MIN} maxLength={3000} required {...a11y} {...fieldProps} />}
+                </FormField>
+
+                {formState === 'error' && (
+                  <p role="alert" className="flex items-start gap-2 p-3 rounded-md bg-danger-soft text-danger text-sm">
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                    {t('contact.errorDesc', { email: EMAIL })}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <button type="submit" disabled={formState === 'sending'} className="btn-primary">
+                    {formState === 'sending' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                    {formState === 'sending' ? t('contact.form.sending') : t('contact.form.send')}
+                  </button>
+                  <p className="text-sm text-mute">
+                    {EMAILJS_READY ? t('contact.privacy') : t('contact.mailtoNote')}
+                  </p>
+                </div>
+              </form>
             )}
-            <button type="submit" disabled={formState === 'sending'} className="btn-primary w-full">
-              {formState === 'sending'
-                ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t('contact.form.sending')}</>
-                : <><Send className="w-4 h-4 mr-2" />{t('contact.form.send')}</>
-              }
-            </button>
-            <p className="text-2xs text-center text-gray-400">
-              {!EMAILJS_READY && t('contact.mailtoNote')}
-              {t('contact.privacy')}
-            </p>
-          </form>
-        )}
+          </div>
+        </div>
       </div>
     </section>
   );

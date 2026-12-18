@@ -22,15 +22,14 @@ Personal portfolio website built with React, TypeScript, and Tailwind CSS. Featu
 
 ## Features
 
-- **Dark / Light mode** — persisted in localStorage
+- **"Annotated report" design** — one typeface (Archivo), ink on paper, measured results highlighted; see [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)
+- **Light / dark mode** — follows the system setting, choice persisted in localStorage
 - **Bilingual (EN / FR)** — full translation via i18next
-- **Animated counters** — stats section counts up on scroll into view
 - **Active nav highlighting** — IntersectionObserver tracks current section
-- **Project gallery** — filterable cards with screenshot modal
-- **GitHub activity** — live contribution calendar + follower stats
-- **Contact form** — with inline success state
-- **Scroll-to-top button** — appears after scrolling 400px
-- **Responsive** — mobile menu, adaptive layouts
+- **Projects** — featured case study, filters with empty state, screenshot modal
+- **GitHub activity** — live contribution calendar + stats, themed light/dark
+- **Contact form** — accessible error state (`aria-invalid`, `aria-describedby`, focus + live summary), EmailJS or mailto fallback
+- **Responsive & accessible** — mobile menu, skip link, visible keyboard focus, reduced motion respected
 
 ## Getting Started
 
@@ -62,15 +61,15 @@ src/
 ├── data/
 │   └── portfolio.ts         # All content: projects, experience, skills, contact (FR + EN)
 ├── sections/                # One component per page section
-│   ├── Navbar.tsx  Hero.tsx  Stats.tsx  About.tsx  Experience.tsx
-│   └── Projects.tsx  Skills.tsx  Services.tsx  Contact.tsx  Footer.tsx
+│   ├── Navbar.tsx  Hero.tsx  About.tsx  Experience.tsx
+│   ├── KeyFigures.tsx  Projects.tsx  Method.tsx  Skills.tsx
+│   └── Contact.tsx  Footer.tsx
 ├── components/
 │   ├── CaseStudyDataTour.tsx # Data Tour 2026 case study page
-│   ├── Certifications.tsx   # Certificates grid
-│   ├── DigitalClock.tsx     # Live clock in the navbar
-│   ├── GithubStats.tsx      # GitHub calendar + stats cards
+│   ├── Certifications.tsx   # Certificates list
+│   ├── GithubStats.tsx      # GitHub calendar + stats
 │   └── ProjectModal.tsx     # Screenshot gallery modal
-├── lib/                     # useLocalized hook, skill icon helper
+├── lib/                     # useLocalized hook
 └── locales/
     ├── en/translation.json  # English UI strings
     └── fr/translation.json  # French UI strings
@@ -119,7 +118,7 @@ MIT © 2025 Soro Falibeta
 
 ## Resilience tests
 
-`tests/resilience.mjs` runs 29 browser checks against the production build: third-party
+`tests/resilience.mjs` runs 34 browser checks against the production build: third-party
 APIs down, GitHub rate-limit, slow 3G, corrupted localStorage, XSS payloads in the form and
 URL hash, interaction stress + memory, mobile overflow and basic accessibility.
 
