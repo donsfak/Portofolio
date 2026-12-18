@@ -135,9 +135,10 @@ export const PROJECTS: Project[] = [
 ];
 
 // Skills laid out along the data pipeline, from raw data to the interface people use.
-// A stage holds one or more groups; `methods` are techniques (no logo) shown as tags
-// under the library that implements them.
-export interface SkillGroup { titleKey?: string; skills: string[]; methods?: Localized[] }
+// A stage holds one or more groups; `methods` are techniques (no logo) listed under
+// the library that implements them, each with a glyph of its shape.
+export type MethodGlyph = 'linear' | 'logistic' | 'tree' | 'forest' | 'knn';
+export interface SkillGroup { titleKey?: string; skills: string[]; methods?: { label: Localized; glyph: MethodGlyph }[] }
 export interface SkillStage { id: string; titleKey: string; wide?: boolean; groups: SkillGroup[] }
 
 export const SKILL_STAGES: SkillStage[] = [
@@ -148,11 +149,11 @@ export const SKILL_STAGES: SkillStage[] = [
       {
         titleKey: 'skills.groups.classic', skills: ['scikit-learn'],
         methods: [
-          { fr: 'Régression linéaire', en: 'Linear regression' },
-          { fr: 'Régression logistique', en: 'Logistic regression' },
-          { fr: 'Arbre de décision', en: 'Decision tree' },
-          { fr: 'Random forest', en: 'Random forest' },
-          { fr: 'k plus proches voisins (k-NN)', en: 'k-nearest neighbours (k-NN)' },
+          { label: { fr: 'Régression linéaire', en: 'Linear regression' },     glyph: 'linear' },
+          { label: { fr: 'Régression logistique', en: 'Logistic regression' }, glyph: 'logistic' },
+          { label: { fr: 'Arbre de décision', en: 'Decision tree' },           glyph: 'tree' },
+          { label: { fr: 'Random forest', en: 'Random forest' },               glyph: 'forest' },
+          { label: { fr: 'k-NN', en: 'k-NN' },                                 glyph: 'knn' },
         ],
       },
       { titleKey: 'skills.groups.boosting', skills: ['LightGBM', 'XGBoost', 'CatBoost'] },
