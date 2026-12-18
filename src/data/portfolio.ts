@@ -67,7 +67,7 @@ export const EXPERIENCES: Experience[] = [
   {
     role: { fr: 'Master Mobiquité, Big Data & Systèmes', en: "Master's in Mobiquity, Big Data & Systems" },
     organization: "ESATIC et Université Côte d'Azur",
-    period: { fr: '2024 – En cours', en: '2024 – Present' },
+    period: { fr: '2025 – En cours', en: '2025 – Present' },
     kind: 'education',
     bullets: [
       { fr: 'Machine Learning & Intelligence Artificielle', en: 'Machine Learning & Artificial Intelligence' },
