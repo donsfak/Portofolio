@@ -4,13 +4,16 @@
 //
 //   node scripts/with-project-node.mjs <script> [args…]
 //
-// With a recent enough Node it simply runs the script. Otherwise it re-runs it
-// with the newest matching version installed by nvm, or stops with a message
-// saying what to install. Must itself run on old Node: plain APIs only.
-import { spawnSync } from 'node:child_process';
+// With a recent enough Node it runs the script in this process (no child, so
+// signals reach it directly). Otherwise it re-runs it with the newest matching
+// version installed by nvm, forwarding SIGINT/SIGTERM/SIGHUP so stopping the
+// command never leaves an orphan server holding its port; or it stops with a
+// message saying what to install. Must itself run on old Node: plain APIs only.
+import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { constants, homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const [script, ...args] = process.argv.slice(2);
 if (!script) {
@@ -20,9 +23,11 @@ if (!script) {
 
 const wanted = Number(readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8').trim().replace(/^v/, '').split('.')[0]);
 const current = Number(process.versions.node.split('.')[0]);
-let node = process.execPath;
-
-if (current < wanted) {
+if (current >= wanted) {
+  // Same process: the script sees argv as if it had been run directly
+  process.argv = [process.argv[0], resolve(script), ...args];
+  await import(pathToFileURL(resolve(script)).href);
+} else {
   const dir = join(process.env.NVM_DIR || join(homedir(), '.nvm'), 'versions', 'node');
   const parse = v => v.replace(/^v/, '').split('.').map(Number);
   const installed = existsSync(dir)
@@ -35,13 +40,15 @@ if (current < wanted) {
     console.error(`Installez-le avec :  nvm install ${wanted}   puis relancez la commande.`);
     process.exit(1);
   }
-  node = join(dir, installed[0], 'bin', 'node');
+  const node = join(dir, installed[0], 'bin', 'node');
   console.error(`Node ${process.versions.node} est trop ancien : relance avec Node ${installed[0].slice(1)} (nvm).`);
-}
 
-const result = spawnSync(node, [script, ...args], { stdio: 'inherit' });
-if (result.error) {
-  console.error(result.error.message);
-  process.exit(1);
+  const child = spawn(node, [script, ...args], { stdio: 'inherit' });
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.on(signal, () => child.kill(signal));
+  }
+  child.on('error', err => { console.error(err.message); process.exit(1); });
+  child.on('exit', (code, signal) => {
+    process.exit(code !== null ? code : 128 + (constants.signals[signal] || 0));
+  });
 }
-process.exit(result.status === null ? 1 : result.status);
