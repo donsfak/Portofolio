@@ -14,7 +14,7 @@ Personal portfolio website built with React, TypeScript, and Tailwind CSS. Featu
 |---|---|
 | Framework | React 18 + TypeScript |
 | Styling | Tailwind CSS v4 |
-| Build | Vite 8 (Node ≥ 20.19, see `.nvmrc`) |
+| Build | Vite 8 (Node ≥ 22, see `.nvmrc`) |
 | i18n | i18next (EN / FR) |
 | Animations | Framer Motion (modal), CSS animations |
 | Icons | Lucide React |
@@ -35,7 +35,7 @@ Personal portfolio website built with React, TypeScript, and Tailwind CSS. Featu
 ## Getting Started
 
 ```bash
-# Node 20.19+ required (nvm users: `nvm use`)
+# Node 22+ required (nvm users: `nvm use`)
 nvm use
 
 # Install dependencies
