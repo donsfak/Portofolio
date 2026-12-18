@@ -253,3 +253,4 @@ for (const [label, init] of [
 await browser.close();
 const ok = results.filter(r => r.pass).length;
 console.log(`\n${ok}/${results.length} tests réussis`);
+process.exitCode = ok === results.length ? 0 : 1;
