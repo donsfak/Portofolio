@@ -32,7 +32,7 @@ Vercel builds a preview URL for every PR — open it before merging.
 | quality | `npm run lint` | ESLint error |
 | quality | `npm run typecheck` | TypeScript error |
 | quality | `npm run lint:tokens` | Hardcoded colour / font size / shadow in a component |
-| quality | `npm audit --audit-level=high` | A high or critical advisory in dependencies |
+| audit (non-blocking, also weekly) | `npm audit --audit-level=high` | A high or critical advisory in dependencies — shows red but does not block the merge |
 | quality | `npm run build` | Vite build fails |
 | resilience | `npm run test:resilience` | Any of the 29 Playwright checks fails (offline GitHub API, corrupted storage, XSS, a11y, 360 px layout, memory) |
 
