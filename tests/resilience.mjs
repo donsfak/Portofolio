@@ -257,6 +257,40 @@ for (const [label, init] of [
   await ctx.close();
 }
 
+// 14. Formulaire : état d'erreur accessible
+{
+  const { ctx, page } = await newPage();
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  let opened = false;
+  await page.exposeFunction('__opened', () => { opened = true; });
+  await page.evaluate(() => { window.open = () => { window.__opened(); return null; }; });
+  await page.click('form button[type=submit]');
+  await page.waitForTimeout(200);
+  const empty = await page.evaluate(() => {
+    const invalid = [...document.querySelectorAll('form [aria-invalid="true"]')];
+    return {
+      count: invalid.length,
+      linked: invalid.every(el => { const m = document.getElementById(el.getAttribute('aria-describedby') || ''); return m && m.textContent.trim().length > 0; }),
+      focused: document.activeElement?.getAttribute('name'),
+      summary: document.querySelector('form [aria-live]')?.textContent.trim() || '',
+    };
+  });
+  record('Formulaire vide : 4 champs en erreur, messages reliés (aria-describedby)', empty.count === 4 && empty.linked, `${empty.count} champs`);
+  record('Formulaire vide : focus sur le premier champ en erreur + récapitulatif', empty.focused === 'from_name' && empty.summary.length > 0, `focus=${empty.focused}`);
+  record('Formulaire vide : aucun envoi déclenché', !opened);
+
+  await page.fill('input[name=from_email]', 'awa@banque');
+  await page.locator('input[name=from_email]').blur();
+  const badEmail = await page.getAttribute('input[name=from_email]', 'aria-invalid');
+  for (const [sel, v] of [['input[name=from_name]', 'Awa'], ['input[name=from_email]', 'awa@banque.ci'], ['input[name=subject]', 'Stage data'], ['textarea[name=message]', 'Bonjour, une offre de stage en data science.']]) await page.fill(sel, v);
+  const left = await page.evaluate(() => document.querySelectorAll('form [aria-invalid="true"]').length);
+  record('Formulaire : e-mail incomplet signalé, erreurs effacées une fois corrigées', badEmail === 'true' && left === 0, `restantes=${left}`);
+  await page.click('form button[type=submit]');
+  await page.waitForTimeout(300);
+  record('Formulaire corrigé : envoi déclenché', opened);
+  await ctx.close();
+}
+
 await browser.close();
 const ok = results.filter(r => r.pass).length;
 console.log(`\n${ok}/${results.length} tests réussis`);
