@@ -4,16 +4,16 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "cv": "node scripts/build-cv.mjs",
+    "dev": "node scripts/with-project-node.mjs node_modules/vite/bin/vite.js",
+    "build": "node scripts/with-project-node.mjs node_modules/vite/bin/vite.js build",
+    "preview": "node scripts/with-project-node.mjs node_modules/vite/bin/vite.js preview",
+    "cv": "node scripts/with-project-node.mjs scripts/build-cv.mjs",
     "lint": "eslint .",
     "lint:tokens": "node scripts/check-tokens.mjs",
     "lint:contrast": "node scripts/check-contrast.mjs",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "test:unit": "node --test tests/*.test.mjs",
-    "test:resilience": "node tests/resilience.mjs http://localhost:4173",
+    "test:resilience": "node scripts/with-project-node.mjs tests/resilience.mjs http://localhost:4173",
     "check": "npm run lint && npm run typecheck && npm run test:unit && npm run lint:tokens && npm run lint:contrast && npm run build"
   },
   "dependencies": {
