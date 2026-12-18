@@ -103,6 +103,29 @@ Drop the image into `public/assets/` and it will appear in the Projects section.
 - **Skills** — update the `SKILL_CATEGORIES` array in `src/data/portfolio.ts` (the stats row counts them automatically)
 - **Resume** — replace `public/assets/CV_Falibeta_Soro.pdf`
 
+## Contact form (EmailJS)
+
+Without configuration the form falls back to **mailto**: it opens the visitor's email app with
+a pre-filled draft, and the message only arrives if they send it from there (the page says so).
+To receive messages directly in your inbox:
+
+1. Create a free account on [emailjs.com](https://www.emailjs.com/), add an **Email service**
+   (e.g. Gmail) and an **Email template** whose content uses these variables:
+   `{{from_name}}`, `{{from_email}}`, `{{subject}}`, `{{message}}` (set *Reply-To* to `{{from_email}}`).
+2. In Vercel → Project → Settings → Environment Variables, add for **Production** (and Preview):
+
+   | Name | Value |
+   |---|---|
+   | `VITE_EMAILJS_SERVICE_ID` | the service ID (`service_…`) |
+   | `VITE_EMAILJS_TEMPLATE_ID` | the template ID (`template_…`) |
+   | `VITE_EMAILJS_PUBLIC_KEY` | Account → API keys → *Public key* |
+
+3. **Redeploy**: `VITE_*` variables are inlined at build time, so a new build is required.
+4. Check: the submit button reads "Envoyer le message" (not "Ouvrir ma messagerie").
+   In EmailJS → Account → Security, restrict the key to your domain.
+
+For local development, put the same three lines in a `.env.local` file (git-ignored).
+
 ## Contributing & CI
 
 Every change goes through a pull request; GitHub Actions runs lint, typecheck, the design-token guard,
