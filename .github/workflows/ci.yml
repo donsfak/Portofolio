@@ -32,6 +32,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test:unit
       - run: npm run lint:tokens
       - run: npm run lint:contrast
       - run: npm run build
@@ -88,7 +89,7 @@ jobs:
         env:
           VITE_EMAILJS_SERVICE_ID: service_ci
           VITE_EMAILJS_TEMPLATE_ID: template_ci
-          VITE_EMAILJS_PUBLIC_KEY: public_key_ci
+          VITE_EMAILJS_PUBLIC_KEY: pk_ci_dummy_0001
 
       - name: Serve builds and run suite
         run: |
