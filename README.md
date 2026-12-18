@@ -62,7 +62,8 @@ src/
 │   └── portfolio.ts         # All content: projects, experience, skills, contact (FR + EN)
 ├── sections/                # One component per page section
 │   ├── Navbar.tsx  Hero.tsx  About.tsx  Experience.tsx
-│   └── Projects.tsx  Skills.tsx  Services.tsx  Contact.tsx  Footer.tsx
+│   ├── KeyFigures.tsx  Projects.tsx  Method.tsx  Skills.tsx
+│   └── Contact.tsx  Footer.tsx
 ├── components/
 │   ├── CaseStudyDataTour.tsx # Data Tour 2026 case study page
 │   ├── Certifications.tsx   # Certificates list

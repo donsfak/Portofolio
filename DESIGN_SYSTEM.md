@@ -23,7 +23,7 @@ switch with the theme on their own — no `dark:` twins in components.
 | `--paper-raised` | `#ffffff` | `#161e2e` | `bg-paper-raised` | Panels: project cards, form |
 | `--ink` | `#121a2b` | `#e7ebf2` | `text-ink`, `bg-ink` | Text, primary button, heading rules |
 | `--slate` | `#4a5468` | `#b3bccb` | `text-slate` | Body copy, secondary text |
-| `--mute` | `#6b7487` | `#8a94a8` | `text-mute` | Dates, captions, `dt` labels |
+| `--mute` | `#636c7e` | `#8a94a8` | `text-mute` | Dates, captions, `dt` labels |
 | `--rule` | `#d5dae3` | `#283249` | `border-rule` | Hairlines, panel borders (default border colour) |
 | `--marker` | `#ffd84d` | `#e8c547` | `bg-marker` | **Measured results only** (`.marked`) |
 | `--marker-ink` | `#121a2b` | `#121a2b` | `text-marker-ink` | Text on the marker, both themes |
@@ -31,9 +31,17 @@ switch with the theme on their own — no `dark:` twins in components.
 | `--danger` | `#b42318` | `#ff8a7a` | `text-danger`, `border-danger` | Form errors |
 | `--danger-soft` | `#fdecea` | `#3a1d1d` | `bg-danger-soft` | Error summary / send-failure banner |
 | `--success` | `#146c43` | `#5fd49a` | `text-success`, `bg-success` | Availability dot, "message sent" |
+| `--band` | `#121a2b` | `#070b14` | `bg-band` | Ink band (key figures, footer) — dark in **both** themes |
+| `--band-ink` / `--band-mute` / `--band-rule` | `#f5f6f8` / `#a9b2c3` / `#2b3650` | `#f5f6f8` / `#9aa3b5` / `#222b40` | `text-band-ink`… | Text and rules on the ink band |
+
+`--mute` (light) is `#636c7e`, not lighter: `#6b7487` measured 4.34:1 on paper, below AA.
 
 There is no brand gradient and no per-section accent colour. Colour carries meaning
 (marker = measured, red = error, green = available) and nothing else.
+
+**Contrast is enforced, not assumed.** `npm run lint:contrast` (`scripts/check-contrast.mjs`)
+reads the tokens from `src/index.css` and checks every text/background pair the UI uses, in
+both themes, against WCAG AA (4.5:1 text, 3:1 large text and UI). It runs in CI.
 
 ### Typography
 
@@ -41,8 +49,9 @@ One family, **Archivo** (Google Fonts, variable width 62–125), used at differe
 
 | Role | Class / utility | Size | Width | Weight |
 |---|---|---|---|---|
-| Name in hero | `.display` | `clamp(3.5rem, 11vw, 8.5rem)`, leading 0.86 | 72 % | 800 |
-| Section heading | `.section-heading` | `text-3xl` → `md:text-4xl` | 85 % | 700 |
+| Name in hero | `.display` | `clamp(4rem, 13vw, 10rem)`, leading 0.84 | 72 % | 800 |
+| Key figure | `.figure` (+ `.figure-sup` for ordinals) | `clamp(3.25rem, 7vw, 6rem)` | 75 % | 800 |
+| Section heading | `.section-heading` (4 px rule above) | `text-4xl` → `md:text-6xl` | 78 % | 800 |
 | Card / entry title | `text-xl`–`text-3xl font-bold tracking-tight` | — | 100 % | 700 |
 | Long-form paragraph | `text-body` | 17 px / 1.65 | 100 % | 400 |
 | UI text | `text-sm` | 14 px | 100 % | 400–600 |
@@ -55,15 +64,28 @@ headline, line length capped with `max-w-[34ch]`–`max-w-[68ch]`.
 
 - **Grid** — `max-w-6xl`, 12 columns from `md`. Left-aligned throughout.
 - **Section** — `.section-container` (`py-16 md:py-24`) + `.section-head` (heading left, optional action right).
-- **Lists over cards** — experience, certifications, skills, services and contact details are
+- **Lists over cards** — experience, certifications, skills, approach steps and contact details are
   ruled lists (`border-t` + `border-b` per row, `divide-rule`). Only real objects — projects and
   the contact form — get a `.panel`.
 - **Margin dates** — timelines put the period in a left column (`md:col-span-3`), like a CV.
+- **Full-bleed bands give the rhythm**, each used once: `.band-ink` (key figures under the
+  hero, footer) and `.band-marker` (contact). `.band-marker` re-declares the light palette
+  locally, so its content stays ink-on-yellow in dark mode too.
+- **Page order** — hero, key figures, about, projects, approach, experience, skills,
+  certifications, GitHub, contact: proof first, then method, then background.
+
+### CSS layers
+
+Component classes (`.btn-*`, `.panel`, `.tag`, `.form-*`, `.section-heading`…) live in
+`@layer components`. Utilities in markup therefore override them (`panel border-2 border-ink`,
+`btn-primary !py-2`). Never add a component class outside that layer: an unlayered class beats
+every utility and silently cancels overrides — this happened once and hid the featured
+project's border.
 
 ### Motion
 
-One orchestrated moment: on load the first proof's marker sweeps in (`.marked-sweep`, 0.9 s,
-`--ease-standard`). Nothing animates on scroll. User-triggered changes (menu, filters, modal,
+One orchestrated moment: on load the marker block slides into place behind the portrait
+(`.marker-block`, 0.8 s, `--ease-standard`). Nothing animates on scroll. User-triggered changes (menu, filters, modal,
 form errors) respond immediately. `prefers-reduced-motion` neutralises all of it.
 
 ---
@@ -79,7 +101,10 @@ form errors) respond immediately. `prefers-reduced-motion` neutralises all of it
 | Filter chip | `.filter-btn` | `aria-pressed="true|false"` | Style is driven by `aria-pressed`. |
 | Panel | `.panel` | — | Raised surface + rule border. |
 | Tag | `.tag` | — | Neutral chip, no colour coding. |
-| Measured result | `.marked` (+ `.marked-sweep` once) | — | Only on numbers that come from a real evaluation. |
+| Measured result | `.marked` | — | Only on numbers that come from a real evaluation (project metric line). |
+| Key figures band | `KeyFigures` + `.figure` | — | 4 results; each must be traceable to a source on the site. |
+| Approach steps | `Method` | — | Numbered because it is a real sequence; each step names the project it was applied in. |
+| Offset shadow | `shadow-offset` | — | Ink, 6 px: only on the object to act on (contact form). |
 | Input / textarea | `.form-input`, `.form-textarea` | default · hover · focus · **invalid** · disabled | Invalid style is driven by `aria-invalid="true"`. |
 | Field error | `.form-error` | — | `id` referenced by the field's `aria-describedby`. |
 
@@ -107,6 +132,16 @@ incomplète. Exemple : nom@entreprise.com"*. Covered by the resilience suite (ch
 ---
 
 ## 3. Audit log
+
+### 2026-12-18 — impact pass
+
+Feedback: "too plain for a selective market". Kept the system, used it with more conviction:
+ink key-figures band, portrait on a marker block with the Data Tour badge, real PR curve as the
+featured project visual, metric line per project, marker contact band, ink footer, CV button in
+the nav, Data Tour certificate added. "Services" (freelance tone) replaced by **Approach**, five
+steps drawn from the projects. Rigour: every figure cross-checked against its source (PR-AUC
+is LightGBM's out-of-fold score, not the ensemble's; 1.3M is approximate), contrast guard
+added (found and fixed `--mute` at 4.34:1), component classes moved to `@layer components`.
 
 ### 2026-12-18 — redesign (annotated report)
 
