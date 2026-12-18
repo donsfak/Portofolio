@@ -291,6 +291,24 @@ for (const [label, init] of [
   await ctx.close();
 }
 
+// 15. Compétences : chaque compétence a un logo (ou un monogramme), aucun cassé
+{
+  const { ctx, page } = await newPage();
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.locator('#skills').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const res = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#skills ol ul > li')];
+    return {
+      rows: rows.length,
+      withMark: rows.filter(r => r.querySelector('img, span[aria-hidden]')).length,
+      broken: [...document.querySelectorAll('#skills img')].filter(i => i.complete && i.naturalWidth === 0).length,
+    };
+  });
+  record('Compétences : un logo ou monogramme par compétence, aucun cassé', res.rows > 0 && res.withMark === res.rows && res.broken === 0, `${res.rows} compétences, ${res.broken} cassés`);
+  await ctx.close();
+}
+
 await browser.close();
 const ok = results.filter(r => r.pass).length;
 console.log(`\n${ok}/${results.length} tests réussis`);

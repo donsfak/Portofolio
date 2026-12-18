@@ -27,6 +27,9 @@
   --band-ink:     #f5f6f8;
   --band-mute:    #a9b2c3;
   --band-rule:    #2b3650;
+  /* Skill logo tile — matches the skillicons.dev tile so monograms blend in */
+  --tile:         #242938;
+  --tile-ink:     #ffffff;
   color-scheme: light;
 }
 
@@ -47,6 +50,8 @@
   --band-ink:     #f5f6f8;
   --band-mute:    #9aa3b5;
   --band-rule:    #222b40;
+  --tile:         #242938;
+  --tile-ink:     #ffffff;
   color-scheme: dark;
 }
 
@@ -67,6 +72,8 @@
   --color-band-ink:     var(--band-ink);
   --color-band-mute:    var(--band-mute);
   --color-band-rule:    var(--band-rule);
+  --color-tile:         var(--tile);
+  --color-tile-ink:     var(--tile-ink);
   /* Hard offset shadow, ink-coloured: marks the one object to act on */
   --shadow-offset:      6px 6px 0 0 var(--ink);
 }

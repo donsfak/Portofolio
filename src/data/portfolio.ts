@@ -134,13 +134,11 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-// Listed in the order a data team reads them; everything here is used in a project
-// or certificate shown on the page.
-export const SKILL_CATEGORIES: { id: string; titleKey: string; skills: string[] }[] = [
-  { id: 'dataScience', titleKey: 'skills.dataScience', skills: ['Python', 'Pandas', 'LightGBM', 'XGBoost', 'CatBoost', 'OpenCV', 'ArcFace', 'FAISS', 'R', 'Power BI', 'Tableau'] },
-  { id: 'backend',     titleKey: 'skills.backend',     skills: ['FastAPI', 'PostgreSQL', 'MySQL', 'SQLite', 'Supabase', 'Firebase'] },
-  { id: 'devops',      titleKey: 'skills.devops',      skills: ['Git', 'Docker', 'Kubernetes', 'Linux', 'Vercel'] },
-  { id: 'frontend',    titleKey: 'skills.frontend',    skills: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'HTML', 'CSS'] },
-  { id: 'mobile',      titleKey: 'skills.mobile',      skills: ['Flutter', 'Riverpod'] },
-  { id: 'design',      titleKey: 'skills.design',      skills: ['Figma', 'Rive'] },
+// Skills laid out along the data pipeline, from raw data to the interface people use.
+export const SKILL_STAGES: { id: string; titleKey: string; skills: string[] }[] = [
+  { id: 'data',     titleKey: 'skills.stages.data',     skills: ['Python', 'Pandas', 'R', 'Power BI', 'Tableau'] },
+  { id: 'models',   titleKey: 'skills.stages.models',   skills: ['LightGBM', 'XGBoost', 'CatBoost', 'OpenCV', 'ArcFace', 'FAISS'] },
+  { id: 'backend',  titleKey: 'skills.stages.backend',  skills: ['FastAPI', 'PostgreSQL', 'MySQL', 'SQLite', 'Supabase', 'Firebase'] },
+  { id: 'deploy',   titleKey: 'skills.stages.deploy',   skills: ['Docker', 'Kubernetes', 'Git', 'Linux', 'Vercel'] },
+  { id: 'frontend', titleKey: 'skills.stages.frontend', skills: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Flutter', 'Riverpod', 'Figma', 'Rive'] },
 ];

@@ -44,6 +44,9 @@ const PAIRS = [
   ['band-ink', 'band', TEXT, 'ink band text'],
   ['band-mute', 'band', TEXT, 'ink band labels'],
   ['marker', 'band', LARGE_OR_UI, 'key figures (large)'],
+  ['tile-ink', 'tile', TEXT, 'skill monograms'],
+  // Not checked: tile edge vs page. Every logo has its name next to it, so the
+  // tile outline carries no information (WCAG 1.4.11 does not apply).
 ];
 // Inside the marker band the light palette is re-declared on the theme's marker
 const BAND_PAIRS = [
