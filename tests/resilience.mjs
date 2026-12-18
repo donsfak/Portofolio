@@ -398,6 +398,19 @@ if (!EMAILJS_BASE) {
   await ctx.close();
 }
 
+// 19. CV : le lien suit la langue du site et le PDF est bien servi
+for (const [lang, file] of [['fr', 'CV_Falibeta_Soro.pdf'], ['en', 'CV_Falibeta_Soro_EN.pdf']]) {
+  const { ctx, page } = await newPage();
+  await page.addInitScript(l => localStorage.setItem('i18nextLng', l), lang);
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  const links = await page.$$eval('a[download]', as => as.map(a => a.getAttribute('href')));
+  const allRight = links.length >= 3 && links.every(h => h === `/assets/${file}`);
+  const res = await page.request.get(`${BASE}/assets/${file}`);
+  const body = await res.body();
+  record(`CV ${lang.toUpperCase()} : ${links.length} liens vers ${file}, PDF servi`, allRight && res.ok() && body.subarray(0, 5).toString() === '%PDF-', links.filter(h => h !== `/assets/${file}`).join(', '));
+  await ctx.close();
+}
+
 await browser.close();
 const ok = results.filter(r => r.pass).length;
 console.log(`\n${ok}/${results.length} tests réussis`);

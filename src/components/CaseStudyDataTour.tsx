@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Download } from 'lucide-react';
+import { useCv } from '../lib/useCv';
 
 interface CaseStudyText {
   pageTitle: string;
@@ -345,6 +346,7 @@ function Section({ id, n, title, children }: { id: SectionId; n: number; title: 
 
 export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
   const { i18n } = useTranslation();
+  const cv = useCv();
   const c = TEXT[i18n.language?.startsWith('en') ? 'en' : 'fr'];
   const scroller = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<SectionId>('context');
@@ -552,7 +554,7 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
             </div>
             <div className="md:col-span-4 flex flex-wrap gap-3 md:justify-end">
               <a href="#contact" className="btn-primary btn-lg">{c.ctaContact}</a>
-              <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf" className="btn-secondary btn-lg">
+              <a {...cv} className="btn-secondary btn-lg">
                 <Download className="w-4 h-4" aria-hidden="true" />{c.ctaCv}
               </a>
             </div>

@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
 import { SocialLinks } from './SocialLinks';
+import { useCv } from '../lib/useCv';
 
 export function Hero() {
   const { t } = useTranslation();
+  const cv = useCv();
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 md:pt-36 pb-16 md:pb-24">
@@ -23,7 +25,7 @@ export function Hero() {
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf" className="btn-primary btn-lg">
+            <a {...cv} className="btn-primary btn-lg">
               <Download className="w-4 h-4" aria-hidden="true" />{t('hero.downloadCv')}
             </a>
             <a href="#projects" className="btn-secondary btn-lg">{t('hero.seeWork')}</a>
