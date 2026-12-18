@@ -350,6 +350,54 @@ for (const width of [1024, 1100, 1280, 1440]) {
   await ctx.close();
 }
 
+// 18. Formulaire en mode EmailJS (le mode de la production)
+// Needs a second build made with dummy VITE_EMAILJS_* values, served at
+// EMAILJS_BASE (CI does it). The EmailJS API is intercepted: nothing is sent.
+const EMAILJS_BASE = process.env.EMAILJS_BASE;
+if (!EMAILJS_BASE) {
+  console.log('SKIP  Formulaire EmailJS — EMAILJS_BASE non défini (voir le job CI resilience)');
+} else {
+  const { ctx, page } = await newPage();
+  const calls = [];
+  let status = 200;
+  await ctx.route(/api\.emailjs\.com/, r => { calls.push(r.request().postData() || ''); r.fulfill({ status, body: status === 200 ? 'OK' : 'Bad request' }); });
+  const fill = async () => {
+    for (const [sel, v] of [['input[name=from_name]', 'Awa Kone'], ['input[name=from_email]', 'awa@banque.ci'], ['input[name=subject]', 'Stage data'], ['textarea[name=message]', 'Bonjour, une offre de stage en data science.']]) await page.fill(sel, v);
+  };
+  await page.goto(EMAILJS_BASE, { waitUntil: 'networkidle' });
+
+  // Honeypot: a bot filling the hidden field must not reach EmailJS
+  await page.$eval('input[name=company]', el => { el.value = 'SpamBot Inc'; });
+  await fill();
+  await page.click('form button[type=submit]');
+  await page.waitForTimeout(400);
+  record('EmailJS : le honeypot bloque l’envoi', calls.length === 0, `${calls.length} appel(s)`);
+
+  // Real send: the request must carry the four template variables
+  await page.goto(EMAILJS_BASE, { waitUntil: 'networkidle' });
+  await fill();
+  await page.click('form button[type=submit]');
+  await page.waitForTimeout(800);
+  const body = calls[0] || '';
+  const fields = ['from_name', 'from_email', 'subject', 'message'].filter(f => body.includes(`name="${f}"`));
+  const sent = await page.evaluate(() => /Message envoyé|Message sent/.test(document.getElementById('contact').innerText));
+  record('EmailJS : la requête porte from_name, from_email, subject, message', calls.length === 1 && fields.length === 4 && body.includes('awa@banque.ci'), `champs=${fields.join(',')}`);
+  record('EmailJS : succès confirmé seulement après réponse 200', sent);
+
+  // Service failure: visible error, no success claim
+  status = 500;
+  await page.goto(EMAILJS_BASE, { waitUntil: 'networkidle' });
+  await fill();
+  await page.click('form button[type=submit]');
+  await page.waitForTimeout(800);
+  const err = await page.evaluate(() => ({
+    alert: document.querySelector('#contact [role=alert]')?.textContent || '',
+    claimsSent: /Message envoyé|Message sent/.test(document.getElementById('contact').innerText),
+  }));
+  record('EmailJS : une erreur 5xx affiche l’alerte, sans prétendre l’envoi', err.alert.length > 0 && !err.claimsSent, err.alert.slice(0, 60));
+  await ctx.close();
+}
+
 await browser.close();
 const ok = results.filter(r => r.pass).length;
 console.log(`\n${ok}/${results.length} tests réussis`);

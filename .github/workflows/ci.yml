@@ -81,8 +81,20 @@ jobs:
       - name: Install Chromium
         run: npx playwright-core install --with-deps chromium
 
-      - name: Serve build and run suite
+      # Second build with dummy EmailJS ids, so the production send path is
+      # tested too (the API is intercepted in the test: nothing is sent)
+      - name: Build EmailJS variant
+        run: npx vite build --outDir dist-emailjs
+        env:
+          VITE_EMAILJS_SERVICE_ID: service_ci
+          VITE_EMAILJS_TEMPLATE_ID: template_ci
+          VITE_EMAILJS_PUBLIC_KEY: public_key_ci
+
+      - name: Serve builds and run suite
         run: |
           npx vite preview --port 4173 --strictPort &
-          npx --yes wait-on@8 http://localhost:4173 --timeout 30000
+          npx vite preview --outDir dist-emailjs --port 4174 --strictPort --bypass-lock &
+          npx --yes wait-on@8 http://localhost:4173 http://localhost:4174 --timeout 30000
           npm run test:resilience
+        env:
+          EMAILJS_BASE: http://localhost:4174
