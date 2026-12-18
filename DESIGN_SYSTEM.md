@@ -32,6 +32,7 @@ switch with the theme on their own — no `dark:` twins in components.
 | `--danger-soft` | `#fdecea` | `#3a1d1d` | `bg-danger-soft` | Error summary / send-failure banner |
 | `--success` | `#146c43` | `#5fd49a` | `text-success`, `bg-success` | Availability dot, "message sent" |
 | `--band` | `#121a2b` | `#070b14` | `bg-band` | Ink band (key figures, footer) — dark in **both** themes |
+| `--tile` / `--tile-ink` | `#242938` / `#ffffff` | same | `bg-tile`, `text-tile-ink` | Skill logo tile — matches skillicons.dev so monograms sit in the same grid |
 | `--band-ink` / `--band-mute` / `--band-rule` | `#f5f6f8` / `#a9b2c3` / `#2b3650` | `#f5f6f8` / `#9aa3b5` / `#222b40` | `text-band-ink`… | Text and rules on the ink band |
 
 `--mute` (light) is `#636c7e`, not lighter: `#6b7487` measured 4.34:1 on paper, below AA.
@@ -103,6 +104,8 @@ form errors) respond immediately. `prefers-reduced-motion` neutralises all of it
 | Tag | `.tag` | — | Neutral chip, no colour coding. |
 | Measured result | `.marked` | — | Only on numbers that come from a real evaluation (project metric line). |
 | Key figures band | `KeyFigures` + `.figure` | — | 4 results; each must be traceable to a source on the site. |
+| Skill logo | `SkillIcon` (`src/lib/skillIcon.tsx`) | image · monogram fallback | skillicons.dev, else self-hosted SVG (`public/assets/icons`, paths from simple-icons, CC0), else a monogram on `bg-tile`. An image that fails to load falls back to its monogram. |
+| Skills pipeline | `Skills` | — | Five stages (data → models → back end → deployment → interfaces) on a ruled line with nodes; numbered because it is a sequence. |
 | Approach steps | `Method` | — | Numbered because it is a real sequence; each step names the project it was applied in. |
 | Offset shadow | `shadow-offset` | — | Ink, 6 px: only on the object to act on (contact form). |
 | Input / textarea | `.form-input`, `.form-textarea` | default · hover · focus · **invalid** · disabled | Invalid style is driven by `aria-invalid="true"`. |
@@ -132,6 +135,14 @@ incomplète. Exemple : nom@entreprise.com"*. Covered by the resilience suite (ch
 ---
 
 ## 3. Audit log
+
+### 2026-12-18 — review round 2
+
+Photo badge removed; "junior" removed from all copy and metadata (title, description,
+Open Graph, Twitter). Skills rebuilt as a pipeline with logos: 44 px tiles, monograms for
+tools with no open logo (LightGBM, XGBoost, CatBoost, ArcFace, FAISS, Power BI, Tableau,
+Riverpod). Two "logos" in `public/assets` turned out to be screenshots of search results
+(`rive.png`, `tableau.png`) and were replaced or dropped.
 
 ### 2026-12-18 — impact pass
 
