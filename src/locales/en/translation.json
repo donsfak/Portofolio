@@ -17,24 +17,23 @@
   "hero": {
     "downloadCv": "Download CV",
     "getInTouch": "Send a message",
-    "available": "Open to data internships and junior roles.",
+    "available": "Open to data science opportunities.",
     "scrollTop": "Scroll to top",
-    "intro": "Junior data scientist in Abidjan. I build detection and computer vision models, validated the way they will run in production and measured on real-world data.",
+    "intro": "Data scientist in Abidjan. I build detection and computer vision models, validated the way they will run in production and measured on real-world data.",
     "portraitAlt": "Portrait of Soro Falibeta",
     "proofs": "Results",
-    "badge": "1st national place, Data Tour 2026",
     "seeWork": "See the projects"
   },
   "about": {
     "title": "About",
     "description1": "A Master's student in Mobiquity, Big Data and Systems at ESATIC, in partnership with Université Côte d'Azur, I specialise in applied machine learning: fraud detection, computer vision and large-scale data processing. Six months at Huawei Technologies, monitoring Orange Group's AMEA platforms, taught me what production demands.",
-    "description2": "Alongside, I follow the AI & Machine Learning track at Orange Digital Center. With team OUTLIERS I won the national round of Data Tour 2026 on Mobile Money fraud detection, and I built FaceGuard, a real-time face recognition system. I am looking for an internship or a first role in a demanding data team.",
+    "description2": "Alongside, I follow the AI & Machine Learning track at Orange Digital Center. With team OUTLIERS I won the national round of Data Tour 2026 on Mobile Money fraud detection, and I built FaceGuard, a real-time face recognition system. I want to join a demanding data team.",
     "education": "Education",
     "currentRole": "Currently",
     "currentRoleValue": "AI & Machine Learning learner, Orange Digital Center",
     "location": "Location",
     "available": "Open to opportunities",
-    "availableDesc": "Data science internships and junior roles.",
+    "availableDesc": "Data science roles and projects.",
     "educationValue": "Master's in Mobiquity, Big Data & Systems, ESATIC and Université Côte d'Azur"
   },
   "experience": {
@@ -54,12 +53,13 @@
   },
   "skills": {
     "title": "Skills",
-    "frontend": "Frontend development",
-    "backend": "Backend and databases",
-    "mobile": "Mobile development",
-    "dataScience": "Data science and analysis",
-    "devops": "DevOps and cloud",
-    "design": "Design"
+    "stages": {
+      "data": "Data and analysis",
+      "models": "Modelling",
+      "backend": "Back end and storage",
+      "deploy": "Deployment",
+      "frontend": "Interfaces"
+    }
   },
   "certifications": {
     "title": "Certifications",
@@ -103,7 +103,7 @@
     "phone": "Phone"
   },
   "footer": {
-    "description": "Junior data scientist, Abidjan.",
+    "description": "Data scientist, Abidjan.",
     "rights": "All rights reserved.",
     "builtWith": "Built with React, TypeScript and Tailwind CSS."
   },

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Download, Trophy } from 'lucide-react';
-import { CASE_STUDY_DATATOUR } from '../data/portfolio';
+import { Download } from 'lucide-react';
 import { SocialLinks } from './SocialLinks';
 
 export function Hero() {
@@ -39,11 +38,6 @@ export function Hero() {
           <div className="marker-block absolute inset-0 translate-x-4 translate-y-4 bg-marker rounded-lg" aria-hidden="true" />
           <img src="/assets/photo identite.jpg" alt={t('hero.portraitAlt')} width={360} height={450}
             className="relative w-full aspect-[4/5] object-cover rounded-lg border-2 border-ink" />
-          <a href={CASE_STUDY_DATATOUR}
-            className="absolute -left-3 bottom-5 md:-left-8 flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-md bg-ink text-paper text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg hover:-translate-y-0.5 transition-transform">
-            <Trophy className="w-4 h-4 text-marker" aria-hidden="true" />
-            {t('hero.badge')}
-          </a>
         </figure>
       </div>
     </section>

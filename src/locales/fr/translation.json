@@ -17,24 +17,23 @@
   "hero": {
     "downloadCv": "Télécharger le CV",
     "getInTouch": "Écrire un message",
-    "available": "Ouvert aux stages et postes juniors en data.",
+    "available": "Ouvert aux opportunités en data science.",
     "scrollTop": "Remonter en haut",
-    "intro": "Data scientist junior à Abidjan. Je conçois des modèles de détection et de vision par ordinateur, validés comme en production et mesurés sur des données réelles.",
+    "intro": "Data scientist à Abidjan. Je conçois des modèles de détection et de vision par ordinateur, validés comme en production et mesurés sur des données réelles.",
     "portraitAlt": "Portrait de Soro Falibeta",
     "proofs": "Résultats",
-    "badge": "1ʳᵉ place nationale, Data Tour 2026",
     "seeWork": "Voir les projets"
   },
   "about": {
     "title": "À propos",
     "description1": "Étudiant en Master Mobiquité, Big Data et Systèmes à l'ESATIC, en partenariat avec l'Université Côte d'Azur, je me spécialise en machine learning appliqué : détection de fraude, vision par ordinateur et traitement de données massives. Six mois chez Huawei Technologies, à superviser les plateformes AMEA du Groupe Orange, m'ont confronté aux exigences de la production.",
-    "description2": "Je suis en parallèle le parcours IA & Machine Learning de l'Orange Digital Center. Avec l'équipe OUTLIERS, j'ai remporté la phase nationale du Data Tour 2026 en détection de fraude Mobile Money, et j'ai conçu FaceGuard, un système de reconnaissance faciale en temps réel. Je cherche un stage ou un premier poste dans une équipe data exigeante.",
+    "description2": "Je suis en parallèle le parcours IA & Machine Learning de l'Orange Digital Center. Avec l'équipe OUTLIERS, j'ai remporté la phase nationale du Data Tour 2026 en détection de fraude Mobile Money, et j'ai conçu FaceGuard, un système de reconnaissance faciale en temps réel. Je souhaite rejoindre une équipe data exigeante.",
     "education": "Formation",
     "currentRole": "Aujourd’hui",
     "currentRoleValue": "Apprenant IA & Machine Learning, Orange Digital Center",
     "location": "Localisation",
     "available": "Ouvert aux opportunités",
-    "availableDesc": "Stages et postes juniors en data science.",
+    "availableDesc": "Postes et projets en data science.",
     "educationValue": "Master Mobiquité, Big Data & Systèmes, ESATIC et Université Côte d'Azur"
   },
   "experience": {
@@ -54,12 +53,13 @@
   },
   "skills": {
     "title": "Compétences",
-    "frontend": "Développement frontend",
-    "backend": "Backend et bases de données",
-    "mobile": "Développement mobile",
-    "dataScience": "Data science et analyse",
-    "devops": "DevOps et cloud",
-    "design": "Design"
+    "stages": {
+      "data": "Données et analyse",
+      "models": "Modélisation",
+      "backend": "Back-end et stockage",
+      "deploy": "Déploiement",
+      "frontend": "Interfaces"
+    }
   },
   "certifications": {
     "title": "Certifications",
@@ -103,7 +103,7 @@
     "phone": "Téléphone"
   },
   "footer": {
-    "description": "Data scientist junior, Abidjan.",
+    "description": "Data scientist, Abidjan.",
     "rights": "Tous droits réservés.",
     "builtWith": "Construit avec React, TypeScript et Tailwind CSS."
   },
