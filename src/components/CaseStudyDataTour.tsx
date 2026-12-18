@@ -1,25 +1,15 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeft, Trophy, Users, Database, Target, Clock, CheckCircle2,
-  GitBranch, ShieldCheck, BarChart3, Repeat,
-} from 'lucide-react';
-
-// Decision cards: icon/colour shared, text per language (same order in both)
-const DECISION_STYLES = [
-  { icon: <Clock className="w-5 h-5 text-slate" /> },
-  { icon: <ShieldCheck className="w-5 h-5 text-slate" /> },
-  { icon: <GitBranch className="w-5 h-5 text-slate" /> },
-  { icon: <Target className="w-5 h-5 text-slate" /> },
-  { icon: <BarChart3 className="w-5 h-5 text-slate" /> },
-  { icon: <Repeat className="w-5 h-5 text-slate" /> },
-];
+import { ArrowLeft, Download } from 'lucide-react';
 
 interface CaseStudyText {
   pageTitle: string;
-  back: string; label: string; champion: string;
+  back: string; label: string;
   title: ReactNode; subtitle: string; tldr: ReactNode;
-  figures: string[];
+  meta: { k: string; v: string }[];
+  bandTitle: string;
+  figures: { value: string; sup?: string; label: string }[];
+  tocTitle: string; figure: string;
   contextTitle: string; context: ReactNode[];
   dataTitle: string; dataFacts: { k: string; v: string }[]; data: ReactNode[];
   approachTitle: string; pipeline: { label: string; detail: string }[];
@@ -30,6 +20,7 @@ interface CaseStudyText {
   certAlt: string; certCaption: string; teamAlt: string; teamCaption: string;
   lessonsTitle: string; lessons: string[];
   skillsTitle: string; skills: string[];
+  ctaTitle: string; ctaText: string; ctaContact: string; ctaCv: string;
 }
 
 const TEXT: Record<'fr' | 'en', CaseStudyText> = {
@@ -37,7 +28,6 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
     pageTitle: 'Data Tour 2026 — Étude de cas | Soro Falibeta',
     back: 'Retour au portfolio',
     label: 'Étude de cas',
-    champion: 'Champion national',
     title: <>Prédire la fraude de demain</>,
     subtitle: 'Comment une validation « tournée vers le futur » a mené l\'équipe OUTLIERS à la 1ʳᵉ place nationale en détection de fraude Mobile Money.',
     tldr: <>
@@ -48,8 +38,23 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
       l'<strong>extrapolation temporelle</strong> : validation multi-fenêtres, target encoding out-of-fold
       anti-fuite, et un ensemble de 45 modèles de gradient boosting.
     </>,
-    figures: ['1ʳᵉ', '1,3 M', 'Place nationale', 'Transactions', 'Modèles en ensemble', 'Membres · OUTLIERS'],
-    contextTitle: 'Contexte & Problème',
+    meta: [
+      { k: 'Compétition', v: 'Data Tour 2026, phase nationale (Côte d\'Ivoire)' },
+      { k: 'Date', v: 'Juillet 2026' },
+      { k: 'Équipe', v: 'OUTLIERS, 3 membres' },
+      { k: 'Mon rôle', v: 'Modélisation et expérimentation' },
+      { k: 'Métrique', v: 'PR-AUC (average precision)' },
+    ],
+    bandTitle: 'Le projet en chiffres',
+    figures: [
+      { value: '1', sup: 're', label: 'place au classement général de la phase nationale' },
+      { value: '1,3 M', label: 'transactions Mobile Money (environ), dont ~11 % de fraude' },
+      { value: '45', label: 'modèles en ensemble : LightGBM, XGBoost, CatBoost × seeds' },
+      { value: '0,46', label: 'PR-AUC out-of-fold de LightGBM, contre 0,10 pour le hasard' },
+    ],
+    tocTitle: 'Sommaire',
+    figure: 'Figure',
+    contextTitle: 'Contexte et problème',
     context: [
       <>
         Le <strong>Data Tour</strong> est une compétition de data science panafricaine (la « Coupe d'Afrique
@@ -67,7 +72,7 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
         pilotage des itérations, avec une contribution au feature engineering et à la méthodologie de validation.
       </>,
     ],
-    dataTitle: 'Données & Défi',
+    dataTitle: 'Données et défi',
     dataFacts: [
       { k: 'Volume', v: '~1,3 M de transactions' },
       { k: 'Déséquilibre', v: '~11 % de fraude' },
@@ -90,9 +95,9 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
     ],
     approachTitle: 'Démarche',
     pipeline: [
-      { label: 'Exploration & analyse temporelle', detail: 'Découverte clé : toute la fraude concentrée dans un seul type d\'opération, structure stable dans le temps.' },
-      { label: 'Feature engineering — ~50 variables, 7 familles', detail: 'Anomalies de solde, ratios, profils de comptes, vélocité, patterns connus, target encoding out-of-fold.' },
-      { label: 'Modélisation — ensemble de gradient boosting', detail: 'LightGBM (dominant) + XGBoost + CatBoost avec seed averaging → 45 modèles.' },
+      { label: 'Exploration et analyse temporelle', detail: 'Découverte clé : toute la fraude concentrée dans un seul type d\'opération, structure stable dans le temps.' },
+      { label: 'Feature engineering', detail: 'Environ 50 variables en 7 familles : anomalies de solde, ratios, profils de comptes, vélocité, patterns connus, target encoding out-of-fold.' },
+      { label: 'Modélisation en ensemble', detail: 'LightGBM (dominant), XGBoost et CatBoost, chacun sur plusieurs seeds : 45 modèles au total.' },
       { label: 'Validation par extrapolation temporelle', detail: 'Entraîner sur le passé, valider sur le futur éloigné, multi-fenêtres.' },
       { label: 'Analyse statistique du bruit', detail: 'Bootstrap du score pour distinguer les vraies améliorations du hasard.' },
     ],
@@ -100,8 +105,8 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
     prCaption: 'Courbes précision-rappel (out-of-fold) des trois modèles de l\'ensemble face à la baseline aléatoire. Sur des classes déséquilibrées, c\'est cette courbe — pas l\'accuracy — qui révèle la capacité à classer les fraudes en tête sans multiplier les fausses alertes.',
     decisionsTitle: 'Décisions techniques clés',
     decisionsIntro: 'Pour chaque décision : le quoi, et surtout le pourquoi.',
-    what: 'Le quoi — ',
-    why: 'Le pourquoi — ',
+    what: 'Ce que nous avons fait',
+    why: 'Pourquoi',
     decisions: [
       {
         title: 'Valider par extrapolation temporelle, pas par validation croisée',
@@ -142,7 +147,7 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
     ],
     quote: 'Au-delà du classement, le vrai résultat est méthodologique : nous n\'avons jamais été surpris par le test final. C\'est, en pratique, la définition d\'une validation bien construite.',
     certAlt: 'Certificat d\'Excellence — 1ère place, phase nationale du Data Tour 2026',
-    certCaption: 'Certificat d\'Excellence — 1ʳᵉ place au classement général de la phase nationale.',
+    certCaption: 'Certificat d\'excellence : 1ʳᵉ place au classement général de la phase nationale.',
     teamAlt: 'Équipe OUTLIERS — Data Tour 2026, Côte d\'Ivoire',
     teamCaption: 'L\'équipe OUTLIERS : Ake Mobio Ivan junior, Soro Falibeta, Djibo Hamidou.',
     lessonsTitle: 'Ce que j\'ai appris',
@@ -160,12 +165,15 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
       'Validation temporelle', 'LightGBM', 'XGBoost', 'CatBoost', 'Ensembling',
       'Seed Averaging', 'Bootstrap', 'Reproductibilité', 'Python', 'Travail en équipe',
     ],
+    ctaTitle: 'Un problème de détection à résoudre ?',
+    ctaText: 'Fraude, anomalies, vision par ordinateur : parlons de vos données et de la façon de valider un modèle qui tient en production.',
+    ctaContact: 'Me contacter',
+    ctaCv: 'Télécharger le CV',
   },
   en: {
     pageTitle: 'Data Tour 2026 — Case Study | Soro Falibeta',
     back: 'Back to portfolio',
     label: 'Case study',
-    champion: 'National champion',
     title: <>Predicting tomorrow's fraud</>,
     subtitle: 'How a "future-facing" validation strategy took team OUTLIERS to 1st place nationally in Mobile Money fraud detection.',
     tldr: <>
@@ -175,8 +183,23 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
       misleading scores. So we built everything around <strong>temporal extrapolation</strong>: multi-window
       validation, leak-free out-of-fold target encoding, and an ensemble of 45 gradient boosting models.
     </>,
-    figures: ['1st', '1.3M', 'National rank', 'Transactions', 'Models in the ensemble', 'Members · OUTLIERS'],
-    contextTitle: 'Context & Problem',
+    meta: [
+      { k: 'Competition', v: 'Data Tour 2026, national round (Côte d\'Ivoire)' },
+      { k: 'Date', v: 'July 2026' },
+      { k: 'Team', v: 'OUTLIERS, 3 members' },
+      { k: 'My role', v: 'Modelling and experimentation' },
+      { k: 'Metric', v: 'PR-AUC (average precision)' },
+    ],
+    bandTitle: 'The project in figures',
+    figures: [
+      { value: '1', sup: 'st', label: 'place in the overall national ranking' },
+      { value: '1.3M', label: 'Mobile Money transactions (approx.), ~11% of them fraud' },
+      { value: '45', label: 'models in the ensemble: LightGBM, XGBoost, CatBoost × seeds' },
+      { value: '0.46', label: 'out-of-fold PR-AUC for LightGBM, against 0.10 for chance' },
+    ],
+    tocTitle: 'Contents',
+    figure: 'Figure',
+    contextTitle: 'Context and problem',
     context: [
       <>
         The <strong>Data Tour</strong> is a pan-African data science competition (the "Africa Cup of Nations
@@ -193,7 +216,7 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
         iterations, and contributing to feature engineering and the validation methodology.
       </>,
     ],
-    dataTitle: 'Data & Challenge',
+    dataTitle: 'Data and challenge',
     dataFacts: [
       { k: 'Volume', v: '~1.3M transactions' },
       { k: 'Imbalance', v: '~11% fraud' },
@@ -215,9 +238,9 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
     ],
     approachTitle: 'Approach',
     pipeline: [
-      { label: 'Exploration & temporal analysis', detail: 'Key finding: all fraud concentrated in a single operation type, with a structure stable over time.' },
-      { label: 'Feature engineering — ~50 variables, 7 families', detail: 'Balance anomalies, ratios, account profiles, velocity, known patterns, out-of-fold target encoding.' },
-      { label: 'Modeling — gradient boosting ensemble', detail: 'LightGBM (dominant) + XGBoost + CatBoost with seed averaging → 45 models.' },
+      { label: 'Exploration and temporal analysis', detail: 'Key finding: all fraud concentrated in a single operation type, with a structure stable over time.' },
+      { label: 'Feature engineering', detail: 'About 50 variables in 7 families: balance anomalies, ratios, account profiles, velocity, known patterns, out-of-fold target encoding.' },
+      { label: 'Ensemble modelling', detail: 'LightGBM (dominant), XGBoost and CatBoost, each over several seeds: 45 models in total.' },
       { label: 'Temporal extrapolation validation', detail: 'Train on the past, validate on the distant future, across multiple windows.' },
       { label: 'Statistical noise analysis', detail: 'Bootstrapping the score to tell real improvements from chance.' },
     ],
@@ -225,8 +248,8 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
     prCaption: 'Out-of-fold precision-recall curves of the three ensemble models against the random baseline. On imbalanced classes, this curve — not accuracy — shows the ability to rank frauds first without multiplying false alarms.',
     decisionsTitle: 'Key technical decisions',
     decisionsIntro: 'For each decision: the what, and above all the why.',
-    what: 'The what — ',
-    why: 'The why — ',
+    what: 'What we did',
+    why: 'Why',
     decisions: [
       {
         title: 'Validate by temporal extrapolation, not cross-validation',
@@ -267,7 +290,7 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
     ],
     quote: 'Beyond the ranking, the real result is methodological: the final test never surprised us. In practice, that is the definition of a well-built validation.',
     certAlt: 'Certificate of Excellence — 1st place, Data Tour 2026 national round',
-    certCaption: 'Certificate of Excellence — 1st place in the overall national ranking.',
+    certCaption: 'Certificate of excellence: 1st place in the overall national ranking.',
     teamAlt: 'Team OUTLIERS — Data Tour 2026, Côte d\'Ivoire',
     teamCaption: 'Team OUTLIERS: Ake Mobio Ivan junior, Soro Falibeta, Djibo Hamidou.',
     lessonsTitle: 'What I learned',
@@ -285,19 +308,46 @@ const TEXT: Record<'fr' | 'en', CaseStudyText> = {
       'Temporal validation', 'LightGBM', 'XGBoost', 'CatBoost', 'Ensembling',
       'Seed Averaging', 'Bootstrap', 'Reproducibility', 'Python', 'Teamwork',
     ],
+    ctaTitle: 'A detection problem to solve?',
+    ctaText: 'Fraud, anomalies, computer vision: let\'s talk about your data and how to validate a model that holds up in production.',
+    ctaContact: 'Get in touch',
+    ctaCv: 'Download CV',
   },
 };
 
-const FIGURE_ICONS = [
-  <Trophy className="w-5 h-5 text-slate" />,
-  <Database className="w-5 h-5 text-slate" />,
-  <GitBranch className="w-5 h-5 text-slate" />,
-  <Users className="w-5 h-5 text-slate" />,
-];
+type SectionId = 'context' | 'data' | 'approach' | 'decisions' | 'results' | 'lessons';
+
+// Defined at module level: components declared inside the page would remount on
+// every state change and drop the IntersectionObserver targets.
+function Figure({ n, label, src, alt, caption, white = false }: { n: number; label: string; src: string; alt: string; caption: string; white?: boolean }) {
+  return (
+    <figure>
+      <img src={src} alt={alt} loading="lazy"
+        className={`w-full rounded-lg border border-rule ${white ? 'bg-white p-2 md:p-4' : ''}`} />
+      <figcaption className="mt-3 text-sm text-mute leading-relaxed">
+        <span className="font-semibold text-ink">{label} {n}.</span> {caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+function Section({ id, n, title, children }: { id: SectionId; n: number; title: string; children: ReactNode }) {
+  return (
+    <section id={`cs-${id}`} data-cs-section className="scroll-mt-24">
+      <h2 className="flex items-baseline gap-4 text-3xl md:text-4xl font-extrabold tracking-tight [font-stretch:80%] [font-variation-settings:'wdth'_80]">
+        <span className="text-ink/25 tabular-nums" aria-hidden="true">{String(n).padStart(2, '0')}</span>
+        {title}
+      </h2>
+      <div className="mt-6">{children}</div>
+    </section>
+  );
+}
 
 export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
   const { i18n } = useTranslation();
   const c = TEXT[i18n.language?.startsWith('en') ? 'en' : 'fr'];
+  const scroller = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<SectionId>('context');
 
   useEffect(() => {
     const previous = document.title;
@@ -305,202 +355,213 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
     return () => { document.title = previous; };
   }, [c.pageTitle]);
 
-  const [rank, volume, rankLabel, volumeLabel, modelsLabel, membersLabel] = c.figures;
+  const sections: { id: SectionId; title: string }[] = [
+    { id: 'context',   title: c.contextTitle },
+    { id: 'data',      title: c.dataTitle },
+    { id: 'approach',  title: c.approachTitle },
+    { id: 'decisions', title: c.decisionsTitle },
+    { id: 'results',   title: c.resultsTitle },
+    { id: 'lessons',   title: c.lessonsTitle },
+  ];
+
+  // The page scrolls inside this overlay, not the window: observe it as the root
+  useEffect(() => {
+    const root = scroller.current;
+    if (!root) return;
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id.replace('cs-', '') as SectionId); });
+    }, { root, rootMargin: '-30% 0px -60% 0px' });
+    root.querySelectorAll('[data-cs-section]').forEach(el => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
+
+  // Contents use buttons, not #anchors: changing the hash would close the case study
+  const goTo = (id: SectionId) =>
+    scroller.current?.querySelector(`#cs-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
-    <div className="fixed inset-0 z-70 overflow-y-auto overscroll-contain bg-paper text-ink">
+    <div ref={scroller} className="fixed inset-0 z-70 overflow-y-auto overscroll-contain bg-paper text-ink">
       {/* Top bar */}
       <div className="sticky top-0 z-10 bg-paper/90 backdrop-blur-md border-b border-rule">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-          <button onClick={onBack}
-            className="flex items-center gap-2 text-sm font-medium text-slate hover:text-ink transition-colors">
-            <ArrowLeft className="w-4 h-4" /> {c.back}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <button onClick={onBack} className="flex items-center gap-2 text-sm font-semibold text-slate hover:text-ink transition-colors">
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> {c.back}
           </button>
-          <span className="text-xs font-semibold text-mute">{c.label}</span>
+          <span className="hidden sm:block text-sm text-mute truncate">{c.label} : Data Tour 2026</span>
         </div>
       </div>
 
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 py-12 md:py-16">
-        {/* Hero */}
-        <header className="mb-12">
-          <div className="flex items-center gap-2 mb-4">
-            <span className="flex items-center gap-1.5 px-2 py-0.5 rounded text-sm font-semibold marked">
-              <Trophy className="w-3.5 h-3.5" /> {c.champion}
-            </span>
-            <span className="tag">
-              Data Tour 2026 · Côte d'Ivoire
-            </span>
+      <article>
+        {/* Header: title, standfirst, project sheet */}
+        <header className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 md:pt-20 pb-14 grid md:grid-cols-12 gap-10 md:gap-8">
+          <div className="md:col-span-8">
+            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[0.9] [font-stretch:75%] [font-variation-settings:'wdth'_75]">
+              {c.title}
+            </h1>
+            <p className="mt-6 text-xl md:text-2xl leading-snug text-slate max-w-[40ch]">{c.subtitle}</p>
           </div>
-          <h1 className="text-3xl md:text-5xl font-black mb-4 leading-tight">{c.title}</h1>
-          <p className="text-base md:text-lg text-slate leading-relaxed">{c.subtitle}</p>
+          <dl className="md:col-span-4 self-end divide-y divide-rule border-y-2 border-ink text-sm">
+            {c.meta.map(({ k, v }) => (
+              <div key={k} className="py-3 grid grid-cols-[6.5rem_1fr] gap-3">
+                <dt className="text-mute">{k}</dt>
+                <dd className="font-semibold">{v}</dd>
+              </div>
+            ))}
+          </dl>
         </header>
 
-        {/* TL;DR */}
-        <div className="panel p-6 mb-12 border-l-4 !border-l-ink">
-          <p className="text-sm font-bold text-ink mb-2">TL;DR</p>
-          <p className="text-sm text-ink leading-relaxed">{c.tldr}</p>
-        </div>
-
         {/* Key figures */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-12">
-          {[
-            { val: rank,   label: rankLabel    },
-            { val: volume, label: volumeLabel  },
-            { val: '45',   label: modelsLabel  },
-            { val: '3',    label: membersLabel },
-          ].map(({ val, label }, i) => (
-            <div key={label} className="panel p-4 text-center">
-              <div className="flex justify-center mb-2">{FIGURE_ICONS[i]}</div>
-              <div className="text-2xl font-bold tabular-nums">{val}</div>
-              <div className="text-2xs text-mute mt-1">{label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Contexte */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            {c.contextTitle}
-          </h2>
-          <div className="space-y-4 text-sm text-slate leading-relaxed">
-            {c.context.map((p, i) => (
-              <p key={i} className={i === c.context.length - 1 ? 'text-ink' : undefined}>{p}</p>
-            ))}
-          </div>
-        </section>
-
-        {/* Données & défi */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            {c.dataTitle}
-          </h2>
-          <div className="grid sm:grid-cols-2 gap-3 mb-5">
-            {c.dataFacts.map(({ k, v }) => (
-              <div key={k} className="panel p-4">
-                <p className="text-2xs font-semibold text-mute mb-1">{k}</p>
-                <p className="text-sm font-semibold">{v}</p>
-              </div>
-            ))}
-          </div>
-          <div className="space-y-4 text-sm text-slate leading-relaxed">
-            {c.data.map((p, i) => <p key={i}>{p}</p>)}
-          </div>
-        </section>
-
-        {/* Démarche / pipeline */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-            {c.approachTitle}
-          </h2>
-          <div className="relative">
-            <div className="absolute left-5 top-4 bottom-4 w-px bg-rule" />
-            <div className="space-y-4">
-              {c.pipeline.map(({ label, detail }, i) => (
-                <div key={label} className="relative pl-12">
-                  <span className="absolute left-0 top-1 w-10 h-10 rounded-full bg-paper border border-ink flex items-center justify-center text-xs font-bold">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <div className="panel p-4">
-                    <p className="text-sm font-bold mb-1">{label}</p>
-                    <p className="text-xs text-slate leading-relaxed">{detail}</p>
-                  </div>
+        <section aria-labelledby="cs-figures" className="band-ink">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <h2 id="cs-figures" className="text-lg font-bold">{c.bandTitle}</h2>
+            <dl className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 border-t border-band-rule pt-8">
+              {c.figures.map((f, i) => (
+                <div key={f.label} className={`flex flex-col-reverse ${i > 0 ? 'lg:border-l lg:border-band-rule lg:pl-6' : ''}`}>
+                  <dt className="mt-3 text-sm leading-snug text-band-mute max-w-[26ch]">{f.label}</dt>
+                  <dd className="figure text-marker">{f.value}{f.sup && <sup className="figure-sup">{f.sup}</sup>}</dd>
                 </div>
               ))}
+            </dl>
+          </div>
+        </section>
+
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20 grid lg:grid-cols-12 gap-10 lg:gap-8">
+          {/* Contents: follows the reading position */}
+          <nav aria-label={c.tocTitle} className="hidden lg:block lg:col-span-3">
+            <div className="sticky top-28">
+              <p className="text-sm font-semibold pb-3 border-b-2 border-ink">{c.tocTitle}</p>
+              <ol className="mt-3 space-y-1">
+                {sections.map((s, i) => (
+                  <li key={s.id}>
+                    <button onClick={() => goTo(s.id)} aria-current={active === s.id ? 'true' : undefined}
+                      className={`w-full text-left flex gap-3 py-1.5 text-sm transition-colors ${active === s.id ? 'text-ink font-semibold' : 'text-mute hover:text-ink'}`}>
+                      <span className="tabular-nums w-5">{String(i + 1).padStart(2, '0')}</span>
+                      <span>{s.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </nav>
+
+          <div className="lg:col-span-9 space-y-16">
+            {/* Standfirst */}
+            <p className="text-xl md:text-2xl leading-relaxed text-ink max-w-[60ch]">{c.tldr}</p>
+
+            <Section id="context" n={1} title={sections[0].title}>
+              <div className="space-y-5 text-body text-slate max-w-[68ch]">
+                {c.context.map((p, i) => <p key={i}>{p}</p>)}
+              </div>
+            </Section>
+
+            <Section id="data" n={2} title={sections[1].title}>
+              <dl className="grid sm:grid-cols-2 border-t-2 border-ink">
+                {c.dataFacts.map(({ k, v }, i) => (
+                  <div key={k} className={`py-4 border-b border-rule ${i % 2 ? 'sm:pl-6 sm:border-l' : 'sm:pr-6'}`}>
+                    <dt className="text-sm text-mute">{k}</dt>
+                    <dd className="mt-1 text-lg font-bold tracking-tight">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-8 space-y-5 text-body text-slate max-w-[68ch]">
+                {c.data.map((p, i) => <p key={i}>{p}</p>)}
+              </div>
+            </Section>
+
+            <Section id="approach" n={3} title={sections[2].title}>
+              <ol className="border-t-2 border-ink">
+                {c.pipeline.map(({ label, detail }, i) => (
+                  <li key={label} className="grid grid-cols-[2.5rem_1fr] gap-4 py-5 border-b border-rule">
+                    <span className="text-sm text-mute tabular-nums pt-1">{String(i + 1).padStart(2, '0')}</span>
+                    <div className="max-w-[60ch]">
+                      <h3 className="text-lg font-bold tracking-tight">{label}</h3>
+                      <p className="mt-1 text-body text-slate">{detail}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-10">
+                <Figure n={1} label={c.figure} src="/assets/case-study/courbes-pr.webp" alt={c.prAlt} caption={c.prCaption} white />
+              </div>
+            </Section>
+
+            <Section id="decisions" n={4} title={sections[3].title}>
+              <p className="text-body text-slate">{c.decisionsIntro}</p>
+              <ol className="mt-6 border-t-2 border-ink">
+                {c.decisions.map(({ title, quoi, pourquoi }, i) => (
+                  <li key={title} className="py-7 border-b border-rule">
+                    <h3 className="flex gap-4 text-xl md:text-2xl font-bold tracking-tight">
+                      <span className="text-mute tabular-nums" aria-hidden="true">{i + 1}.</span>
+                      <span>{title}</span>
+                    </h3>
+                    <dl className="mt-4 grid md:grid-cols-[1fr_1.4fr] gap-x-8 gap-y-4 md:pl-8">
+                      <div>
+                        <dt className="text-sm font-semibold text-ink">{c.what}</dt>
+                        <dd className="mt-1 text-sm leading-relaxed text-slate">{quoi}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-sm font-semibold text-ink">{c.why}</dt>
+                        <dd className="mt-1 text-sm leading-relaxed text-slate">{pourquoi}</dd>
+                      </div>
+                    </dl>
+                  </li>
+                ))}
+              </ol>
+            </Section>
+
+            <Section id="results" n={5} title={sections[4].title}>
+              <ul className="border-t-2 border-ink">
+                {c.results.map((item, i) => (
+                  <li key={item} className="py-4 border-b border-rule text-body max-w-[68ch]">
+                    {i === 0 ? <span className="marked font-semibold">{item}</span> : <span className="text-slate">{item}</span>}
+                  </li>
+                ))}
+              </ul>
+              <blockquote className="mt-10 pl-6 border-l-4 border-marker text-2xl md:text-3xl font-bold tracking-tight leading-snug max-w-[40ch]">
+                {c.quote}
+              </blockquote>
+              <div className="mt-12 grid sm:grid-cols-2 gap-8 items-start">
+                <Figure n={2} label={c.figure} src="/assets/case-study/certificat-data-tour.webp" alt={c.certAlt} caption={c.certCaption} />
+                <Figure n={3} label={c.figure} src="/assets/case-study/equipe-outliers.webp" alt={c.teamAlt} caption={c.teamCaption} />
+              </div>
+            </Section>
+
+            <Section id="lessons" n={6} title={sections[5].title}>
+              <ol className="border-t-2 border-ink">
+                {c.lessons.map((lesson, i) => (
+                  <li key={i} className="grid grid-cols-[2.5rem_1fr] gap-4 py-5 border-b border-rule">
+                    <span className="text-sm text-mute tabular-nums pt-1">{String(i + 1).padStart(2, '0')}</span>
+                    <p className="text-body text-slate max-w-[64ch]">{lesson}</p>
+                  </li>
+                ))}
+              </ol>
+              <h3 className="mt-12 text-lg font-bold">{c.skillsTitle}</h3>
+              <ul className="mt-4 flex flex-wrap gap-1.5">
+                {c.skills.map(skill => <li key={skill} className="tag text-sm">{skill}</li>)}
+              </ul>
+            </Section>
+          </div>
+        </div>
+
+        {/* Next step */}
+        <section className="band-marker">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16 grid md:grid-cols-12 gap-8 items-end">
+            <div className="md:col-span-8">
+              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">{c.ctaTitle}</h2>
+              <p className="mt-3 text-body text-slate max-w-[52ch]">{c.ctaText}</p>
+            </div>
+            <div className="md:col-span-4 flex flex-wrap gap-3 md:justify-end">
+              <a href="#contact" className="btn-primary btn-lg">{c.ctaContact}</a>
+              <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf" className="btn-secondary btn-lg">
+                <Download className="w-4 h-4" aria-hidden="true" />{c.ctaCv}
+              </a>
             </div>
           </div>
-          <figure className="mt-8">
-            <img src="/assets/case-study/courbes-pr.webp" alt={c.prAlt}
-              className="rounded-lg border border-rule w-full bg-white" loading="lazy" />
-            <figcaption className="text-xs text-mute text-center mt-3 leading-relaxed">{c.prCaption}</figcaption>
-          </figure>
         </section>
 
-        {/* Décisions techniques */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-2 flex items-center gap-2">
-            {c.decisionsTitle}
-          </h2>
-          <p className="text-sm text-mute mb-6">{c.decisionsIntro}</p>
-          <div className="space-y-4">
-            {c.decisions.map(({ title, quoi, pourquoi }, i) => (
-              <div key={title} className="panel p-5">
-                <div className="flex items-start gap-3 mb-3">
-                  <span className="p-2 rounded-md border border-rule flex-shrink-0">{DECISION_STYLES[i].icon}</span>
-                  <h3 className="text-sm font-bold leading-snug pt-1.5">{i + 1}. {title}</h3>
-                </div>
-                <p className="text-xs text-slate leading-relaxed mb-2">
-                  <span className="font-bold text-ink">{c.what}</span>{quoi}
-                </p>
-                <p className="text-xs text-slate leading-relaxed">
-                  <span className="font-bold text-ink">{c.why}</span>{pourquoi}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Résultats */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            {c.resultsTitle}
-          </h2>
-          <ul className="space-y-2.5 mb-6">
-            {c.results.map(item => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-slate">
-                <CheckCircle2 className="w-4 h-4 mt-0.5 text-success flex-shrink-0" />{item}
-              </li>
-            ))}
-          </ul>
-          <blockquote className="panel p-5 border-l-4 !border-l-marker text-sm text-ink italic mb-8">
-            {c.quote}
-          </blockquote>
-          <div className="grid sm:grid-cols-2 gap-4 items-start">
-            <figure>
-              <img src="/assets/case-study/certificat-data-tour.webp" alt={c.certAlt}
-                className="rounded-lg border border-rule w-full" loading="lazy" />
-              <figcaption className="text-xs text-mute text-center mt-2">{c.certCaption}</figcaption>
-            </figure>
-            <figure>
-              <img src="/assets/case-study/equipe-outliers.webp" alt={c.teamAlt}
-                className="rounded-lg border border-rule w-full" loading="lazy" />
-              <figcaption className="text-xs text-mute text-center mt-2">{c.teamCaption}</figcaption>
-            </figure>
-          </div>
-        </section>
-
-        {/* Leçons */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            {c.lessonsTitle}
-          </h2>
-          <ol className="space-y-3">
-            {c.lessons.map((lesson, i) => (
-              <li key={i} className="flex items-start gap-3 text-sm text-slate leading-relaxed">
-                <span className="flex-shrink-0 w-6 h-6 rounded-full border border-ink text-ink text-xs font-bold flex items-center justify-center mt-0.5">
-                  {i + 1}
-                </span>
-                {lesson}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* Compétences */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-4">{c.skillsTitle}</h2>
-          <div className="flex flex-wrap gap-2">
-            {c.skills.map(skill => (
-              <span key={skill} className="tag">
-                {skill}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        {/* Footer nav */}
-        <div className="pt-8 border-t border-rule flex justify-center">
-          <button onClick={onBack} className="btn-secondary text-sm">
-            <ArrowLeft className="w-4 h-4 mr-2" /> {c.back}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex justify-center">
+          <button onClick={onBack} className="btn-secondary">
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> {c.back}
           </button>
         </div>
       </article>

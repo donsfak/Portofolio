@@ -136,6 +136,17 @@ incomplète. Exemple : nom@entreprise.com"*. Covered by the resilience suite (ch
 
 ## 3. Audit log
 
+### 2026-12-18 — case study as a technical report
+
+The Data Tour case study moved from stacked panels to a report layout: condensed title and
+standfirst with a project sheet (`dl`), the ink key-figures band, a sticky numbered contents
+rail that follows the reading position, numbered sections, decisions as "what we did / why"
+pairs, numbered figures with captions, and a marker band to act (contact, CV).
+Rule learned: the page scrolls inside its overlay, so the contents use buttons and an
+IntersectionObserver rooted on the overlay — `#anchors` would change the route and close it.
+Sub-components (`Section`, `Figure`) live at module level so they do not remount on state
+changes. Covered by resilience checks 36–38.
+
 ### 2026-12-18 — review round 2
 
 Photo badge removed; "junior" removed from all copy and metadata (title, description,
@@ -170,7 +181,5 @@ Moved hardcoded hex/rgba/px values into `@theme` and added the `lint:tokens` CI 
 
 1. **Project images** — several are app screenshots on busy backgrounds; a consistent crop
    (device frame or plain background) would make the grid calmer.
-2. **Case study page** — uses the new tokens but keeps its original layout; a pass with the
-   margin-date / ruled-list patterns would align it with the home page.
-3. **Self-hosted font** — Archivo comes from Google Fonts; self-hosting would remove a
+2. **Self-hosted font** — Archivo comes from Google Fonts; self-hosting would remove a
    third-party request and the CSP entry.

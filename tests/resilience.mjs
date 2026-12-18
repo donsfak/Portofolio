@@ -309,6 +309,30 @@ for (const [label, init] of [
   await ctx.close();
 }
 
+// 16. Étude de cas : le sommaire fait défiler sans fermer la page
+{
+  const { ctx, page } = await newPage();
+  await page.goto(BASE + '/#/etude-de-cas/data-tour-2026', { waitUntil: 'networkidle' });
+  const toc = page.locator('nav[aria-label] ol button');
+  const count = await toc.count();
+  await toc.nth(4).click();
+  await page.waitForTimeout(1200);
+  const res = await page.evaluate(() => {
+    const sc = document.querySelector('.z-70');
+    const target = sc?.querySelector('#cs-results');
+    return {
+      open: !!sc,
+      hash: location.hash,
+      top: target ? Math.round(target.getBoundingClientRect().top) : null,
+      current: document.querySelector('nav[aria-label] [aria-current]')?.textContent || '',
+    };
+  });
+  record('Étude de cas : sommaire à 6 entrées', count === 6, `${count} entrées`);
+  record('Étude de cas : le sommaire mène à la section sans fermer la page', res.open && res.hash.includes('etude-de-cas') && res.top !== null && res.top < 300, `ouverte=${res.open}, top=${res.top}`);
+  record('Étude de cas : la section lue est signalée dans le sommaire', /0?5/.test(res.current), res.current);
+  await ctx.close();
+}
+
 await browser.close();
 const ok = results.filter(r => r.pass).length;
 console.log(`\n${ok}/${results.length} tests réussis`);
