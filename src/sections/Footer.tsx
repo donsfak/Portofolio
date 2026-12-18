@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { SocialLinks } from './SocialLinks';
+import { useCv } from '../lib/useCv';
 
 export function Footer() {
   const { t } = useTranslation();
+  const cv = useCv();
 
   return (
     <footer className="band-ink">
@@ -14,7 +16,7 @@ export function Footer() {
           <p className="mt-2 text-band-mute">{t('footer.description')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf"
+          <a {...cv}
             className="inline-flex items-center px-5 py-3 rounded-md bg-marker text-marker-ink text-sm font-semibold hover:opacity-90 transition-opacity">
             {t('nav.cv')}
           </a>

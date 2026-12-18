@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { NAV_LINKS } from '../data/portfolio';
+import { useCv } from '../lib/useCv';
 
 interface NavbarProps {
   theme: 'light' | 'dark';
@@ -12,6 +13,7 @@ interface NavbarProps {
 
 export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarProps) {
   const { t, i18n } = useTranslation();
+  const cv = useCv();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const toggleMenu = () => setIsMenuOpen(v => !v);
@@ -53,7 +55,7 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
           <button onClick={onToggleTheme} aria-label={themeLabel} className="icon-btn">
             <ThemeIcon className="w-4.5 h-4.5" />
           </button>
-          <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf" className="btn-primary !py-2 !px-4">
+          <a {...cv} className="btn-primary !py-2 !px-4">
             {t('nav.cv')}
           </a>
         </div>
@@ -72,7 +74,7 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
             className="block w-full text-left py-2.5 mt-1 border-t border-rule text-base text-slate">
             {otherLang.label}
           </button>
-          <a href="/assets/CV_Falibeta_Soro.pdf" download="CV_Falibeta_Soro.pdf" className="btn-primary w-full mt-3">
+          <a {...cv} className="btn-primary w-full mt-3">
             {t('nav.cv')}
           </a>
         </div>
