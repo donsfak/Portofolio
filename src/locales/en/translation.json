@@ -15,11 +15,12 @@
     "cv": "Download CV"
   },
   "hero": {
+    "ats": "ATS-friendly résumé",
     "downloadCv": "Download CV",
     "getInTouch": "Send a message",
     "available": "Open to data science opportunities.",
     "scrollTop": "Scroll to top",
-    "intro": "Data scientist in Abidjan. I build detection and computer vision models, validated the way they will run in production and measured on real-world data.",
+    "intro": "I build models for fraud detection and computer vision. I test their reliability on real-world data.",
     "portraitAlt": "Portrait of Soro Falibeta",
     "proofs": "Results",
     "seeWork": "See the projects"
@@ -135,6 +136,8 @@
     "image": "Image {{n}}"
   },
   "figures": {
+    "baseline": "Chance",
+    "relative": "Relative to chance",
     "title": "Results measured on real-world data",
     "link": "Read the Data Tour case study"
   },

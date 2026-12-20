@@ -1,0 +1,17 @@
+@page { size: A4; margin: 12mm 14mm; }
+body { margin: 0; font: 10.5pt/1.25 Arial, sans-serif; color: #121a2b; }
+header { background: #121a2b; color: white; border-left: 5pt solid #ffd84d; padding: 10pt 10pt; }
+header p { font-size: 9pt; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 22pt; letter-spacing: -.6pt; }
+.role { color: #ffd84d; font-weight: bold; font-size: 12pt; margin-bottom: 6pt; }
+a { color: inherit; text-decoration: none; }
+h2 { margin: 9pt 0 3pt; font-size: 12pt; border-bottom: 1px solid #bcc6d5; padding-bottom: 1pt; }
+h3 { font-size: 10.5pt; margin-top: 4pt; }
+p { margin-top: 2pt; }
+mark { color: inherit; background: #ffea94; font-weight: bold; }
+.ats { color: black; }
+.ats header { background: white; color: black; border: none; padding: 0; }
+.ats .role { color: black; }
+.ats mark { background: none; }
+.ats h2 { border: none; margin-top: 9pt; }

@@ -102,13 +102,13 @@ Drop the image into `public/assets/` and it will appear in the Projects section.
 - **Colors & styles** — design tokens live in the `@theme` block of `src/index.css` (Tailwind v4: no `tailwind.config.js`). See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the token list and component states
 - **Translations** — edit `src/locales/en/translation.json` and `fr/translation.json`
 - **Skills** — update the `SKILL_CATEGORIES` array in `src/data/portfolio.ts` (the stats row counts them automatically)
-- **Resume** — edit `cv/cv-fr.html` and `cv/cv-en.html` (same tokens as the site; keep both in
-  sync and bump `<meta name="cv-date">`), then `npm run cv` regenerates
-  `public/assets/CV_Falibeta_Soro.pdf` and `CV_Falibeta_Soro_EN.pdf` with headless Chromium. The site
-  links the PDF matching its current language (`src/lib/useCv.ts`). The script fails if a CV spills
-  onto a second A4 page or the Archivo font did not load. Builds are reproducible: unchanged content
-  gives byte-identical PDFs (dates pinned to `cv-date`), so git only shows a change when there is one.
-  The PDFs keep a real text layer for applicant-tracking systems.
+- **Resume** — edit `cv/cv-fr.html` and `cv/cv-en.html` and update each
+  `cv-date`. Keep all content in h1, h2, h3 and p elements, with inline emphasis
+  and visible URLs. Run `npm run cv` with Chromium installed to generate the
+  Portfolio PDF, single-column ATS PDF and editable ATS DOCX in each language.
+  Check the Word layout in a compatible editor. PDF builds enforce one A4 page.
+  The site selects the language in `src/lib/useCv.ts`.
+  Run `python3 tests/cv.py` with Node 22, Chromium and Poppler installed to check the committed CVs and compare two isolated builds.
 
 ## Contact form (EmailJS)
 

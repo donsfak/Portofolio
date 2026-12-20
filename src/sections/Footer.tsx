@@ -11,13 +11,13 @@ export function Footer() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col md:flex-row md:items-end justify-between gap-8">
         <div>
           <p className="text-4xl md:text-5xl font-extrabold tracking-tight [font-stretch:78%] [font-variation-settings:'wdth'_78]">
-            Soro Falibeta
+            <a href="#main">Soro Falibeta <span className="text-marker" aria-hidden="true">↑</span></a>
           </p>
           <p className="mt-2 text-band-mute">{t('footer.description')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <a {...cv}
-            className="inline-flex items-center px-5 py-3 rounded-md bg-marker text-marker-ink text-sm font-semibold hover:opacity-90 transition-opacity">
+            className="inline-flex items-center px-5 py-3 rounded-full bg-marker text-marker-ink text-sm font-semibold hover:opacity-90 transition-opacity">
             {t('nav.cv')}
           </a>
           <span className="flex gap-1">

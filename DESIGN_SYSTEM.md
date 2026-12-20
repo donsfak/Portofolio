@@ -1,8 +1,9 @@
 # Design System
 
-**Direction: the annotated report.** Quiet ink on cool paper, one typeface, and one bold device:
-results that were actually measured are marked like a highlighter on a printed report.
-Everything else stays disciplined so the marks are what the eye finds.
+**Direction.** A data portfolio with an editorial layout. Condensed typography sets
+the hierarchy. The yellow frame, headings and accents connect the grayscale portrait
+to the results grid. The dotted signal is decorative and hidden from assistive
+technology. Only the comparison chart represents model scores.
 
 All tokens live in **`src/index.css`**. Raw values sit in `:root` (light) and `.dark`;
 `@theme inline` maps them to Tailwind utilities, so `bg-paper`, `text-ink`, `border-rule`…
@@ -25,7 +26,7 @@ switch with the theme on their own — no `dark:` twins in components.
 | `--slate` | `#4a5468` | `#b3bccb` | `text-slate` | Body copy, secondary text |
 | `--mute` | `#636c7e` | `#8a94a8` | `text-mute` | Dates, captions, `dt` labels |
 | `--rule` | `#d5dae3` | `#283249` | `border-rule` | Hairlines, panel borders (default border colour) |
-| `--marker` | `#ffd84d` | `#e8c547` | `bg-marker` | **Measured results only** (`.marked`) |
+| `--marker` | `#ffd84d` | `#e8c547` | `bg-marker` | Brand accents and measured results |
 | `--marker-ink` | `#121a2b` | `#121a2b` | `text-marker-ink` | Text on the marker, both themes |
 | `--focus` | `#2f5bd3` | `#7d9cf5` | `outline-focus` | Keyboard focus ring, input focus |
 | `--danger` | `#b42318` | `#ff8a7a` | `text-danger`, `border-danger` | Form errors |
@@ -38,7 +39,7 @@ switch with the theme on their own — no `dark:` twins in components.
 `--mute` (light) is `#636c7e`, not lighter: `#6b7487` measured 4.34:1 on paper, below AA.
 
 There is no brand gradient and no per-section accent colour. Colour carries meaning
-(marker = measured, red = error, green = available) and nothing else.
+(marker = emphasis, red = error, green = available) and nothing else.
 
 **Contrast is enforced, not assumed.** `npm run lint:contrast` (`scripts/check-contrast.mjs`)
 reads the tokens from `src/index.css` and checks every text/background pair the UI uses, in
@@ -50,30 +51,30 @@ One family, **Archivo** (Google Fonts, variable width 62–125), used at differe
 
 | Role | Class / utility | Size | Width | Weight |
 |---|---|---|---|---|
-| Name in hero | `.display` | `clamp(4rem, 13vw, 10rem)`, leading 0.84 | 72 % | 800 |
-| Key figure | `.figure` (+ `.figure-sup` for ordinals) | `clamp(3.25rem, 7vw, 6rem)` | 75 % | 800 |
-| Section heading | `.section-heading` (4 px rule above) | `text-4xl` → `md:text-6xl` | 78 % | 800 |
+| Name in hero | `.display` | `clamp(2.75rem, 14vw, 7.5rem) / min(9vw, 6.5rem) from md`, leading 0.84 | 72 % | 800 |
+| Key figure | `.figure` (+ `.figure-sup` for ordinals) | `clamp(2.75rem, 6vw, 4.5rem)` | 75 % | 800 |
+| Section heading | `.section-heading` (marker dot) | `text-4xl` → `md:text-6xl` | 78 % | 800 |
 | Card / entry title | `text-xl`–`text-3xl font-bold tracking-tight` | — | 100 % | 700 |
 | Long-form paragraph | `text-body` | 17 px / 1.65 | 100 % | 400 |
 | UI text | `text-sm` | 14 px | 100 % | 400–600 |
 | Tags, footnotes | `text-2xs` | 12 px | 100 % | 400 |
 
-Rules: sentence case everywhere (no all-caps labels), no single word accented inside a
+Rules: sentence case for headings except the contact label, no single word accented inside a
 headline, line length capped with `max-w-[34ch]`–`max-w-[68ch]`.
 
 ### Layout
 
 - **Grid** — `max-w-6xl`, 12 columns from `md`. Left-aligned throughout.
-- **Section** — `.section-container` (`py-16 md:py-24`) + `.section-head` (heading left, optional action right).
-- **Lists over cards** — experience, certifications, skills, approach steps and contact details are
-  ruled lists (`border-t` + `border-b` per row, `divide-rule`). Only real objects — projects and
-  the contact form — get a `.panel`.
-- **Margin dates** — timelines put the period in a left column (`md:col-span-3`), like a CV.
-- **Full-bleed bands give the rhythm**, each used once: `.band-ink` (key figures under the
-  hero, footer) and `.band-marker` (contact). `.band-marker` re-declares the light palette
-  locally, so its content stays ink-on-yellow in dark mode too.
-- **Page order** — hero, key figures, about, projects, approach, experience, skills,
-  certifications, GitHub, contact: proof first, then method, then background.
+- **Section** — `.section-container` (`py-12 md:py-16`) + `.section-head` (heading left, optional action right).
+- **Panels** group individual projects, timeline entries, approach steps, skills and certificates.
+  Use the same rounded corners, fine rule and raised surface across themes.
+- **Timeline** uses a vertical line and a node for each role. Dates occupy the first column from lg.
+- **Results** use a yellow award card, two supporting metrics and an ink comparison chart.
+  PR-AUC uses a 0–1 scale. Relative mode divides each score by the chance baseline and scales
+  the bars to the leading model. Both modes show exact values and support keyboard activation.
+- **Contact** uses the marker band with local light tokens in both themes.
+- **Page order** — hero, key figures, projects, about, approach, experience, skills,
+  certifications, GitHub, contact.
 
 ### CSS layers
 
@@ -85,9 +86,9 @@ project's border.
 
 ### Motion
 
-One orchestrated moment: on load the marker block slides into place behind the portrait
-(`.marker-block`, 0.8 s, `--ease-standard`). Nothing animates on scroll. User-triggered changes (menu, filters, modal,
-form errors) respond immediately. `prefers-reduced-motion` neutralises all of it.
+The hero enters once. Moving the pointer over the portrait shifts the decorative
+signal. Cards lift on hover and the chart changes scale on request.
+Reduced motion keeps the signal static and removes entrance and hover movement.
 
 ---
 
@@ -103,11 +104,11 @@ form errors) respond immediately. `prefers-reduced-motion` neutralises all of it
 | Panel | `.panel` | — | Raised surface + rule border. |
 | Tag | `.tag` | — | Neutral chip, no colour coding. |
 | Measured result | `.marked` | — | Only on numbers that come from a real evaluation (project metric line). |
-| Key figures band | `KeyFigures` + `.figure` | — | 4 results; each must be traceable to a source on the site. |
+| Key figures grid | `KeyFigures` + `.figure` | — | 4 results; each must be traceable to a source on the site. |
 | Skill logo | `SkillIcon` (`src/lib/skillIcon.tsx`) | image · monogram fallback | skillicons.dev, else self-hosted SVG (`public/assets/icons`, paths from simple-icons, CC0), else a monogram on `bg-tile`. An image that fails to load falls back to its monogram. |
-| Skills pipeline | `Skills` | — | Five stages (data → models → back end → deployment → interfaces) on a ruled line with nodes; numbered because it is a sequence. |
+| Skills pipeline | `Skills` | — | Five stages (data → models → back end → deployment → interfaces) in numbered panels; numbered because it is a sequence. |
 | Approach steps | `Method` | — | Numbered because it is a real sequence; each step names the project it was applied in. |
-| Offset shadow | `shadow-offset` | — | Ink, 6 px: only on the object to act on (contact form). |
+| Contact panel | `shadow-xl` | — | Soft shadow against the marker background. |
 | Input / textarea | `.form-input`, `.form-textarea` | default · hover · focus · **invalid** · disabled | Invalid style is driven by `aria-invalid="true"`. |
 | Field error | `.form-error` | — | `id` referenced by the field's `aria-describedby`. |
 

@@ -27,8 +27,8 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
   return (
     <nav className={`fixed top-0 inset-x-0 z-50 bg-paper/90 backdrop-blur-md border-b border-rule transition-transform duration-300 ${visible || isMenuOpen ? 'translate-y-0' : '-translate-y-full'}`}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
-        <a href="#main" aria-label={t('nav.home')} className="whitespace-nowrap font-extrabold text-lg tracking-tight [font-stretch:80%] [font-variation-settings:'wdth'_80]">
-          Soro Falibeta
+        <a href="#main" aria-label={t('nav.home')} className="flex items-baseline gap-0.5 whitespace-nowrap font-extrabold text-2xl tracking-tight [font-stretch:80%] [font-variation-settings:'wdth'_80]">
+          Soro Falibeta<span aria-hidden="true" className="size-2 rounded-full bg-marker" />
         </a>
 
         <div className="flex items-center gap-1 xl:hidden">
@@ -40,7 +40,7 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
           </button>
         </div>
 
-        <div className="hidden xl:flex items-center gap-5 whitespace-nowrap">
+        <div className="hidden xl:flex items-center gap-4 whitespace-nowrap">
           {NAV_LINKS.map(link => (
             <a key={link} href={`#${link}`} aria-current={activeSection === link ? 'true' : undefined}
               className={`nav-link ${activeSection === link ? 'nav-link-active' : ''}`}>

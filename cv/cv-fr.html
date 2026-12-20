@@ -1,209 +1,59 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8" />
-<title>CV — Soro Falibeta Adam Khalif — Data Scientist</title>
-<meta name="author" content="Soro Falibeta Adam Khalif" />
-<!-- Update date: printed in the footer and pinned in the PDF metadata -->
-<meta name="cv-date" content="2026-12-18" />
-<meta name="description" content="Data scientist : machine learning, détection de fraude, vision par ordinateur. Champion national Data Tour 2026." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet" />
-<!--
-  Source of public/assets/CV_Falibeta_Soro.pdf — rebuild with `npm run cv`.
-  Same tokens as the site (src/index.css): ink on paper, one marker colour
-  reserved for measured results. Every fact here is traceable to the portfolio,
-  a certificate or a public GitHub repository.
--->
-<style>
-  :root {
-    --ink: #121a2b;
-    --slate: #3c4557;
-    --mute: #5b6476;
-    --rule: #d5dae3;
-    --marker: #ffd84d;
-  }
-  @page { size: A4; margin: 0; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body {
-    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
-    color: var(--ink);
-    font-size: 9.1pt;
-    line-height: 1.42;
-    width: 210mm;
-    min-height: 297mm;
-    padding: 12mm 15mm 6mm;
-  }
-  a { color: inherit; text-decoration: none; }
-
-  /* Header */
-  header { display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: end; padding-bottom: 3mm; border-bottom: 2.2pt solid var(--ink); }
-  h1 { font-size: 25pt; line-height: 0.95; font-weight: 800; letter-spacing: -0.01em; font-stretch: 75%; font-variation-settings: "wdth" 75; }
-  .role { margin-top: 1.6mm; font-size: 10.4pt; font-weight: 600; }
-  .contact { display: grid; grid-template-columns: auto auto; column-gap: 5mm; row-gap: 0.4mm; font-size: 8.2pt; line-height: 1.4; text-align: right; color: var(--slate); }
-  .contact strong { color: var(--ink); font-weight: 600; }
-
-  /* Sections: label in the left margin, content on the right */
-  section { display: grid; grid-template-columns: 27mm 1fr; gap: 4mm; padding-top: 3.4mm; margin-top: 3.4mm; border-top: 0.6pt solid var(--rule); }
-  section:first-of-type { border-top: none; margin-top: 0; }
-  h2 { font-size: 10.5pt; font-weight: 800; font-stretch: 80%; font-variation-settings: "wdth" 80; line-height: 1.2; }
-
-  .lead { font-size: 9.2pt; color: var(--ink); }
-  .entry + .entry { margin-top: 2.8mm; }
-  .entry-head { display: flex; justify-content: space-between; gap: 4mm; align-items: baseline; }
-  h3 { font-size: 9.4pt; font-weight: 700; }
-  .date { font-size: 8.4pt; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .org { font-size: 8.5pt; color: var(--slate); margin-top: 0.2mm; }
-  ul { margin-top: 0.8mm; padding-left: 3.4mm; color: var(--slate); }
-  li + li { margin-top: 0.6mm; }
-  li::marker { color: var(--mute); }
-  .nw { white-space: nowrap; }
-  .stack { font-size: 8.2pt; color: var(--mute); margin-top: 0.8mm; }
-
-  /* The one bold device, as on the site: measured results */
-  .marked {
-    color: var(--ink); font-weight: 600;
-    background-image: linear-gradient(var(--marker), var(--marker));
-    background-repeat: no-repeat; background-size: 100% 0.6em; background-position: 0 90%;
-    padding: 0 0.1em; margin: 0 -0.1em;
-  }
-
-  .skills { display: grid; grid-template-columns: 22mm 1fr; row-gap: 1mm; column-gap: 3mm; }
-  .skills dt { font-weight: 600; }
-  .skills dd { color: var(--slate); }
-
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5mm; row-gap: 2.4mm; }
-  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 4mm; }
-
-  footer { margin-top: 3mm; padding-top: 2mm; border-top: 0.6pt solid var(--rule); font-size: 7.8pt; color: var(--mute); display: flex; justify-content: space-between; }
-</style>
+<meta charset="UTF-8">
+<meta name="cv-date" content="2026-12-20">
+<title>Soro Falibeta Adam Khalif — Data Scientist</title>
+<link rel="stylesheet" href="cv.css">
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Soro Falibeta<br />Adam Khalif</h1>
-      <p class="role">Data scientist · machine learning, détection de fraude, vision par ordinateur</p>
-    </div>
-    <div class="contact">
-      <a href="mailto:falibetasoro@gmail.com"><strong>falibetasoro@gmail.com</strong></a>
-      <a href="tel:+2250779316205">+225 07 79 31 62 05</a>
-      <a href="https://falibeta-soro-portofolio.vercel.app/"><strong>falibeta-soro-portofolio.vercel.app</strong></a>
-      <span>Abidjan, Côte d'Ivoire</span>
-      <a href="https://www.linkedin.com/in/falibeta-soro-8678b62a1/">linkedin.com/in/falibeta-soro-8678b62a1</a>
-      <a href="https://github.com/donsfak">github.com/donsfak</a>
-    </div>
-  </header>
-
-  <section>
-    <h2>Profil</h2>
-    <p class="lead">
-      Data scientist en Master MBDS à l'ESATIC, <span class="marked">champion national du Data Tour 2026</span>
-      en détection de fraude Mobile Money et concepteur de FaceGuard (reconnaissance faciale en temps réel).
-      Je construis des modèles de détection et de vision validés comme en production, de l'exploration des données au service déployé.
-    </p>
-  </section>
-
-  <section>
-    <h2>Projets</h2>
-    <div>
-      <div class="entry">
-        <div class="entry-head">
-          <h3>Détection de fraude Mobile Money · Data Tour 2026</h3>
-          <span class="date">Juil. 2026</span>
-        </div>
-        <p class="org">Équipe OUTLIERS (3 membres) · mon rôle : modélisation et expérimentation · <span class="marked">1re place nationale</span></p>
-        <ul>
-          <li>Environ 1,3 million de transactions (~11 % de fraude) : validation par extrapolation temporelle multi-fenêtres, target encoding out-of-fold contre les fuites.</li>
-          <li>Ensemble de 45 modèles (LightGBM, XGBoost, CatBoost, seed averaging) ; <span class="marked">PR-AUC out-of-fold de 0,46 contre 0,10</span> pour le hasard.</li>
-        </ul>
-      </div>
-
-      <div class="entry">
-        <div class="entry-head">
-          <h3>FaceGuard · contrôle d'accès par reconnaissance faciale</h3>
-          <span class="date"><span class="nw">Août – sept. 2026</span></span>
-        </div>
-        <ul>
-          <li>Détection SCRFD, embeddings ArcFace et recherche FAISS en temps réel ; <span class="marked">0 faux positif sur 109 visages inconnus, EER de 0,10 %</span>.</li>
-          <li>Plateforme web FastAPI conteneurisée (Docker, Supabase) : enrôlement guidé et tableau de bord de présence.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Expérience</h2>
-    <div class="entry">
-      <div class="entry-head">
-        <h3>GNOC IN VAS Engineer · Huawei Technologies</h3>
-        <span class="date"><span class="nw">Juil. – déc. 2024</span></span>
-      </div>
-      <p class="org">Projet Orange GNOC · Abidjan · environnement international 24/7</p>
-      <ul>
-        <li>Analyse des tickets d'incidents réseau pour repérer les causes récurrentes et prioriser les incidents critiques des filiales AMEA du Groupe Orange.</li>
-        <li>Supervision et reporting des plateformes IN/VAS (tableaux de bord, KPIs de résolution et de disponibilité) ; coordination avec les filiales.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section>
-    <h2>Compétences</h2>
-    <dl class="skills">
-      <dt>Données</dt><dd>Python, Pandas, NumPy, SQL, R, Matplotlib, Seaborn, Power BI, Tableau</dd>
-      <dt>Modélisation</dt><dd>scikit-learn (régressions linéaire et logistique, arbres de décision, random forest, <span class="nw">k-NN</span>), LightGBM, XGBoost, CatBoost, OpenCV, ArcFace, FAISS</dd>
-      <dt>MLOps</dt><dd>Optuna, MLflow, validation temporelle, reproductibilité</dd>
-      <dt>Back-end</dt><dd>FastAPI, PostgreSQL, MySQL, SQLite, Supabase, Hadoop</dd>
-      <dt>Déploiement</dt><dd>Docker, Kubernetes, Git, Linux</dd>
-      <dt>Interfaces</dt><dd>Flutter, React, TypeScript</dd>
-      <dt>Langues</dt><dd>Français (C1), anglais (B1)</dd>
-    </dl>
-  </section>
-
-  <section>
-    <h2>Formation</h2>
-    <div class="two-col">
-      <div>
-        <h3>Master MBDS · Mobiquité, Big Data &amp; Systèmes</h3>
-        <p class="org">ESATIC, avec l'Université Côte d'Azur · <span class="nw">2025 – en cours</span> (1re année validée)</p>
-      </div>
-      <div>
-        <h3>Parcours IA &amp; Machine Learning</h3>
-        <p class="org">Orange Digital Center, Abidjan · <span class="nw">juil. 2026 – en cours</span></p>
-      </div>
-      <div>
-        <h3>Licence professionnelle Informatique</h3>
-        <p class="org">Développeur d'application · HETEC Abidjan · <span class="nw">2023 – 2024</span>, diplômé</p>
-      </div>
-      <div>
-        <h3>BTS Informatique</h3>
-        <p class="org">Développeur d'application · HETEC Abidjan · <span class="nw">2021 – 2022</span></p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Certifications</h2>
-    <div class="three-col">
-      <div>
-        <h3>Certificat d'excellence · Data Tour 2026</h3>
-        <p class="org">Data Afrique Hub et Fatala · <span class="nw">juil. 2026</span> · <span class="nw">1re place nationale</span></p>
-      </div>
-      <div>
-        <h3>Analyse de données avec Pandas et Python</h3>
-        <p class="org">Udemy · mai 2024 · 5 h</p>
-      </div>
-      <div>
-        <h3>Microsoft Power BI Masterclass</h3>
-        <p class="org">Udemy · mai 2024 · 4,5 h</p>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <span>Étude de cas, projets et code : falibeta-soro-portofolio.vercel.app</span>
-    <span>Mis à jour en décembre 2026</span>
-  </footer>
+<header>
+<h1>Soro Falibeta Adam Khalif</h1>
+<p class="role">Data Scientist · Machine learning et vision par ordinateur</p>
+<p>Abidjan, Côte d’Ivoire | <a href="tel:+2250779316205">+225 07 79 31 62 05</a> | <a href="mailto:falibetasoro@gmail.com">falibetasoro@gmail.com</a></p>
+<p><a href="https://github.com/donsfak">github.com/donsfak</a> | <a href="https://www.linkedin.com/in/falibeta-soro-8678b62a1/">linkedin.com/in/falibeta-soro-8678b62a1</a> | <a href="https://falibeta-soro-portofolio.vercel.app/">falibeta-soro-portofolio.vercel.app</a></p>
+</header>
+<section>
+<h2>Profil</h2>
+<p>En Master 2 à l’ESATIC, je développe des modèles de détection de fraude et de reconnaissance faciale. Avec l’équipe OUTLIERS, j’ai remporté la finale nationale du Data Tour 2026 en Côte d’Ivoire.</p>
+</section>
+<section>
+<h2>Compétences techniques</h2>
+<p><strong>Analyse de données</strong> — Python, SQL, R, pandas, NumPy, Matplotlib, Seaborn, Power BI, Tableau</p>
+<p><strong>Machine learning</strong> — scikit-learn, LightGBM, XGBoost, CatBoost, OpenCV, ArcFace, FAISS</p>
+<p><strong>MLOps et déploiement</strong> — Optuna, MLflow, FastAPI, Docker, Kubernetes, Git, Linux</p>
+<p><strong>Plateformes de données</strong> — PostgreSQL, MySQL, SQLite, Supabase, Hadoop</p>
+</section>
+<section>
+<h2>Projets en science des données</h2>
+<h3>Détection de fraude Mobile Money | Data Tour 2026 | Juillet 2026</h3>
+<p>Avec deux coéquipiers, j’ai testé les modèles sur plusieurs périodes couvrant <mark>1,3 million de transactions</mark>. J’ai utilisé le target encoding hors pli pour éviter les fuites de données.</p>
+<p>Combinaison de 45 modèles LightGBM, XGBoost et CatBoost. En validation croisée, LightGBM atteint une <mark>PR-AUC de 0,46</mark> contre 0,10 pour le hasard.</p>
+<h3>FaceGuard | Contrôle d’accès par reconnaissance faciale | Août – septembre 2026</h3>
+<p>Reconnaissance en temps réel avec SCRFD, ArcFace et FAISS. <mark>Aucun faux positif sur 109 visages inconnus</mark> lors du test. Taux d’égalité des erreurs (EER) de 0,10 %.</p>
+<p>Développement d’une API FastAPI conteneurisée avec Docker, d’un parcours d’enrôlement guidé et d’un tableau de bord des présences avec Supabase.</p>
+</section>
+<section>
+<h2>Expérience professionnelle</h2>
+<h3>GNOC IN VAS Engineer | Huawei Technologies | Abidjan | Juillet – décembre 2024</h3>
+<p>Analyse des tickets réseau pour identifier les incidents récurrents et prioriser les urgences des filiales AMEA du groupe Orange dans un environnement international fonctionnant 24 h/24.</p>
+<p>Supervision des plateformes IN/VAS et suivi des indicateurs de disponibilité et de résolution des incidents en coordination avec les filiales.</p>
+</section>
+<section>
+<h2>Formation</h2>
+<p><strong>Master 2 Mobiquité, Big Data et Systèmes (MBDS)</strong> — ESATIC et Université Côte d’Azur | 2025 – en cours</p>
+<p><strong>Parcours IA et Machine Learning</strong> — Orange Digital Center, Abidjan | Juillet 2026 – en cours</p>
+<p><strong>Licence professionnelle en informatique</strong> — Développement d’applications, HETEC Abidjan | 2023 – 2024</p>
+<p><strong>BTS Informatique</strong> — Développement d’applications, HETEC Abidjan | 2021 – 2022</p>
+</section>
+<section>
+<h2>Certifications et distinctions</h2>
+<p><strong>1re place nationale au Data Tour 2026</strong> — Certificat d’excellence, Data Afrique Hub et Fatala | Juillet 2026</p>
+<p>Analyse de données avec Pandas et Python (5 h) · Microsoft Power BI Masterclass (4,5 h) — Udemy | Mai 2024</p>
+</section>
+<section>
+<h2>Langues</h2>
+<p>Français (C1) · Anglais (B1)</p>
+</section>
 </body>
 </html>

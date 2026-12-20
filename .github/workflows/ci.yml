@@ -82,8 +82,12 @@ jobs:
       - name: Install Chromium
         run: npx playwright-core install --with-deps chromium
 
-      # Second build with dummy EmailJS ids, so the production send path is
-      # tested too (the API is intercepted in the test: nothing is sent)
+      - name: Verify CV content, metadata, Word links and reproducibility
+        run: |
+          sudo apt-get install -y poppler-utils
+          python3 tests/cv.py
+
+      # Dummy identifiers only. Playwright intercepts the EmailJS API.
       - name: Build EmailJS variant
         run: npx vite build --outDir dist-emailjs
         env:

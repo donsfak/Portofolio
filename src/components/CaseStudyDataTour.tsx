@@ -395,14 +395,14 @@ export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
 
       <article>
         {/* Header: title, standfirst, project sheet */}
-        <header className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 md:pt-20 pb-14 grid md:grid-cols-12 gap-10 md:gap-8">
-          <div className="md:col-span-8">
+        <header className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 md:pt-20 pb-14 grid lg:grid-cols-12 gap-10 lg:gap-8">
+          <div className="lg:col-span-8">
             <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[0.9] [font-stretch:75%] [font-variation-settings:'wdth'_75]">
               {c.title}
             </h1>
             <p className="mt-6 text-xl md:text-2xl leading-snug text-slate max-w-[40ch]">{c.subtitle}</p>
           </div>
-          <dl className="md:col-span-4 self-end divide-y divide-rule border-y-2 border-ink text-sm">
+          <dl className="lg:col-span-4 self-end panel p-5 divide-y divide-rule text-sm">
             {c.meta.map(({ k, v }) => (
               <div key={k} className="py-3 grid grid-cols-[6.5rem_1fr] gap-3">
                 <dt className="text-mute">{k}</dt>

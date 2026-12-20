@@ -46,6 +46,14 @@ const rootFilled = page => page.evaluate(() => (document.getElementById('root')?
   record('Aucune violation CSP', log.csp.length === 0, log.csp.slice(0, 3).join(' | '));
   record('Aucune ressource en erreur (4xx/5xx)', log.failed.length === 0, log.failed.slice(0, 5).join(', '));
   record('Aucune image cassée', broken.length === 0, broken.join(', '));
+  const toggle = page.getByRole('button', { name: 'Rapport au hasard' });
+  const chart = page.locator('.result [aria-live]');
+  await toggle.press('Enter');
+  record('Comparaison au clavier avec le hasard', await toggle.getAttribute('aria-pressed') === 'true'
+    && (await chart.innerText()).includes('4,6×') && (await chart.innerText()).includes('1,0×'));
+  await toggle.press('Space');
+  record('Retour aux PR-AUC absolues', await toggle.getAttribute('aria-pressed') === 'false'
+    && (await chart.innerText()).includes('0,46') && (await chart.innerText()).includes('0,10'));
   await ctx.close();
 }
 
@@ -404,10 +412,17 @@ for (const [lang, file] of [['fr', 'CV_Falibeta_Soro.pdf'], ['en', 'CV_Falibeta_
   await page.addInitScript(l => localStorage.setItem('i18nextLng', l), lang);
   await page.goto(BASE, { waitUntil: 'networkidle' });
   const links = await page.$$eval('a[download]', as => as.map(a => a.getAttribute('href')));
-  const allRight = links.length >= 3 && links.every(h => h === `/assets/${file}`);
-  const res = await page.request.get(`${BASE}/assets/${file}`);
-  const body = await res.body();
-  record(`CV ${lang.toUpperCase()} : ${links.length} liens vers ${file}, PDF servi`, allRight && res.ok() && body.subarray(0, 5).toString() === '%PDF-', links.filter(h => h !== `/assets/${file}`).join(', '));
+  const main = '/assets/' + file;
+  const ats = main.replace('.pdf', '_ATS');
+  for (const [path, signature] of [[main, '%PDF-'], [ats + '.pdf', '%PDF-'], [ats + '.docx', 'PK']]) {
+    const count = links.filter(h => h === path).length;
+    const res = await page.request.get(BASE + path);
+    const body = await res.body();
+    record(`CV ${lang.toUpperCase()} : ${count} liens vers ${path}`,
+      count >= (path === main ? 3 : 1) && res.ok() && body.subarray(0, signature.length).toString() === signature);
+  }
+  record(`CV ${lang.toUpperCase()} : langue des liens`,
+    links.every(h => [main, ats + '.pdf', ats + '.docx'].includes(h)));
   await ctx.close();
 }
 
