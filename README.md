@@ -105,7 +105,9 @@ Drop the image into `public/assets/` and it will appear in the Projects section.
 - **Resume** — edit `cv/cv-fr.html` and `cv/cv-en.html` and update each
   `cv-date`. Keep all content in h1, h2, h3 and p elements, with inline emphasis
   and visible URLs. Run `npm run cv` with Chromium installed to generate the
-  Portfolio PDF, single-column ATS PDF and editable ATS DOCX in each language.
+  Portfolio PDFs in `public/assets`. The single-column ATS PDFs and editable DOCX files
+  are written only to `~/Documents/Portfolio/CV-ATS/`. Keep tailored copies elsewhere
+  because the generator replaces its four outputs on each run.
   Check the Word layout in a compatible editor. PDF builds enforce one A4 page.
   The site selects the language in `src/lib/useCv.ts`.
   Run `python3 tests/cv.py` with Node 22, Chromium and Poppler installed to check the committed CVs and compare two isolated builds.
