@@ -4,7 +4,7 @@
 
 /* ── Design tokens ────────────────────────────────────────────────────────────
    "Annotated report": quiet ink on cool paper, and one marker colour that is
-   reserved for measured results. Raw values live in :root / .dark; @theme
+   used for emphasis and measured results. Raw values live in :root / .dark; @theme
    inline maps them to utilities (bg-paper, text-ink, border-rule, bg-marker…),
    so every utility switches with the theme without a dark: twin.
    See DESIGN_SYSTEM.md before adding a token.
@@ -86,9 +86,9 @@
   --text-2xs--line-height: 1.1rem;
   --text-body: 1.0625rem;              /* 17px — long-form paragraphs */
   --text-body--line-height: 1.65;
-  --text-display: clamp(4rem, 13vw, 10rem);
+  --text-display: clamp(2.75rem, 14vw, 7.5rem);
   --text-display--line-height: 0.84;
-  --text-figure: clamp(3.25rem, 7vw, 6rem);
+  --text-figure: clamp(2.75rem, 6vw, 4.5rem);
   --text-figure--line-height: 0.9;
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -128,16 +128,23 @@
   /* Condensed, heavy display cut of Archivo — the name in the hero */
   .display {
     @apply text-display font-extrabold tracking-[-0.02em];
+    @media (min-width: 48rem) { font-size: min(9vw, 6.5rem); }
     font-stretch: 72%;
     font-variation-settings: "wdth" 72;
   }
 
-  /* Section headings: condensed, left-aligned, with a short rule above */
+  /* Section headings end in a marker dot. */
   .section-heading {
-    @apply text-4xl md:text-6xl font-extrabold tracking-tight pt-5 border-t-4 border-ink inline-block;
+    @apply text-4xl md:text-6xl font-extrabold tracking-tight inline-block;
     font-stretch: 78%;
     font-variation-settings: "wdth" 78;
   }
+
+  .section-heading::after {
+    content: "";
+    @apply inline-block size-2 md:size-3 ml-1 rounded-full bg-marker;
+  }
+  .band-marker .section-heading::after { @apply bg-ink; }
 
   /* Large condensed figures in the results band */
   .figure {
@@ -163,10 +170,61 @@
      dark background (light mode keeps the lower-half highlighter stroke) */
   .dark .marked { background-size: 100% 100%; background-position: 0 0; }
 
-  /* Hero load — the page's one orchestrated moment: the marker block slides
-     into place behind the portrait */
-  @keyframes marker-block-in { from { translate: 0 0; opacity: 0; } }
-  .marker-block { animation: marker-block-in 0.8s var(--ease-standard) 0.25s both; }
+  .portrait-print {
+    @apply relative mx-auto bg-marker overflow-hidden;
+    width: 85%;
+    border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem;
+    box-shadow: 0 0 0 1px var(--rule), 12px 12px 0 var(--marker);
+  }
+  .portrait-print img {
+    filter: grayscale(1) contrast(1.02);
+    background: white;
+  }
+  .signal {
+    position: absolute;
+    width: 215%;
+    max-width: none;
+    left: -56%;
+    top: 50%;
+    color: var(--slate);
+    pointer-events: none;
+    opacity: .65;
+    mask-image: linear-gradient(90deg, transparent 22%, black 32%, black 80%, transparent);
+    transform: translate(var(--dx, 0px), calc(-50% + var(--dy, 0px)));
+    transition: transform .6s ease-out;
+  }
+  @media (max-width: 47.99rem) {
+    .signal { width: 170%; left: -30%; mask-image: linear-gradient(90deg, transparent, black 20%); }
+    .portrait-print { box-shadow: 0 0 0 1px var(--rule), 5px 5px 0 var(--marker); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes appear { from { transform: translateY(14px); opacity: 0; } }
+    .hero > :not(figure), .portrait-print { animation: appear .6s var(--ease-standard) both; }
+    .portrait-print { animation-delay: .12s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .signal { transform: translateY(-50%); }
+  }
+  .result {
+    @apply rounded-3xl p-6 flex flex-col justify-center gap-3;
+  }
+  .result:first-child {
+    background-image: repeating-radial-gradient(circle at 100% 0, transparent 0 10px, color-mix(in srgb, var(--marker-ink) 13%, transparent) 11px, transparent 12px);
+    background-size: 100% 45%;
+    background-repeat: no-repeat;
+  }
+  .result:first-child svg { @apply mb-auto; }
+  .result:first-child dd { @apply flex flex-col gap-8 grow; }
+  .result:first-child .figure { @apply text-7xl lg:text-8xl; }
+  @media (max-width: 39.99rem) {
+    .result:first-child dd { @apply flex-row-reverse justify-between items-center; }
+    .result:first-child svg { margin: 0; }
+  }
+  .result.panel dd { @apply flex items-center justify-between; }
+  .result.panel svg { @apply order-last mb-0 text-slate; }
+  .result.panel .figure { @apply text-5xl; }
+  .result.panel dt { @apply text-slate; }
+  .result.band-ink dt { @apply text-band-mute; }
 
   /* Inline marker sweep (kept for long-form pages) */
   @keyframes marker-sweep { from { background-size: 0% 0.62em; } }
@@ -181,23 +239,23 @@
 
   /* ── Layout ────────────────────────────────────────────────────────────────── */
   .section-container {
-    @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24;
+    @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16;
   }
 
   /* Section header row: heading left, optional note right */
   .section-head {
-    @apply flex flex-wrap items-end justify-between gap-4 mb-10 md:mb-14;
+    @apply flex flex-wrap items-end justify-between gap-4 mb-8 md:mb-10;
   }
 
   /* ── Buttons ───────────────────────────────────────────────────────────────── */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md font-semibold text-sm
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-semibold text-sm
            bg-ink text-paper transition-colors hover:bg-slate
            disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-ink;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md font-semibold text-sm
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-semibold text-sm
            border border-ink text-ink transition-colors hover:bg-ink hover:text-paper
            disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-ink;
   }
@@ -244,20 +302,57 @@
   /* ── Surfaces ──────────────────────────────────────────────────────────────── */
   /* Bordered surface for the few things that are objects (projects, form) */
   .panel {
-    @apply bg-paper-raised border border-rule rounded-lg;
+    @apply bg-paper-raised border border-rule rounded-3xl;
   }
 
   /* Tags: plain text chips, no colour coding */
   .tag {
-    @apply inline-block px-2 py-0.5 text-2xs rounded border border-rule text-slate;
+    @apply inline-block px-2.5 py-1 text-xs rounded-full bg-paper border border-rule text-slate;
   }
 
   /* Filter chips (projects) */
   .filter-btn {
-    @apply px-3.5 py-1.5 rounded-md text-sm border transition-colors;
+    @apply px-3.5 py-2 rounded-full text-sm border transition-colors;
   }
   .filter-btn[aria-pressed="true"]  { @apply bg-ink text-paper border-ink; }
   .filter-btn[aria-pressed="false"] { @apply border-rule text-slate hover:text-ink hover:border-ink; }
+
+  .project-stage {
+    @apply relative flex items-center justify-center overflow-hidden p-5 sm:p-8;
+    background-color: var(--band);
+    background-image: radial-gradient(var(--band-rule) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+  .project-stage img { @apply rounded-xl; }
+  .browser-frame {
+    @apply w-full bg-paper-raised border border-rule rounded-xl overflow-hidden;
+    box-shadow: 0 16px 32px #070b1433;
+  }
+  .browser-frame::before {
+    content: "";
+    @apply block m-3 size-2 rounded-full bg-mute;
+    box-shadow: 14px 0 var(--mute), 28px 0 var(--mute);
+  }
+  .browser-frame img { @apply rounded-none; }
+  .project-stage.featured { background: var(--marker); }
+  .project-stage.mobile { @apply gap-3 h-80; }
+  .project-stage.mobile img {
+    @apply max-w-full max-h-full object-contain;
+    box-shadow: 0 0 0 4px var(--tile), 0 14px 30px #070b1480;
+  }
+  .project-stage.mobile img + img { @apply hidden sm:block md:hidden lg:block; }
+  .project-stage.mobile img:nth-child(2) { @apply translate-y-3; }
+  .timeline { @apply relative ml-3 pl-7 border-l border-rule space-y-5; }
+  .timeline > li::before {
+    content: "";
+    @apply absolute -left-9 top-7 size-3.5 bg-marker border-2 border-ink rounded-full ring-4 ring-paper;
+  }
+  .lift { transition: transform .25s ease, border-color .25s ease; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .lift:hover { transform: translateY(-4px); border-color: var(--mute); }
+    .hero a:hover { transform: translateY(-2px); }
+    .hero a { transition: transform .2s, background-color .2s, color .2s; }
+  }
 
   /* ── Forms ─────────────────────────────────────────────────────────────────── */
   .form-label {

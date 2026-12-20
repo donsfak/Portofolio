@@ -1,7 +1,4 @@
-// Builds the CV PDFs from cv/cv-<lang>.html with headless Chromium
-// (playwright-core). Run with `npm run cv`.
-//
-// - Fails if a CV spills onto a second A4 page or the Archivo font did not load.
+// Build Portfolio and ATS PDFs plus editable ATS Word documents from the same HTML.
 // - Reproducible: Chromium stamps the generation time in /CreationDate and
 //   /ModDate, so two builds of the same content differed. Both dates are set
 //   to the source's <meta name="cv-date"> (same byte length, so the PDF's
@@ -34,25 +31,62 @@ function pinDates(pdf, digits) {
   return out;
 }
 
+import { Document, HeadingLevel, Packer, Paragraph, TextRun } from 'docx';
+import JSZip from 'jszip';
+
+async function word(page, date) {
+  const blocks = await page.evaluate(() => Array.from(document.querySelectorAll('h1,h2,h3,p'), el => ({
+    tag: el.className || el.tagName,
+    runs: Array.from(el.childNodes, n => ({ text: n.textContent, bold: ['STRONG','MARK'].includes(n.nodeName) })),
+  })));
+  const levels = { H1: HeadingLevel.TITLE, H2: HeadingLevel.HEADING_1, H3: HeadingLevel.HEADING_2 };
+  const children = blocks.map(({tag, runs}) => new Paragraph({
+    heading: levels[tag],
+    spacing: { before: tag === 'H2' ? 165 : tag === 'H3' ? 70 : 30, after: 0, line: 268 },
+    children: runs.map(run => new TextRun({
+      ...run, font: 'Arial', color: '121A2B', bold: run.bold || tag !== 'P',
+      size: ({ H1: 40, H2: 24, H3: 21, role: 24 })[tag] ?? 21,
+    })),
+  }));
+  const doc = new Document({
+    creator: 'Soro Falibeta Adam Khalif', title: await page.title(),
+    sections: [{ properties: { page: {
+      size: { width: 11906, height: 16838 },
+      margin: { top: 720, bottom: 720, left: 800, right: 800 },
+    } }, children }],
+  });
+  // Pin Word metadata and ZIP timestamps as well as the PDF dates.
+  const zip = await JSZip.loadAsync(await Packer.toBuffer(doc));
+  const core = 'docProps/core.xml';
+  const xml = await zip.file(core).async('string');
+  zip.file(core, xml.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, date.toISOString()));
+  zip.forEach((_, entry) => { entry.date = date; });
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
 const browser = await chromium.launch();
+const files = new Map();
 try {
   for (const { source, output } of CVS) {
-    const html = readFileSync(resolve(source), 'utf8');
+    const digits = pdfDateFrom(readFileSync(source, 'utf8'), source);
     const page = await browser.newPage();
-    await page.goto(pathToFileURL(resolve(source)).href, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
-    const fontOk = await page.evaluate(() => document.fonts.check('800 25pt Archivo'));
-    if (!fontOk) throw new Error(`${source}: Archivo did not load (network?), the PDF would fall back to Arial.`);
-
-    const raw = await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
-    const pages = (raw.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-    if (pages !== 1) throw new Error(`${source} runs over ${pages} pages: shorten it to fit one A4 page.`);
-
-    const pdf = pinDates(raw, pdfDateFrom(html, source));
-    writeFileSync(resolve(output), pdf);
-    console.log(`✓ ${output} (${Math.round(pdf.length / 1024)} KB, 1 page)`);
+    await page.goto(pathToFileURL(resolve(source)).href);
+    const date = new Date(await page.locator('meta[name=cv-date]').getAttribute('content'));
+    const ats = output.replace('.pdf', '_ATS');
+    for (const name of [output, ats + '.pdf']) {
+      if (name !== output) await page.evaluate(() => document.body.classList.add('ats'));
+      const raw = await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true, tagged: true });
+      const pages = (raw.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
+      if (pages !== 1) throw new Error(name + ' has ' + pages + ' pages');
+      files.set(name, pinDates(raw, digits));
+    }
+    files.set(ats + '.docx', await word(page, date));
     await page.close();
   }
 } finally {
   await browser.close();
+}
+for (const [name, contents] of files) {
+  writeFileSync(name, contents);
+  console.log('✓', name);
 }

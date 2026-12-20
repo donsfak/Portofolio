@@ -27,12 +27,16 @@ const readTheme = (): Theme => {
 };
 
 function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [theme,          setTheme]          = useState<Theme>(readTheme);
   const [activeSection,  setActiveSection]  = useState('');
   const [navVisible,     setNavVisible]     = useState(true);
   const [route,          setRoute]          = useState(() => window.location.hash);
   const prevScrollPos = useRef(0);
+
+  useEffect(() => {
+    document.documentElement.lang = i18n.resolvedLanguage ?? 'fr';
+  }, [i18n.resolvedLanguage]);
 
   // Theme
   useEffect(() => {
@@ -89,8 +93,8 @@ function App() {
       <main id="main">
         <Hero />
         <KeyFigures />
-        <About />
         <Projects />
+        <About />
         <Method />
         <Experience />
         <Skills />

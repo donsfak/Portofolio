@@ -15,11 +15,12 @@
     "cv": "Télécharger le CV"
   },
   "hero": {
+    "ats": "CV pour candidatures (ATS)",
     "downloadCv": "Télécharger le CV",
     "getInTouch": "Écrire un message",
     "available": "Ouvert aux opportunités en data science.",
     "scrollTop": "Remonter en haut",
-    "intro": "Data scientist à Abidjan. Je conçois des modèles de détection et de vision par ordinateur, validés comme en production et mesurés sur des données réelles.",
+    "intro": "Je conçois des modèles de détection de fraude et de vision par ordinateur. Je mesure leur fiabilité sur des données réelles.",
     "portraitAlt": "Portrait de Soro Falibeta",
     "proofs": "Résultats",
     "seeWork": "Voir les projets"
@@ -135,6 +136,8 @@
     "image": "Image {{n}}"
   },
   "figures": {
+    "baseline": "Hasard",
+    "relative": "Rapport au hasard",
     "title": "Résultats mesurés sur des données réelles",
     "link": "Lire l’étude de cas Data Tour"
   },

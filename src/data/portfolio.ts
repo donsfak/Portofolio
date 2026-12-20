@@ -4,7 +4,7 @@
 export type Localized = { fr: string; en: string };
 
 // Section ids, in page order — drive the navbar and the active-section highlight
-export const NAV_LINKS = ['about', 'projects', 'method', 'experience', 'skills', 'certifications', 'contact'] as const;
+export const NAV_LINKS = ['projects', 'about', 'method', 'experience', 'skills', 'certifications', 'contact'] as const;
 
 export const CASE_STUDY_DATATOUR = '#/etude-de-cas/data-tour-2026';
 
@@ -16,11 +16,12 @@ export const LINKEDIN_URL = 'https://www.linkedin.com/in/falibeta-soro-8678b62a1
 
 // Results band under the hero. Every figure comes from a measured result
 // shown elsewhere on the site (case study, project, certificate).
-export const KEY_FIGURES: { value: Localized; sup?: Localized; label: Localized }[] = [
-  { value: { fr: '1', en: '1' }, sup: { fr: 're', en: 'st' }, label: { fr: 'place nationale au Data Tour 2026, avec l’équipe OUTLIERS', en: 'national rank at Data Tour 2026, with team OUTLIERS' } },
-  { value: { fr: '1,3 M', en: '1.3M' }, label: { fr: 'transactions Mobile Money (environ) analysées pour détecter la fraude', en: 'Mobile Money transactions (approx.) analysed for fraud detection' } },
-  { value: { fr: '4,6×', en: '4.6×' },  label: { fr: 'mieux que le hasard : PR-AUC out-of-fold de 0,46 (LightGBM) contre 0,10', en: 'better than chance: out-of-fold PR-AUC of 0.46 (LightGBM) vs 0.10' } },
-  { value: { fr: '0', en: '0' },        label: { fr: 'faux positif sur 109 visages inconnus avec FaceGuard', en: 'false positives on 109 unknown faces with FaceGuard' } },
+export const PR_AUC = { lightgbm: 0.46, baseline: 0.10 };
+export const KEY_FIGURES: { id: 'rank' | 'volume' | 'score' | 'faces'; value: Localized; sup?: Localized; label: Localized }[] = [
+  { id: 'rank', value: { fr: '1', en: '1' }, sup: { fr: 're', en: 'st' }, label: { fr: 'place nationale au Data Tour 2026, avec l’équipe OUTLIERS', en: 'national rank at Data Tour 2026, with team OUTLIERS' } },
+  { id: 'volume', value: { fr: '1,3 M', en: '1.3M' }, label: { fr: 'transactions Mobile Money (environ) analysées pour détecter la fraude', en: 'Mobile Money transactions (approx.) analysed for fraud detection' } },
+  { id: 'score', value: { fr: '4,6×', en: '4.6×' },  label: { fr: 'mieux que le hasard : PR-AUC out-of-fold de 0,46 (LightGBM) contre 0,10', en: 'better than chance: out-of-fold PR-AUC of 0.46 (LightGBM) vs 0.10' } },
+  { id: 'faces', value: { fr: '0', en: '0' },        label: { fr: 'faux positif sur 109 visages inconnus avec FaceGuard', en: 'false positives on 109 unknown faces with FaceGuard' } },
 ];
 
 export interface Project {
@@ -82,8 +83,8 @@ export const PROJECTS: Project[] = [
   {
     title: { fr: 'FaceGuard — Reconnaissance faciale', en: 'FaceGuard — Face Recognition' },
     description: {
-      fr: "Contrôle d'accès par reconnaissance faciale en temps réel (SCRFD, ArcFace, FAISS) : 0 faux positif sur 109 inconnus, EER de 0,10 %. Plateforme web FastAPI avec enrôlement guidé et tableau de bord de présence.",
-      en: 'Real-time face recognition access control (SCRFD, ArcFace, FAISS): 0 false positives on 109 unknown people, 0.10% EER. FastAPI web platform with guided enrollment and an attendance dashboard.',
+      fr: "Contrôle d'accès par reconnaissance faciale en temps réel. Plateforme web FastAPI avec enrôlement guidé et tableau de bord de présence.",
+      en: 'Real-time face recognition access control. FastAPI web platform with guided enrollment and an attendance dashboard.',
     },
     metric: { fr: '0 faux positif sur 109 inconnus, EER de 0,10 %', en: '0 false positives on 109 unknown faces, 0.10% EER' },
     image: 'assets/faceguard/scanner.webp',
@@ -94,10 +95,10 @@ export const PROJECTS: Project[] = [
     demo: 'details',
   },
   {
-    title: { fr: 'Détection de Fraude Mobile Money', en: 'Mobile Money Fraud Detection' },
+    title: { fr: 'Détection de fraude Mobile Money', en: 'Mobile Money Fraud Detection' },
     description: {
-      fr: "Champion national du Data Tour 2026 (Côte d'Ivoire) avec l'équipe OUTLIERS. Détection de fraude sur ~1,3 M de transactions : ensemble de 45 modèles de gradient boosting, target encoding out-of-fold et validation par extrapolation temporelle (métrique : PR-AUC).",
-      en: "National champion of Data Tour 2026 (Côte d'Ivoire) with team OUTLIERS. Fraud detection on ~1.3M transactions: an ensemble of 45 gradient boosting models, out-of-fold target encoding and temporal extrapolation validation (metric: PR-AUC).",
+      fr: "Champion national du Data Tour 2026 (Côte d'Ivoire) avec l'équipe OUTLIERS. Détection de fraude sur ~1,3 M de transactions avec 45 modèles de gradient boosting évalués sur une période ultérieure.",
+      en: "National champion of Data Tour 2026 (Côte d'Ivoire) with team OUTLIERS. Fraud detection on ~1.3M transactions using 45 gradient boosting models evaluated on a later time period.",
     },
     metric: { fr: 'PR-AUC out-of-fold de 0,46 (LightGBM), contre 0,10 pour le hasard', en: 'Out-of-fold PR-AUC of 0.46 (LightGBM), against 0.10 for chance' },
     image: 'assets/case-study/courbes-pr.webp',

@@ -9,18 +9,18 @@ export function Method() {
 
   return (
     <section id="method" className="section-container">
-      <div className="grid md:grid-cols-12 gap-10 md:gap-8">
-        <div className="md:col-span-4">
-          <div className="md:sticky md:top-28">
+      <div className="grid lg:grid-cols-12 gap-10 lg:gap-8">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-28">
             <h2 className="section-heading">{t('method.title')}</h2>
             <p className="mt-6 text-body text-slate max-w-[32ch]">{t('method.intro')}</p>
           </div>
         </div>
 
-        <ol className="md:col-span-8 border-t-2 border-ink">
+        <ol className="lg:col-span-8 space-y-4">
           {Array.isArray(steps) && steps.map((step, i) => (
-            <li key={step.title} className="grid grid-cols-[3.5rem_1fr] md:grid-cols-[5rem_1fr] gap-4 py-7 border-b border-rule">
-              <span className="figure text-4xl md:text-5xl text-ink/25" aria-hidden="true">
+            <li key={step.title} className="grid grid-cols-[2.5rem_1fr] md:grid-cols-[5rem_1fr] gap-4 panel lift p-5 sm:p-7">
+              <span className="figure text-4xl md:text-5xl text-mute" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <div className="max-w-[60ch]">

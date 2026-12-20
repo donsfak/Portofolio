@@ -151,13 +151,10 @@ export function Contact() {
   return (
     <section id="contact" className="band-marker">
       <div className="section-container">
-        <div className="section-head">
-          <h2 className="section-heading">{t('contact.title')}</h2>
-        </div>
-
-        <div className="grid md:grid-cols-12 gap-10 md:gap-8">
-          <div className="md:col-span-5">
-            <p className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight max-w-[18ch]">{t('contact.subtitle')}</p>
+        <div className="grid lg:grid-cols-12 gap-10 md:gap-8">
+          <div className="lg:col-span-5">
+            <h2 className="mb-6 uppercase font-bold tracking-widest text-sm">{t('contact.title')}</h2>
+            <p className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight max-w-[18ch]">{t('contact.subtitle')}</p>
             <p className="mt-4 text-body text-slate max-w-[45ch]">{t('contact.description')}</p>
 
             <dl className="mt-8 divide-y divide-rule border-y border-rule text-sm">
@@ -180,16 +177,16 @@ export function Contact() {
             </dl>
           </div>
 
-          <div className="md:col-span-7">
+          <div className="lg:col-span-7">
             {formState === 'success' ? (
-              <div role="status" className="panel border-2 border-ink p-8 md:p-10 shadow-offset">
+              <div role="status" className="panel border-0 p-8 md:p-10 shadow-xl">
                 <CheckCircle2 className="w-8 h-8 text-success" aria-hidden="true" />
                 <h3 className="mt-4 text-2xl font-bold tracking-tight">{t('contact.successTitle')}</h3>
                 <p className="mt-2 text-body text-slate">{t('contact.successDesc')}</p>
                 <button onClick={reset} className="btn-secondary mt-6">{t('contact.sendAnother')}</button>
               </div>
             ) : (
-              <form ref={formRef} noValidate onSubmit={handleFormSubmit} className="panel border-2 border-ink p-6 md:p-8 space-y-5 shadow-offset">
+              <form ref={formRef} noValidate onSubmit={handleFormSubmit} className="panel border-0 p-6 md:p-8 space-y-5 shadow-xl">
                 <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true"
                   className="absolute opacity-0 -z-10 h-0 w-0 pointer-events-none" />
 

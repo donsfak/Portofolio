@@ -56,20 +56,20 @@ export function Certifications() {
         <h2 className="section-heading">{t('certifications.title')}</h2>
       </div>
 
-      <ul className="border-t border-rule">
+      <ul className="grid md:grid-cols-2 gap-5">
         {CERTIFICATIONS.map(cert => (
-          <li key={cert.file} className="grid md:grid-cols-12 gap-2 md:gap-8 py-6 border-b border-rule">
-            <p className="md:col-span-3 text-sm text-mute">
+          <li key={cert.file} className="panel lift flex flex-col gap-4 p-6 first:md:col-span-2 first:border-marker">
+            <p className="text-sm text-mute">
               {formatDate(cert.date)}{cert.hours ? `, ${cert.hours} ${t('certifications.hours')}` : ''}
             </p>
-            <div className="md:col-span-6">
+            <div className="grow">
               <h3 className="text-lg font-bold tracking-tight">{cert.title}</h3>
               <p className="mt-1 text-sm text-slate">{cert.instructor ? `${cert.issuer}, ${cert.instructor}` : cert.issuer}</p>
               <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Technologies">
                 {cert.tags.map(tag => <li key={tag} className="tag">{tag}</li>)}
               </ul>
             </div>
-            <div className="md:col-span-3 flex md:flex-col md:items-end gap-x-5 gap-y-2 mt-2 md:mt-0">
+            <div className="flex flex-wrap gap-x-5 gap-y-2 mt-2 md:mt-0">
               <a href={cert.file} target="_blank" rel="noreferrer" className="action-link">{t('certifications.view')}</a>
               {cert.verifyUrl && (
                 <a href={cert.verifyUrl} target="_blank" rel="noreferrer" className="action-link">{t('certifications.verify')}</a>
