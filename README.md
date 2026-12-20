@@ -108,6 +108,7 @@ Drop the image into `public/assets/` and it will appear in the Projects section.
   Portfolio PDF, single-column ATS PDF and editable ATS DOCX in each language.
   Check the Word layout in a compatible editor. PDF builds enforce one A4 page.
   The site selects the language in `src/lib/useCv.ts`.
+  Run `python3 tests/cv.py` with Node 22, Chromium and Poppler installed to check the committed CVs and compare two isolated builds.
 
 ## Contact form (EmailJS)
 

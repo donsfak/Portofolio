@@ -31,22 +31,31 @@ function pinDates(pdf, digits) {
   return out;
 }
 
-import { Document, HeadingLevel, Packer, Paragraph, TextRun } from 'docx';
+import { ConcreteHyperlink, Document, HeadingLevel, Packer, Paragraph, TextRun } from 'docx';
 import JSZip from 'jszip';
 
 async function word(page, date) {
   const blocks = await page.evaluate(() => Array.from(document.querySelectorAll('h1,h2,h3,p'), el => ({
     tag: el.className || el.tagName,
-    runs: Array.from(el.childNodes, n => ({ text: n.textContent, bold: ['STRONG','MARK'].includes(n.nodeName) })),
+    runs: Array.from(el.childNodes, n => ({ text: n.textContent, href: n.href, bold: ['STRONG','MARK'].includes(n.nodeName) })),
   })));
+  const links = [];
   const levels = { H1: HeadingLevel.TITLE, H2: HeadingLevel.HEADING_1, H3: HeadingLevel.HEADING_2 };
   const children = blocks.map(({tag, runs}) => new Paragraph({
     heading: levels[tag],
     spacing: { before: tag === 'H2' ? 165 : tag === 'H3' ? 70 : 30, after: 0, line: 268 },
-    children: runs.map(run => new TextRun({
-      ...run, font: 'Arial', color: '121A2B', bold: run.bold || tag !== 'P',
-      size: ({ H1: 40, H2: 24, H3: 21, role: 24 })[tag] ?? 21,
-    })),
+    children: runs.map(({ href, text, bold }) => {
+      const run = new TextRun({
+        text, font: 'Arial', color: '121A2B', bold: bold || tag !== 'P',
+        size: ({ H1: 40, H2: 24, H3: 21, role: 24 })[tag] ?? 21,
+        underline: href ? {} : undefined,
+      });
+      if (!href) return run;
+      // ExternalHyperlink uses random relationship IDs. Use stable IDs for reproducible DOCX.
+      const link = new ConcreteHyperlink([run], 'cvLink' + links.length, undefined, href);
+      links.push({ id: link.linkId, href });
+      return link;
+    }),
   }));
   const doc = new Document({
     creator: 'Soro Falibeta Adam Khalif', title: await page.title(),
@@ -55,6 +64,11 @@ async function word(page, date) {
       margin: { top: 720, bottom: 720, left: 800, right: 800 },
     } }, children }],
   });
+  for (const { id, href } of links) {
+    doc.Document.Relationships.addRelationship(id,
+      'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink',
+      href, 'External');
+  }
   // Pin Word metadata and ZIP timestamps as well as the PDF dates.
   const zip = await JSZip.loadAsync(await Packer.toBuffer(doc));
   const core = 'docProps/core.xml';
