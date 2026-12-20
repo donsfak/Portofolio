@@ -413,16 +413,18 @@ for (const [lang, file] of [['fr', 'CV_Falibeta_Soro.pdf'], ['en', 'CV_Falibeta_
   await page.goto(BASE, { waitUntil: 'networkidle' });
   const links = await page.$$eval('a[download]', as => as.map(a => a.getAttribute('href')));
   const main = '/assets/' + file;
-  const ats = main.replace('.pdf', '_ATS');
-  for (const [path, signature] of [[main, '%PDF-'], [ats + '.pdf', '%PDF-'], [ats + '.docx', 'PK']]) {
-    const count = links.filter(h => h === path).length;
-    const res = await page.request.get(BASE + path);
-    const body = await res.body();
-    record(`CV ${lang.toUpperCase()} : ${count} liens vers ${path}`,
-      count >= (path === main ? 3 : 1) && res.ok() && body.subarray(0, signature.length).toString() === signature);
+  const res = await page.request.get(BASE + main);
+  record(`CV ${lang.toUpperCase()} : PDF Portfolio servi`,
+    res.ok() && (await res.body()).subarray(0, 5).toString() === '%PDF-');
+  record(`CV ${lang.toUpperCase()} : uniquement le PDF dans la langue choisie`,
+    links.length >= 3 && links.every(h => h === main) && await page.locator('a[href*="_ATS"]').count() === 0);
+  for (const ext of ['pdf', 'docx']) {
+    const path = main.replace('.pdf', '_ATS.' + ext);
+    const old = await page.request.get(BASE + path);
+    // Some SPA hosts return index.html for unknown paths.
+    record(`Ancien CV absent : ${path}`, old.status() === 404 ||
+      (old.ok() && old.headers()['content-type']?.includes('text/html')));
   }
-  record(`CV ${lang.toUpperCase()} : langue des liens`,
-    links.every(h => [main, ats + '.pdf', ats + '.docx'].includes(h)));
   await ctx.close();
 }
 

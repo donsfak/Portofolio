@@ -1,4 +1,5 @@
 """Check shipped CVs and two isolated builds. Requires Chromium and Poppler."""
+import os
 import re
 import subprocess
 import tempfile
@@ -52,19 +53,28 @@ def build(directory):
     out = directory / 'public/assets'
     out.mkdir(parents=True)
     (directory / 'cv').symlink_to(ROOT / 'cv')
-    subprocess.run(['node', ROOT / 'scripts/build-cv.mjs'], cwd=directory, check=True)
-    return out
+    home = directory / 'home'
+    home.mkdir()
+    env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
+    env.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(Path.home() / '.cache/ms-playwright'))
+    subprocess.run(['node', ROOT / 'scripts/build-cv.mjs'], cwd=directory, check=True, env=env)
+    assert not list(out.glob('*_ATS.*')), 'ATS files generated in public assets'
+    return out, home / 'Documents/Portfolio/CV-ATS'
 
 
 with tempfile.TemporaryDirectory() as temp:
-    first, second = (build(Path(temp) / run) for run in ('first', 'second'))
+    for folder in (ROOT / 'public', ROOT / 'dist'):
+        assert not list(folder.rglob('*_ATS.*')), f'Public ATS file in {folder}'
+    builds = [build(Path(temp) / run) for run in ('first', 'second')]
     for lang, suffix in [('fr', ''), ('en', '_EN')]:
         html = (ROOT / f'cv/cv-{lang}.html').read_text()
         assert f'<html lang="{lang}">' in html
         for ext in ('.pdf', '_ATS.pdf', '_ATS.docx'):
             name = f'CV_Falibeta_Soro{suffix}{ext}'
+            first, second = (public if ext == '.pdf' else local for public, local in builds)
             assert (first / name).read_bytes() == (second / name).read_bytes(), name
             # Fonts can differ between developer machines and CI. Compare content across hosts.
-            for folder in (ASSETS, first):
-                check(folder / name, html)
+            check(first / name, html)
+            if ext == '.pdf':
+                check(ASSETS / name, html)
             print('Verified', name)

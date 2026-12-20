@@ -4,10 +4,12 @@
 //   to the source's <meta name="cv-date"> (same byte length, so the PDF's
 //   cross-reference offsets stay valid): unchanged content → identical bytes.
 import { chromium } from 'playwright-core';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { homedir } from 'node:os';
 
+const atsDir = resolve(homedir(), 'Documents', 'Portfolio', 'CV-ATS');
 const CVS = [
   { source: 'cv/cv-fr.html', output: 'public/assets/CV_Falibeta_Soro.pdf' },
   { source: 'cv/cv-en.html', output: 'public/assets/CV_Falibeta_Soro_EN.pdf' },
@@ -86,7 +88,7 @@ try {
     const page = await browser.newPage();
     await page.goto(pathToFileURL(resolve(source)).href);
     const date = new Date(await page.locator('meta[name=cv-date]').getAttribute('content'));
-    const ats = output.replace('.pdf', '_ATS');
+    const ats = resolve(atsDir, basename(output, '.pdf') + '_ATS');
     for (const name of [output, ats + '.pdf']) {
       if (name !== output) await page.evaluate(() => document.body.classList.add('ats'));
       const raw = await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true, tagged: true });
@@ -100,6 +102,7 @@ try {
 } finally {
   await browser.close();
 }
+mkdirSync(atsDir, { recursive: true });
 for (const [name, contents] of files) {
   writeFileSync(name, contents);
   console.log('✓', name);

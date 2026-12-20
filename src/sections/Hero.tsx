@@ -8,8 +8,6 @@ import { useCv } from '../lib/useCv';
 export function Hero() {
   const { t } = useTranslation();
   const cv = useCv();
-  const atsPdf = useCv('pdf');
-  const atsWord = useCv('docx');
 
   return (
     <section className="hero relative isolate max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-26 md:pt-28 pb-9 md:pb-12 grid grid-cols-[1fr_34%] md:grid-cols-[1fr_42%] gap-x-4 md:gap-x-10 items-center">
@@ -52,12 +50,7 @@ export function Hero() {
             <Download className="hidden min-[370px]:block size-4" aria-hidden="true" />{t('hero.downloadCv')}
           </a>
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 text-sm">
-          <span className="text-slate">{t('hero.ats')}</span>
-          <a {...atsPdf} className="action-link py-2" aria-label="CV ATS PDF">PDF</a>
-          <a {...atsWord} className="action-link py-2" aria-label="CV ATS Word">Word</a>
-        </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between sm:justify-start sm:gap-5">
+        <div className="mt-5 flex flex-wrap items-center justify-between sm:justify-start sm:gap-5">
           <span className="inline-flex items-center gap-1 text-sm text-slate">
             <MapPin className="size-4" aria-hidden="true" />{LOCATION}
           </span>
