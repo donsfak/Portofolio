@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",
-    "framer-motion": "^12.23.25",
+    "framer-motion": "^15.0.3",
     "i18next": "^27.2.15",
     "i18next-browser-languagedetector": "^8.3.2",
     "lucide-react": "^0.344.0",
