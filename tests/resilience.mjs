@@ -211,8 +211,9 @@ for (const [label, init] of [
   const demo = page.getByRole('button', { name: /Captures|Screenshots/i }).first();
   for (let i = 0; i < 30; i++) {
     await demo.click();
+    await page.getByRole('dialog').waitFor();
     await page.mouse.click(5, 5);
-    await page.waitForTimeout(30);
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
   }
   const after = await heap();
   record('Stress (300 scrolls, 100 thèmes, 40 langues, 30 modales) : 0 erreur', log.errors.length === 0, `${((Date.now() - t0) / 1000).toFixed(1)} s, ${log.errors.slice(0, 2).join(' | ')}`);
@@ -259,10 +260,10 @@ for (const [label, init] of [
   record('A11y : champs reliés à un <label>', a11y.unlabeled === 0, `${a11y.unlabeled} non reliés`);
   record('HTML valide : pas de <button> dans <a>', a11y.nestedInteractive === 0, `${a11y.nestedInteractive} imbrications`);
   await page.getByRole('button', { name: /Captures|Screenshots/i }).first().click();
+  await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(400);
-  const modalOpen = await page.evaluate(() => !!document.querySelector('.fixed.inset-0.z-50'));
-  record('A11y : la modale se ferme avec Échap', !modalOpen);
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+  record('A11y : la modale se ferme avec Échap', await page.getByRole('dialog').count() === 0);
   await ctx.close();
 }
 
