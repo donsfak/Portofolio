@@ -14,7 +14,7 @@ Personal portfolio website built with React, TypeScript, and Tailwind CSS. Featu
 |---|---|
 | Framework | React 18 + TypeScript |
 | Styling | Tailwind CSS v4 |
-| Build | Vite 8 (Node ≥ 22, see `.nvmrc`) |
+| Build | Vite 8 (Node 22.13+ LTS or 24+, see `.nvmrc`) |
 | i18n | i18next (EN / FR) |
 | Animations | Framer Motion (modal), CSS animations |
 | Icons | Lucide React |
@@ -34,7 +34,7 @@ Personal portfolio website built with React, TypeScript, and Tailwind CSS. Featu
 ## Getting Started
 
 ```bash
-# Node 22+ required (nvm users: `nvm use`). npm scripts that need it (dev, build,
+# Node 22.13+ LTS or 24+ required (nvm users: `nvm use`). npm scripts that need it (dev, build,
 # preview, cv, test:resilience) re-run themselves with nvm's Node 22 if the shell's node is older.
 nvm use
 

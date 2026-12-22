@@ -19,7 +19,6 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
   useEffect(() => {
     if (!isOpen) return;
     document.body.style.overflow = 'hidden';
-    setCurrentImageIndex(0);
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => {
