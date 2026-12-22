@@ -1,10 +1,14 @@
-import { useCallback, useState } from 'react';
+import { lazy, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Github, Images } from 'lucide-react';
-import { ProjectModal } from '../components/ProjectModal';
+import { DeferredContent } from '../components/DeferredContent';
 import { PROJECTS, type Project } from '../data/portfolio';
+import { useNearViewport } from '../lib/useNearViewport';
 import { useLocalized } from '../lib/useLocalized';
 
+const ProjectModal = lazy(() => import('../components/ProjectModal').then(module => ({
+  default: module.ProjectModal,
+})));
 const FILTERS = ['all', ...new Set(PROJECTS.map(p => p.category))] as const;
 
 interface CardProps { project: Project; featured?: boolean; onScreenshots: (p: Project) => void }
@@ -63,6 +67,7 @@ function ProjectCard({ project, featured = false, onScreenshots }: CardProps) {
 export function Projects() {
   const { t } = useTranslation();
   const l = useLocalized();
+  const [projects, nearProjects] = useNearViewport<HTMLElement>();
   const [activeFilter, setActiveFilter] = useState<(typeof FILTERS)[number]>('all');
   const [selected, setSelected] = useState<Project | null>(null);
   const closeModal = useCallback(() => setSelected(null), []);
@@ -74,7 +79,7 @@ export function Projects() {
 
   return (
     <>
-      <section id="projects" className="section-container">
+      <section ref={projects} id="projects" className="section-container">
         <div className="section-head">
           <h2 className="section-heading">{t('projects.title')}</h2>
           <div className="flex flex-wrap gap-2" role="group" aria-label={t('projects.title')}>
@@ -92,8 +97,12 @@ export function Projects() {
         </div>
       </section>
 
-      <ProjectModal key={selected?.title.fr} isOpen={selected !== null} onClose={closeModal}
-        project={selected && { title: l(selected.title), screenshots: selected.screenshots ?? [] }} />
+      {(nearProjects || selected) && (
+        <DeferredContent silent={!selected} onClose={closeModal}>
+          <ProjectModal key={selected?.title.fr} isOpen={selected !== null} onClose={closeModal}
+            project={selected && { title: l(selected.title), screenshots: selected.screenshots ?? [] }} />
+        </DeferredContent>
+      )}
     </>
   );
 }

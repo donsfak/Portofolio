@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { lazy, useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GithubStats } from './components/GithubStats';
 import { Certifications } from './components/Certifications';
-import { CaseStudyDataTour } from './components/CaseStudyDataTour';
+import { DeferredContent } from './components/DeferredContent';
 import { CASE_STUDY_DATATOUR, NAV_LINKS } from './data/portfolio';
 import { Navbar } from './sections/Navbar';
 import { Hero } from './sections/Hero';
@@ -14,6 +14,9 @@ import { KeyFigures } from './sections/KeyFigures';
 import { Method } from './sections/Method';
 import { Contact } from './sections/Contact';
 import { Footer } from './sections/Footer';
+
+const CaseStudyDataTour = lazy(() => import('./components/CaseStudyDataTour'));
+const closeCaseStudy = () => { window.location.hash = ''; };
 
 type Theme = 'light' | 'dark';
 
@@ -107,7 +110,9 @@ function App() {
 
       {/* Case study overlay (hash-routed, needs no server rewrites) */}
       {route === CASE_STUDY_DATATOUR && (
-        <CaseStudyDataTour onBack={() => { window.location.hash = ''; }} />
+        <DeferredContent onClose={closeCaseStudy}>
+          <CaseStudyDataTour onBack={closeCaseStudy} />
+        </DeferredContent>
       )}
     </div>
   );
