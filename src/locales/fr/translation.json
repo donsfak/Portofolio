@@ -128,6 +128,10 @@
     "stars": "Étoiles",
     "updated": "Mis à jour le"
   },
+  "deferred": {
+    "loading": "Chargement…",
+    "error": "Ce contenu est indisponible. Rechargez la page pour réessayer."
+  },
   "modal": {
     "close": "Fermer",
     "previous": "Image précédente",

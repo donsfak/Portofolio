@@ -1,7 +1,12 @@
-import { useEffect, useState } from 'react';
-import { GitHubCalendar } from 'react-github-calendar';
+import { useNearViewport } from '../lib/useNearViewport';
+import { lazy, useEffect, useState } from 'react';
+import { DeferredContent } from './DeferredContent';
 import { useTranslation } from 'react-i18next';
 import { Star } from 'lucide-react';
+
+const GitHubCalendar = lazy(() => import('react-github-calendar').then(module => ({
+  default: module.GitHubCalendar,
+})));
 
 const GITHUB_USERNAME = 'donsfak';
 const CACHE_KEY = 'github-stats-cache';
@@ -97,6 +102,7 @@ async function fetchGithubData(): Promise<GithubData> {
 
 export function GithubStats({ theme }: { theme: 'light' | 'dark' }) {
   const { t, i18n } = useTranslation();
+  const [calendar, nearCalendar] = useNearViewport<HTMLDivElement>('500px');
   const [data, setData] = useState<GithubData | null>(null);
 
   useEffect(() => {
@@ -116,14 +122,18 @@ export function GithubStats({ theme }: { theme: 'light' | 'dark' }) {
         </a>
       </div>
 
-      <div className="panel p-5 md:p-8 overflow-x-auto">
-        <GitHubCalendar
-          username={GITHUB_USERNAME}
-          colorScheme={theme}
-          theme={CALENDAR_THEME}
-          fontSize={12}
-          labels={{ totalCount: `{{count}} ${t('github.contributionsLastYear')}` }}
-        />
+      <div ref={calendar} className="panel min-h-60 p-5 md:p-8 overflow-x-auto">
+        {nearCalendar && (
+          <DeferredContent>
+            <GitHubCalendar
+              username={GITHUB_USERNAME}
+              colorScheme={theme}
+              theme={CALENDAR_THEME}
+              fontSize={12}
+              labels={{ totalCount: `{{count}} ${t('github.contributionsLastYear')}` }}
+            />
+          </DeferredContent>
+        )}
       </div>
 
       {data && (

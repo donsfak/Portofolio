@@ -57,6 +57,35 @@ const rootFilled = page => page.evaluate(() => (document.getElementById('root')?
   await ctx.close();
 }
 
+// Deferred code should not block the initial render or take the whole page down.
+{
+  const { ctx, page } = await newPage({ viewport: { width: 390, height: 844 } });
+  const chunks = [];
+  await ctx.route(/\/assets\/.*\.js$/, route => {
+    const url = route.request().url();
+    chunks.push(url);
+    return /ProjectModal-|CaseStudyDataTour-/.test(url) ? route.abort() : route.continue();
+  });
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  record('Accueil mobile : un seul fichier JavaScript initial', chunks.length === 1, chunks.join(', '));
+
+  await page.getByRole('button', { name: /Captures/i }).first().click();
+  const notice = page.getByRole('alert').filter({ hasText: 'indisponible' });
+  await notice.waitFor({ timeout: 5000 });
+  await page.keyboard.press('Escape');
+  await notice.waitFor({ state: 'hidden' });
+  record('Galerie indisponible : fermeture avec Échap', chunks.some(url => url.includes('ProjectModal-')));
+
+  await page.evaluate(() => { location.hash = '#/etude-de-cas/data-tour-2026'; });
+  await notice.waitFor({ timeout: 5000 });
+  await page.getByRole('button', { name: 'Fermer', exact: true }).click();
+  await notice.waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => !document.body.style.overflow);
+  record('Étude indisponible : retour au portfolio et au CV',
+    chunks.some(url => url.includes('CaseStudyDataTour-')) && await page.locator('.hero a[download]').isVisible());
+  await ctx.close();
+}
+
 // 2. Services tiers indisponibles (GitHub API, skillicons, Google Fonts, calendrier)
 {
   const { ctx, page, log } = await newPage();
@@ -182,8 +211,9 @@ for (const [label, init] of [
   const demo = page.getByRole('button', { name: /Captures|Screenshots/i }).first();
   for (let i = 0; i < 30; i++) {
     await demo.click();
+    await page.getByRole('dialog').waitFor();
     await page.mouse.click(5, 5);
-    await page.waitForTimeout(30);
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
   }
   const after = await heap();
   record('Stress (300 scrolls, 100 thèmes, 40 langues, 30 modales) : 0 erreur', log.errors.length === 0, `${((Date.now() - t0) / 1000).toFixed(1)} s, ${log.errors.slice(0, 2).join(' | ')}`);
@@ -230,10 +260,10 @@ for (const [label, init] of [
   record('A11y : champs reliés à un <label>', a11y.unlabeled === 0, `${a11y.unlabeled} non reliés`);
   record('HTML valide : pas de <button> dans <a>', a11y.nestedInteractive === 0, `${a11y.nestedInteractive} imbrications`);
   await page.getByRole('button', { name: /Captures|Screenshots/i }).first().click();
+  await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(400);
-  const modalOpen = await page.evaluate(() => !!document.querySelector('.fixed.inset-0.z-50'));
-  record('A11y : la modale se ferme avec Échap', !modalOpen);
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+  record('A11y : la modale se ferme avec Échap', await page.getByRole('dialog').count() === 0);
   await ctx.close();
 }
 
@@ -245,7 +275,7 @@ for (const [label, init] of [
   const french = ['En cours', 'Reconnaissance faciale', 'Suivi des tickets', 'Ouvre votre messagerie'].filter(w => text.includes(w));
   record('Version EN : expériences, projets et contact traduits', french.length === 0 && text.includes('Present'), french.join(', '));
   await page.evaluate(() => { window.location.hash = '#/etude-de-cas/data-tour-2026'; });
-  await page.waitForTimeout(500);
+  await page.locator('#cs-results').waitFor({ state: 'attached' });
   const cs = await page.evaluate(() => document.body.innerText);
   const csFrench = ['Retour au portfolio', 'Décisions techniques', 'Ce que j'].filter(w => cs.includes(w));
   record('Version EN : étude de cas traduite', csFrench.length === 0 && cs.includes('Key technical decisions'), csFrench.join(', '));
@@ -330,6 +360,7 @@ for (const [label, init] of [
   const { ctx, page } = await newPage();
   await page.goto(BASE + '/#/etude-de-cas/data-tour-2026', { waitUntil: 'networkidle' });
   const toc = page.locator('nav[aria-label] ol button');
+  await toc.first().waitFor();
   const count = await toc.count();
   await toc.nth(4).click();
   await page.waitForTimeout(1200);

@@ -344,7 +344,7 @@ function Section({ id, n, title, children }: { id: SectionId; n: number; title: 
   );
 }
 
-export function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
+export default function CaseStudyDataTour({ onBack }: { onBack: () => void }) {
   const { i18n } = useTranslation();
   const cv = useCv();
   const c = TEXT[i18n.language?.startsWith('en') ? 'en' : 'fr'];
