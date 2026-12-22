@@ -92,7 +92,7 @@ export function Projects() {
         </div>
       </section>
 
-      <ProjectModal isOpen={selected !== null} onClose={closeModal}
+      <ProjectModal key={selected?.title.fr} isOpen={selected !== null} onClose={closeModal}
         project={selected && { title: l(selected.title), screenshots: selected.screenshots ?? [] }} />
     </>
   );
