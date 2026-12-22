@@ -12,7 +12,7 @@ Personal portfolio website built with React, TypeScript, and Tailwind CSS. Featu
 
 | Layer | Tools |
 |---|---|
-| Framework | React 18 + TypeScript |
+| Framework | React 19 + TypeScript |
 | Styling | Tailwind CSS v4 |
 | Build | Vite 8 (Node 22.13+ LTS or 24+, see `.nvmrc`) |
 | i18n | i18next (EN / FR) |
