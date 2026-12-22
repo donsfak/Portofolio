@@ -81,15 +81,15 @@ export const EXPERIENCES: Experience[] = [
 
 export const PROJECTS: Project[] = [
   {
-    title: { fr: 'FaceGuard — Reconnaissance faciale', en: 'FaceGuard — Face Recognition' },
+    title: { fr: 'FaceGuard — Pointage par reconnaissance faciale', en: 'FaceGuard — Face recognition for attendance' },
     description: {
-      fr: "Contrôle d'accès par reconnaissance faciale en temps réel. Plateforme web FastAPI avec enrôlement guidé et tableau de bord de présence.",
-      en: 'Real-time face recognition access control. FastAPI web platform with guided enrollment and an attendance dashboard.',
+      fr: "Le scanner demande de tourner la tête avant de valider un pointage pour limiter la fraude par photo. Les pointages restent enregistrés hors connexion et se synchronisent avec Supabase au retour du réseau.",
+      en: 'The scanner asks users to turn their head before checking in to help detect photo spoofing. Attendance records are saved locally and synced with Supabase when connectivity returns.',
     },
-    metric: { fr: '0 faux positif sur 109 inconnus, EER de 0,10 %', en: '0 false positives on 109 unknown faces, 0.10% EER' },
+    metric: { fr: '5 personnes inscrites, 12 photos sur 12 reconnues lors d’une autre séance, aucun faux positif sur 109 visages inconnus', en: '5 enrolled participants, 12 of 12 photos recognised in a separate session, zero false positives on 109 unknown faces' },
     image: 'assets/faceguard/scanner.webp',
-    screenshots: ['assets/faceguard/scanner.webp', 'assets/faceguard/tableau_de_bord.webp', 'assets/faceguard/enrolement.webp', 'assets/faceguard/personnes.webp'],
-    technologies: ['Python', 'OpenCV', 'FastAPI', 'Docker', 'ArcFace', 'FAISS', 'Supabase'],
+    screenshots: ['scanner', 'tableau_de_bord', 'enrolement', 'personnes', 'similarites'].map(name => `assets/faceguard/${name}.webp`),
+    technologies: ['Python', 'ArcFace', 'FAISS', 'OpenCV', 'FastAPI', 'React', 'SQLite', 'Supabase', 'Docker'],
     category: 'dataScience',
     github: 'https://github.com/donsfak/FaceGuard',
     demo: 'details',
@@ -110,12 +110,12 @@ export const PROJECTS: Project[] = [
   {
     title: { fr: 'Weather Insights', en: 'Weather Insights' },
     description: {
-      fr: "Application météo Flutter complète : prévisions en temps réel, indice de qualité de l'air, indice UV, précipitations et recommandations vestimentaires intelligentes. Mode sombre et animations soignées.",
-      en: 'Comprehensive Flutter weather app with real-time forecasts, air quality index, UV index, precipitation data, and smart clothing recommendations. Built with dark mode support and beautiful animations.',
+      fr: "Les prévisions suivent l’heure locale de la ville recherchée. Des graphiques interactifs et des relevés chiffrés permettent de comparer température, humidité et risque de pluie. L’application affiche aussi la qualité de l’air et l’indice UV maximal du jour.",
+      en: 'Forecasts follow the local time of the selected city. Interactive charts and numerical readings let users compare temperature, humidity and rain probability. The app also shows air quality and the daily peak UV index.',
     },
-    image: 'assets/weather.webp',
-    screenshots: ['assets/weather.webp'],
-    technologies: ['Flutter', 'Firebase', 'API', 'ML'],
+    image: 'assets/weather/mobile.webp',
+    screenshots: ['mobile', 'graphiques', 'analyses', 'air', 'previsions', 'profil'].map(name => `assets/weather/${name}.webp`),
+    technologies: ['Flutter', 'Dart', 'Hive', 'fl_chart', 'Node.js', 'OpenWeather', 'Open-Meteo', 'Railway'],
     category: 'mobile',
     github: 'https://github.com/donsfak/weather_insights',
     demo: 'details',

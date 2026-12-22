@@ -60,7 +60,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
-            className="relative w-full max-w-6xl bg-gray-900 rounded-2xl overflow-hidden shadow-2xl border border-white/10"
+            className="relative w-full max-w-6xl max-h-[95dvh] bg-gray-900 rounded-2xl overflow-y-auto shadow-2xl border border-white/10"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-white/10 bg-gray-900/50">
@@ -75,17 +75,17 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
             </div>
 
             {/* Image Gallery */}
-            <div className="relative aspect-video bg-black flex items-center justify-center">
+            <div className="relative min-h-[min(62dvh,60vw,44rem)] bg-black flex items-center justify-center">
               <AnimatePresence mode="wait">
                 <motion.img
                   key={currentImageIndex}
                   src={project.screenshots[currentImageIndex]}
-                  alt={`Screenshot ${currentImageIndex + 1}`}
+                  alt={project.title + ' — ' + t('modal.image', { n: currentImageIndex + 1 })}
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -20 }}
                   transition={{ duration: 0.3 }}
-                  className="max-h-[70vh] w-auto max-w-full object-contain"
+                  className="max-h-[min(62dvh,44rem)] w-auto max-w-full object-contain"
                 />
               </AnimatePresence>
 
@@ -95,14 +95,14 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
                   <button
                     onClick={(e) => { e.stopPropagation(); prevImage(); }}
                     aria-label={t('modal.previous')}
-                    className="absolute left-4 p-3 rounded-full bg-black/50 text-white hover:bg-white/20 transition-all backdrop-blur-sm"
+                    className="absolute left-0 sm:left-4 p-3 rounded-full bg-black/50 text-white hover:bg-white/20 transition-all backdrop-blur-sm"
                   >
                     <ChevronLeft className="w-6 h-6" />
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); nextImage(); }}
                     aria-label={t('modal.next')}
-                    className="absolute right-4 p-3 rounded-full bg-black/50 text-white hover:bg-white/20 transition-all backdrop-blur-sm"
+                    className="absolute right-0 sm:right-4 p-3 rounded-full bg-black/50 text-white hover:bg-white/20 transition-all backdrop-blur-sm"
                   >
                     <ChevronRight className="w-6 h-6" />
                   </button>
@@ -112,7 +112,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
 
             {/* Thumbnails / Footer */}
             <div className="p-4 bg-gray-900 border-t border-white/10 overflow-x-auto">
-              <div className="flex gap-2 justify-center">
+              <div className="flex gap-2 w-max mx-auto">
                 {project.screenshots.map((shot, index) => (
                   <button
                     key={index}
@@ -122,7 +122,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
                       currentImageIndex === index ? 'border-marker opacity-100' : 'border-transparent opacity-50 hover:opacity-100'
                     }`}
                   >
-                    <img src={shot} alt={`Thumbnail ${index + 1}`} className="w-full h-full object-cover" />
+                    <img src={shot} alt="" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
