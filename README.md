@@ -117,6 +117,9 @@ Drop the image into `public/assets/` and it will appear in the Projects section.
 The page displays a dated snapshot of public statistics from `src/data/github-snapshot.json`.
 When the calendar approaches the viewport, the browser checks `/api/github-stats` unless it has a recent local copy.
 Vercel caches successful responses for 30 minutes and retries fallback responses after one minute.
+Each warm function instance also shares one in-flight refresh and keeps the last successful
+response. After a failure it waits 60 seconds before retrying. Cold instances start with the
+checked-in snapshot. This protects the upstream quota per instance, without tracking visitor IPs.
 The endpoint reads only public data for donsfak, with a four-second timeout and no access token.
 Stars cover up to 100 recently pushed repositories. Commit search can fall back independently.
 The contribution calendar uses its own provider.
@@ -146,6 +149,13 @@ To receive messages directly in your inbox:
 3. **Redeploy**: `VITE_*` variables are inlined at build time, so a new build is required.
 4. Check: the submit button reads "Envoyer le message" (not "Ouvrir ma messagerie").
    In EmailJS → Account → Security, restrict the key to your domain.
+
+The browser rejects concurrent submissions and stores only a retry timestamp in local storage.
+The initial cooldown is 10 seconds, extended to 30 seconds after success or 60 seconds on HTTP 429.
+When writes are blocked the current tab keeps the deadline in memory. If the browser denies access
+to the storage object entirely, the SDK cannot initialize and the form offers the mailto fallback.
+These are duplicate-send safeguards. Provider-side abuse controls and account quotas remain necessary.
+The Vercel firewall does not govern direct browser calls to EmailJS.
 
 For local development, put the same three lines in a `.env.local` file (git-ignored).
 
