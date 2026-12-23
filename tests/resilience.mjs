@@ -167,6 +167,8 @@ for (const scenario of ['offline', 'stale', 'fresh', 'malformed']) {
   record(`GitHub (${scenario}) : statistiques avant défilement`, calls === 0 && await followers.textContent() === String(initial));
   await page.locator('#github').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => performance.getEntriesByType('resource').some(r => r.name.endsWith('/api/github-stats')));
+  // The response can finish before React commits the updated count.
+  if (scenario === 'fresh') await followers.filter({ hasText: /^73$/ }).waitFor({ state: 'attached' });
   await page.waitForLoadState('networkidle');
   record(`GitHub (${scenario}) : données après actualisation`,
     calls === 1 && await followers.textContent() === String(scenario === 'fresh' ? 73 : initial));
