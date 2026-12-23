@@ -13,6 +13,27 @@ const FILTERS = ['all', ...new Set(PROJECTS.map(p => p.category))] as const;
 
 interface CardProps { project: Project; featured?: boolean; onScreenshots: (p: Project) => void }
 
+// Only the cards use resized images. Unknown assets keep their original URL.
+const previews: Record<string, [string, number, number]> = {
+  'assets/faceguard/scanner.webp': ['scanner', 1366, 745],
+  'assets/case-study/courbes-pr.webp': ['courbes-pr', 1029, 772],
+  'assets/weather/mobile.webp': ['mobile', 720, 1600],
+  'assets/weather/graphiques.webp': ['graphiques', 720, 1600],
+  'assets/weather/analyses.webp': ['analyses', 720, 1600],
+  'assets/trackers_1.png': ['trackers_1', 369, 816],
+  'assets/trackers_2.png': ['trackers_2', 369, 816],
+  'assets/trackers_3.png': ['trackers_3', 369, 816],
+};
+
+function preview(src: string, wide = false) {
+  if (!previews[src]) return { src };
+  const [name, width, height] = previews[src];
+  const thumb = `/assets/thumbs/${name}.webp`;
+  return wide
+    ? { src, width, height, srcSet: `${thumb} 640w, ${src} ${width}w`, sizes: '(min-width: 1024px) 560px, 90vw' }
+    : { src: thumb, width, height };
+}
+
 function ProjectCard({ project, featured = false, onScreenshots }: CardProps) {
   const { t } = useTranslation();
   const l = useLocalized();
@@ -24,11 +45,11 @@ function ProjectCard({ project, featured = false, onScreenshots }: CardProps) {
       <div className={`project-stage ${wide ? 'lg:col-span-7' : 'mobile'} ${featured ? 'featured' : ''}`}>
         {wide ? (
           <div className="browser-frame motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]">
-            <img src={project.image} alt="" loading="lazy" className={`w-full ${featured ? 'bg-white p-2' : ''}`} />
+            <img {...preview(project.image, true)} alt="" loading="lazy" className={`w-full ${featured ? 'bg-white p-2' : ''}`} />
           </div>
         ) : (
           (project.screenshots ?? [project.image]).slice(0, 3).map(src => (
-            <img key={src} src={src} alt="" loading="lazy" />
+            <img key={src} {...preview(src)} alt="" loading="lazy" />
           ))
         )}
       </div>

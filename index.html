@@ -10,7 +10,7 @@
          Google Fonts, EmailJS (contact form). -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://skillicons.dev https://avatars.githubusercontent.com; connect-src 'self' https://api.github.com https://github-contributions-api.jogruber.de https://api.emailjs.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://skillicons.dev https://avatars.githubusercontent.com; connect-src 'self' https://api.github.com https://github-contributions-api.jogruber.de https://api.emailjs.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="color-scheme" content="dark light" />
@@ -53,13 +53,10 @@
       content="Data scientist in Abidjan: fraud detection, computer vision and machine learning. National champion, Data Tour 2026."
     />
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" media="(min-width: 768px)" fetchpriority="high"
+      imagesrcset="/assets/thumbs/portrait-480.webp 480w, /assets/thumbs/portrait-800.webp 800w, /assets/portrait-soro.webp 1122w"
+      imagesizes="(min-width: 1024px) 390px, 40vw" />
   </head>
   <body>
     <div id="root"></div>
