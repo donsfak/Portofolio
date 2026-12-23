@@ -48,7 +48,7 @@ export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarP
             </a>
           ))}
           <span className="w-px h-5 bg-rule" aria-hidden="true" />
-          <button onClick={changeLang} lang={otherLang.short.toLowerCase()} aria-label={otherLang.label}
+          <button onClick={changeLang} lang={otherLang.short.toLowerCase()} aria-label={`${otherLang.short} — ${otherLang.label}`}
             className="text-sm font-semibold text-slate hover:text-ink transition-colors">
             {otherLang.short}
           </button>
