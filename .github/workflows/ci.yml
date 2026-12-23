@@ -103,3 +103,48 @@ jobs:
           npm run test:resilience
         env:
           EMAILJS_BASE: http://localhost:4174
+
+  lighthouse:
+    name: Lighthouse (${{ matrix.profile }})
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [mobile, desktop]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Audit the production build three times
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          url=http://127.0.0.1:4173/
+          curl -fsS --retry 10 --retry-connrefused "$url" -o /dev/null
+          mkdir reports
+          options=()
+          if [[ "$PROFILE" == desktop ]]; then options+=(--preset=desktop); fi
+          for i in 1 2 3; do
+            npx --yes lighthouse@13.9.1 "$url" "${options[@]}" --quiet \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --output=json --output=html --output-path="reports/$PROFILE$i"
+          done
+          node scripts/lighthouse-summary.mjs "$PROFILE" reports
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-${{ matrix.profile }}
+          path: reports/
+          retention-days: 7
