@@ -358,7 +358,7 @@
   .project-stage.featured { background: var(--marker); }
   .project-stage.mobile { @apply gap-3 h-80; }
   .project-stage.mobile img {
-    @apply max-w-full max-h-full object-contain;
+    @apply w-auto h-auto max-w-full max-h-full object-contain;
     box-shadow: 0 0 0 4px var(--tile), 0 14px 30px #070b1480;
   }
   .project-stage.mobile img + img { @apply hidden sm:block md:hidden lg:block; }
