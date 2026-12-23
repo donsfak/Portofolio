@@ -1,3 +1,4 @@
+import snapshot from '../data/github-snapshot.json';
 import { useNearViewport } from '../lib/useNearViewport';
 import { lazy, useEffect, useState } from 'react';
 import { DeferredContent } from './DeferredContent';
@@ -23,7 +24,6 @@ interface GithubData {
 interface RepoInfo {
   name: string;
   description: string | null;
-  html_url: string;
   language: string | null;
   stargazers_count: number;
   pushed_at: string;
@@ -48,68 +48,58 @@ const LANGUAGE_COLORS: Record<string, string> = {
   Swift: '#F05138',
 };
 
-function readCache(): { data: GithubData; timestamp: number } | null {
-  try {
-    const cached = localStorage.getItem(CACHE_KEY);
-    return cached ? JSON.parse(cached) : null;
-  } catch {
-    return null;
-  }
+interface Snapshot { data: GithubData; timestamp: number }
+
+function valid(value: unknown): value is Snapshot {
+  const { timestamp, data } = (value ?? {}) as Partial<Snapshot>;
+  return typeof timestamp === 'number' && Number.isFinite(new Date(timestamp).getTime())
+    && timestamp <= Date.now() + 60_000 && !!data
+    && [data.followers, data.publicRepos, data.totalStars, data.totalCommits]
+      .every(n => Number.isSafeInteger(n) && n >= 0)
+    && Array.isArray(data.recentRepos) && data.recentRepos.length <= 4
+    && data.recentRepos.every(r => r && typeof r.name === 'string' && /^[\w.-]+$/.test(r.name)
+      && (r.description === null || typeof r.description === 'string')
+      && (r.language === null || typeof r.language === 'string')
+      && typeof r.pushed_at === 'string' && Number.isFinite(Date.parse(r.pushed_at))
+      && Number.isSafeInteger(r.stargazers_count));
 }
 
-async function fetchGithubData(): Promise<GithubData> {
-  const cached = readCache();
-  if (cached && Date.now() - cached.timestamp < CACHE_TTL) return cached.data;
-
-  // The search endpoint fails independently (stricter rate limit, flaky CORS
-  // headers) — it must never take the other stats down with it.
-  const [userRes, reposRes, commitsRes] = await Promise.all([
-    fetch(`https://api.github.com/users/${GITHUB_USERNAME}`),
-    fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=pushed`),
-    fetch(`https://api.github.com/search/commits?q=author:${GITHUB_USERNAME}&per_page=1`).catch(() => null),
-  ]);
-
-  // Rate-limited (60 req/h per IP, easy to hit on a shared network): show the last known stats
-  if (!userRes.ok || !reposRes.ok) {
-    if (cached) return cached.data;
-    throw new Error('GitHub API request failed');
-  }
-
-  const user = await userRes.json();
-  const repos: RepoInfo[] = await reposRes.json();
-  const totalCommits = commitsRes?.ok ? (await commitsRes.json()).total_count : 0;
-
-  const data: GithubData = {
-    followers: user.followers,
-    publicRepos: user.public_repos,
-    totalStars: repos.reduce((sum, r) => sum + r.stargazers_count, 0),
-    totalCommits,
-    recentRepos: repos.slice(0, 4).map(r => ({
-      name: r.name,
-      description: r.description,
-      html_url: r.html_url,
-      language: r.language,
-      stargazers_count: r.stargazers_count,
-      pushed_at: r.pushed_at,
-    })),
-  };
-
+function initialStats(): Snapshot {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ data, timestamp: Date.now() }));
-  } catch { /* storage full or blocked */ }
-  return data;
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
+    if (valid(cached) && cached.timestamp > snapshot.timestamp) return cached;
+  } catch { /* Storage blocked or corrupt. */ }
+  return snapshot;
 }
 
 export function GithubStats({ theme }: { theme: 'light' | 'dark' }) {
   const { t, i18n } = useTranslation();
   const [calendar, nearCalendar] = useNearViewport<HTMLDivElement>('500px');
-  const [data, setData] = useState<GithubData | null>(null);
+  // A CDN response can itself be stale. Check only the cache at mount so
+  // applying that response never starts a second request.
+  const [initial] = useState(initialStats);
+  const [stats, setStats] = useState(initial);
+  const { data, timestamp } = stats;
 
   useEffect(() => {
-    fetchGithubData()
-      .then(setData)
-      .catch(err => console.error('Error fetching GitHub stats:', err));
-  }, []);
+    if (!nearCalendar || (initial !== snapshot && Date.now() - initial.timestamp < CACHE_TTL)) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 6000);
+    async function refresh() {
+      const response = await fetch('/api/github-stats', { signal: controller.signal });
+      if (!response.ok) return;
+      const next: unknown = await response.json();
+      if (controller.signal.aborted || !valid(next) || next.timestamp <= initial.timestamp) return;
+      setStats(next);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(next)); } catch { /* Optional cache. */ }
+    }
+    refresh().catch(() => { /* Keep the dated fallback offline. */ })
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [nearCalendar, initial]);
 
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
 
@@ -136,51 +126,51 @@ export function GithubStats({ theme }: { theme: 'light' | 'dark' }) {
         )}
       </div>
 
-      {data && (
-        <div className="mt-8 grid md:grid-cols-12 gap-8">
-          <dl className="md:col-span-4 grid grid-cols-2 gap-px bg-rule border border-rule rounded-lg overflow-hidden self-start">
-            {[
-              { label: t('github.followers'), value: data.followers },
-              { label: t('github.repos'),     value: data.publicRepos },
-              { label: t('github.commits'),   value: data.totalCommits >= 500 ? '500+' : data.totalCommits || '—' },
-              { label: t('github.stars'),     value: data.totalStars },
-            ].map(({ label, value }) => (
-              <div key={label} className="bg-paper-raised p-4">
-                <dt className="text-sm text-mute">{label}</dt>
-                <dd className="mt-1 text-2xl font-bold tabular-nums">{value}</dd>
+      <p className="mt-4 text-sm text-slate">
+        {t('github.updated')} <time dateTime={new Date(timestamp).toISOString()}>{new Date(timestamp).toLocaleDateString(locale)}</time>
+      </p>
+      <div className="mt-8 grid md:grid-cols-12 gap-8">
+        <dl className="md:col-span-4 grid grid-cols-2 gap-px bg-rule border border-rule rounded-lg overflow-hidden self-start">
+          {[
+            { label: t('github.followers'), value: data.followers },
+            { label: t('github.repos'),     value: data.publicRepos },
+            { label: t('github.commits'),   value: data.totalCommits >= 500 ? '500+' : data.totalCommits || '—' },
+            { label: t('github.stars'),     value: data.totalStars },
+          ].map(({ label, value }) => (
+            <div key={label} className="bg-paper-raised p-4">
+              <dt className="text-sm text-mute">{label}</dt>
+              <dd className="mt-1 text-2xl font-bold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul className="md:col-span-8 border-t border-rule">
+          {data.recentRepos.map(repo => (
+            <li key={repo.name} className="py-4 border-b border-rule">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <a href={`https://github.com/${GITHUB_USERNAME}/${repo.name}`} target="_blank" rel="noreferrer" className="font-semibold text-link">{repo.name}</a>
+                <span className="text-sm text-mute">
+                  {t('github.updated')} {new Date(repo.pushed_at).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}
+                </span>
               </div>
-            ))}
-          </dl>
-
-          <ul className="md:col-span-8 border-t border-rule">
-            {data.recentRepos.map(repo => (
-              <li key={repo.name} className="py-4 border-b border-rule">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <a href={repo.html_url} target="_blank" rel="noreferrer" className="font-semibold text-link">{repo.name}</a>
-                  <span className="text-sm text-mute">
-                    {t('github.updated')} {new Date(repo.pushed_at).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}
-                  </span>
-                </div>
-                {repo.description && <p className="mt-1 text-sm text-slate line-clamp-2">{repo.description}</p>}
-                {(repo.language || repo.stargazers_count > 0) && (
-                  <p className="mt-2 flex items-center gap-4 text-sm text-slate">
-                    {repo.language && (
-                      <span className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-full" aria-hidden="true"
-                          style={{ backgroundColor: LANGUAGE_COLORS[repo.language] ?? 'var(--mute)' }} />
-                        {repo.language}
-                      </span>
-                    )}
-                    {repo.stargazers_count > 0 && (
-                      <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5" aria-hidden="true" />{repo.stargazers_count}</span>
-                    )}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+              {repo.description && <p className="mt-1 text-sm text-slate line-clamp-2">{repo.description}</p>}
+              {(repo.language || repo.stargazers_count > 0) && (
+                <p className="mt-2 flex items-center gap-4 text-sm text-slate">
+                  {repo.language && (
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full" aria-hidden="true"
+                        style={{ backgroundColor: LANGUAGE_COLORS[repo.language] ?? 'var(--mute)' }} />
+                      {repo.language}
+                    </span>
+                  )}
+                  {repo.stargazers_count > 0 && (
+                    <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5" aria-hidden="true" />{repo.stargazers_count}</span>
+                  )}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

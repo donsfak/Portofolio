@@ -1,4 +1,3 @@
-import { Signal } from './Signal';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownRight, Download, MapPin } from 'lucide-react';
 import { LOCATION } from '../data/portfolio';
@@ -33,7 +32,9 @@ export function Hero() {
           currentTarget.style.removeProperty('--dx');
           currentTarget.style.removeProperty('--dy');
         }}>
-        <Signal />
+        <div className="signal" aria-hidden="true">
+          <span style={{ maskImage: "url(/signal.svg)" }} />
+        </div>
         <div className="portrait-print">
           <img src="/assets/portrait-soro.webp" alt={t('hero.portraitAlt')} width={360} height={450} fetchPriority="high"
             srcSet="/assets/thumbs/portrait-480.webp 480w, /assets/thumbs/portrait-800.webp 800w, /assets/portrait-soro.webp 1122w"
