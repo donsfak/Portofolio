@@ -8,7 +8,13 @@ import { EMAIL, GITHUB_URL, LINKEDIN_URL, LOCATION, PHONE } from '../data/portfo
 const EMAILJS_SERVICE_ID  = import.meta.env.VITE_EMAILJS_SERVICE_ID  || '';
 const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || '';
 const EMAILJS_PUBLIC_KEY  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY  || '';
-const EMAILJS_READY = Boolean(EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID && EMAILJS_PUBLIC_KEY);
+function canLoadEmailJS() {
+  if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) return false;
+  // The SDK reads this property during module initialization. Some privacy
+  // settings throw even on access, before the SDK can send a request.
+  try { return Boolean(window.localStorage); } catch { return false; }
+}
+const EMAILJS_READY = canLoadEmailJS();
 
 // Browser-side duplicate protection only. Never persist the form contents.
 const RETRY_KEY = 'portfolio-contact-retry-at';
@@ -141,7 +147,7 @@ export function Contact() {
       return;
     }
 
-    // If EmailJS is not configured, fall back to mailto
+    // When EmailJS is unavailable, open a draft instead.
     if (!EMAILJS_READY) {
       const subject = encodeURIComponent(`[Portfolio] ${fd.get('subject') || 'Message'}`);
       const body = encodeURIComponent(

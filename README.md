@@ -152,7 +152,8 @@ To receive messages directly in your inbox:
 
 The browser rejects concurrent submissions and stores only a retry timestamp in local storage.
 The initial cooldown is 10 seconds, extended to 30 seconds after success or 60 seconds on HTTP 429.
-If storage is unavailable the current tab keeps the deadline in memory. The mailto fallback is unaffected.
+When writes are blocked the current tab keeps the deadline in memory. If the browser denies access
+to the storage object entirely, the SDK cannot initialize and the form offers the mailto fallback.
 These are duplicate-send safeguards. Provider-side abuse controls and account quotas remain necessary.
 The Vercel firewall does not govern direct browser calls to EmailJS.
 

@@ -500,6 +500,19 @@ if (!EMAILJS_BASE) {
   await submit.click();
   await page.getByText('Message envoyé', { exact: true }).waitFor({ timeout: 5000 });
   record('EmailJS : nouvel envoi possible après le délai 429', calls.length === 4);
+
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } });
+    window.open = url => { window.draft = url; return null; };
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await fill();
+  await submit.click();
+  const draft = await page.evaluate(() => window.draft);
+  record('EmailJS : accès au stockage interdit, brouillon sans annonce de succès',
+    calls.length === 4 && draft?.startsWith('mailto:') &&
+    (await page.locator('#contact [role=status]').innerText()).includes('depuis votre messagerie') &&
+    !(await page.locator('#contact').innerText()).includes('Message envoyé'));
   await ctx.close();
 }
 
