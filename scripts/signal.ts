@@ -8,10 +8,7 @@ const rows = Array.from({ length: 32 }, (_, row) => {
   }).join('');
 });
 
-export function Signal() {
-  return (
-    <svg className="signal" viewBox="0 0 800 480" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeDasharray="0.1 7">
-      {rows.map((d, i) => <path key={i} d={d} strokeWidth={1 + i / 24} />)}
-    </svg>
-  );
-}
+// Generate once in Vite, outside the browser's critical rendering path.
+export const signal = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none" stroke="black" stroke-linecap="round" stroke-dasharray="0.1 7">
+${rows.map((d, i) => `<path d="${d}" stroke-width="${1 + i / 24}"/>`).join('')}
+</svg>`;

@@ -1,9 +1,18 @@
-import { defineConfig, loadEnv } from 'vite';
+import { signal } from './scripts/signal.ts';
+import { readFileSync } from 'node:fs';
+import { defineConfig, loadEnv, type PreviewServer, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { checkEmailjsEnv, formatEmailjsProblems } from './scripts/emailjs-env.mjs';
 
-// https://vitejs.dev/config/
+// Plain Vite has no serverless runtime. Keep the same response shape offline.
+function serveSnapshot(server: ViteDevServer | PreviewServer) {
+  server.middlewares.use('/api/github-stats', (_, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(readFileSync(new URL('./src/data/github-snapshot.json', import.meta.url)));
+  });
+}
+
 export default defineConfig(({ command, mode }) => {
   // Fail the build (Vercel, CI) on an unusable EmailJS setup rather than ship
   // a contact form that errors in production. loadEnv also reads process.env.
@@ -13,7 +22,22 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), {
+      name: 'signal-svg',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'signal.svg', source: signal });
+      },
+      configureServer(server) {
+        server.middlewares.use('/signal.svg', (_, res) => {
+          res.setHeader('Content-Type', 'image/svg+xml');
+          res.end(signal);
+        });
+      },
+    }, {
+      name: 'local-github-snapshot',
+      configureServer: serveSnapshot,
+      configurePreviewServer: serveSnapshot,
+    }],
     server: {
       host: 'localhost',
       port: 5173,

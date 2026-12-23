@@ -112,6 +112,18 @@ Drop the image into `public/assets/` and it will appear in the Projects section.
   The site selects the language in `src/lib/useCv.ts`.
   Run `python3 tests/cv.py` with Node 22, Chromium and Poppler installed to check the committed CVs and compare two isolated builds.
 
+## GitHub activity
+
+The page displays a dated snapshot of public statistics from `src/data/github-snapshot.json`.
+When the calendar approaches the viewport, the browser checks `/api/github-stats` unless it has a recent local copy.
+Vercel caches successful responses for 30 minutes and retries fallback responses after one minute.
+The endpoint reads only public data for donsfak, with a four-second timeout and no access token.
+Stars cover up to 100 recently pushed repositories. Commit search can fall back independently.
+The contribution calendar uses its own provider.
+
+Plain Vite serves the checked-in snapshot. To refresh it, save a successful response from the deployed
+endpoint after verifying its timestamp, public repository names and counts. Run `npm run test:unit`.
+
 ## Contact form (EmailJS)
 
 Without configuration the form falls back to **mailto**: it opens the visitor's email app with

@@ -1,6 +1,7 @@
 // Suite de tests de résistance du portfolio (Playwright, Chromium headless).
 // Usage : npm run build && npm run preview -- --port 4173  puis  npm run test:resilience
 // (premier lancement : npx playwright-core install chromium)
+import snapshot from '../src/data/github-snapshot.json' with { type: 'json' };
 import { chromium } from 'playwright-core';
 
 const BASE = process.argv[2] || 'http://localhost:4173';
@@ -15,8 +16,7 @@ const browser = await chromium.launch();
 async function newPage({ realGithub = false, ...opts } = {}, init) {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, ...opts });
   if (init) await ctx.addInitScript(init);
-  // GitHub API mocked so results don't depend on this machine's 60 req/h quota
-  if (!realGithub) await ctx.route(/api\.github\.com/, r => r.fulfill({ json: r.request().url().includes('/repos') ? [] : { followers: 1, public_repos: 1, total_count: 1 } }));
+  if (!realGithub) await ctx.route('**/api/github-stats', r => r.fulfill({ json: snapshot }));
   const page = await ctx.newPage();
   const log = { errors: [], csp: [], failed: [], dialogs: [] };
   page.on('pageerror', e => log.errors.push(e.message));
@@ -89,7 +89,7 @@ const rootFilled = page => page.evaluate(() => (document.getElementById('root')?
 // 2. Services tiers indisponibles (GitHub API, skillicons, Google Fonts, calendrier)
 {
   const { ctx, page, log } = await newPage();
-  await ctx.route(/api\.github\.com|jogruber|skillicons\.dev|fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  await ctx.route(/github-stats|jogruber|skillicons\.dev|fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await page.goto(BASE, { waitUntil: 'networkidle' });
   const sections = await page.evaluate(() => ['about', 'experience', 'projects', 'skills', 'contact'].every(id => document.getElementById(id)));
   record('Tiers coupés : la page reste utilisable', (await rootFilled(page)) && sections && log.errors.filter(e => !/Failed to fetch|net::|GitHub/i.test(e)).length === 0);
@@ -133,16 +133,33 @@ for (const [label, init] of [
   await ctx.close();
 }
 
-// 5b. GitHub rate-limit (403) avec un cache expiré : on garde les dernières stats
-{
-  const stale = JSON.stringify({ timestamp: 0, data: { followers: 42, publicRepos: 15, totalStars: 3, totalCommits: 120, recentRepos: [] } });
+// The first visit has dated data even when the proxy is offline. Refresh once
+// near the calendar, and never replace newer local data with a stale response.
+for (const scenario of ['offline', 'stale', 'fresh', 'malformed']) {
   const { ctx, page } = await newPage({ realGithub: true });
-  await ctx.addInitScript(s => localStorage.setItem('github-stats-cache', s), stale);
-  await ctx.route(/api\.github\.com/, r => r.fulfill({ status: 403, json: { message: 'API rate limit exceeded' } }));
+  const data = { followers: 42, publicRepos: 15, totalStars: 3, totalCommits: 120, recentRepos: [] };
+  const cached = { timestamp: snapshot.timestamp + 1, data };
+  await ctx.addInitScript(({ cached, scenario }) => {
+    const now = Date.now;
+    Date.now = () => Math.max(now(), cached.timestamp + 3_600_000);
+    if (scenario !== 'offline') localStorage.setItem('github-stats-cache', JSON.stringify(cached));
+  }, { cached, scenario });
+  let calls = 0;
+  await ctx.route('**/api/github-stats', route => {
+    calls++;
+    if (scenario === 'offline') return route.abort();
+    const fresh = { timestamp: cached.timestamp + 1000, data: { ...data, followers: 73 } };
+    return route.fulfill({ json: scenario === 'stale' ? snapshot : scenario === 'fresh' ? fresh : { ...fresh, data: {} } });
+  });
   await page.goto(BASE, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(800);
-  const shown = await page.evaluate(() => document.body.innerText.includes('42'));
-  record('GitHub limité (403) : dernières stats affichées', shown);
+  const followers = page.locator('#github dd').first();
+  const initial = scenario === 'offline' ? snapshot.data.followers : 42;
+  record(`GitHub (${scenario}) : statistiques avant défilement`, calls === 0 && await followers.textContent() === String(initial));
+  await page.locator('#github').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some(r => r.name.endsWith('/api/github-stats')));
+  await page.waitForLoadState('networkidle');
+  record(`GitHub (${scenario}) : données après actualisation`,
+    calls === 1 && await followers.textContent() === String(scenario === 'fresh' ? 73 : initial));
   await ctx.close();
 }
 
