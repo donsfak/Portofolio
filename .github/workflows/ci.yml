@@ -57,7 +57,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: npm audit (high and critical only)
-        run: npm audit --audit-level=high --omit=optional
+        run: npm audit --audit-level=high
 
   resilience:
     name: Resilience tests (Playwright)
