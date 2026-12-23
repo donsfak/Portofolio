@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { NAV_LINKS } from '../data/portfolio';
@@ -7,14 +7,39 @@ import { useCv } from '../lib/useCv';
 interface NavbarProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
-  activeSection: string;
-  visible: boolean;
 }
 
-export function Navbar({ theme, onToggleTheme, activeSection, visible }: NavbarProps) {
+export function Navbar({ theme, onToggleTheme }: NavbarProps) {
   const { t, i18n } = useTranslation();
   const cv = useCv();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const [activeSection, setActiveSection] = useState('');
+  const [visible, setVisible] = useState(true);
+  const prevScrollPos = useRef(0);
+
+  // Scroll — registered once; the previous position lives in a ref
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setVisible(prevScrollPos.current > y || y < 10);
+      prevScrollPos.current = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Active section
+  useEffect(() => {
+    const obs = NAV_LINKS.map((id) => {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) setActiveSection(id); }, { rootMargin: '-40% 0px -55% 0px' });
+      o.observe(el);
+      return o;
+    });
+    return () => obs.forEach((o) => o?.disconnect());
+  }, []);
 
   const toggleMenu = () => setIsMenuOpen(v => !v);
   const isEn = i18n.language?.startsWith('en');
