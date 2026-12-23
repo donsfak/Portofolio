@@ -104,6 +104,7 @@
       },
       "openMail": "Open my email app"
     },
+    "rateLimited": "Sending paused. Your message is still in the form. Try again when the button is enabled (up to one minute) or email {{email}}.",
     "errorDesc": "The message could not be sent. Try again, or write directly to {{email}}.",
     "privacy": "The message goes straight to my inbox.",
     "mailtoNote": "The button opens your email app with the message filled in: send it from there.",

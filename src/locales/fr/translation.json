@@ -104,6 +104,7 @@
       },
       "openMail": "Ouvrir ma messagerie"
     },
+    "rateLimited": "Envoi suspendu. Votre message est conservé dans le formulaire. Réessayez quand le bouton sera disponible (une minute au maximum) ou écrivez à {{email}}.",
     "errorDesc": "Le message n’a pas pu être envoyé. Réessayez, ou écrivez directement à {{email}}.",
     "privacy": "Le message arrive directement dans ma boîte mail.",
     "mailtoNote": "Le bouton ouvre votre messagerie avec le message pré-rempli : envoyez-le depuis celle-ci.",

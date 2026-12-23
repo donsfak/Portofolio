@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Check, CheckCircle2, Copy, Loader2, Mail } from 'lucide-react';
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, LOCATION, PHONE } from '../data/portfolio';
@@ -9,6 +9,17 @@ const EMAILJS_SERVICE_ID  = import.meta.env.VITE_EMAILJS_SERVICE_ID  || '';
 const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || '';
 const EMAILJS_PUBLIC_KEY  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY  || '';
 const EMAILJS_READY = Boolean(EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID && EMAILJS_PUBLIC_KEY);
+
+// Browser-side duplicate protection only. Never persist the form contents.
+const RETRY_KEY = 'portfolio-contact-retry-at';
+const MAX_DELAY = 60_000;
+
+function readRetryAt() {
+  try {
+    const value = Number(localStorage.getItem(RETRY_KEY));
+    return value > 0 && value <= Date.now() + MAX_DELAY ? value : 0;
+  } catch { return 0; }
+}
 
 // ─── Validation ────────────────────────────────────────────────────────────────
 const FIELDS = ['from_name', 'from_email', 'subject', 'message'] as const;
@@ -66,6 +77,21 @@ export function Contact() {
   const formRef = useRef<HTMLFormElement>(null);
   // 'mailto' = the visitor's email app was opened with a draft: nothing is sent yet
   const [formState, setFormState] = useState<'idle' | 'sending' | 'success' | 'error' | 'mailto'>('idle');
+  const sending = useRef(false);
+  const retryAt = useRef(0);
+  const [blockedUntil, setBlockedUntil] = useState(0);
+
+  function reserve(delay: number) {
+    retryAt.current = Math.max(retryAt.current, readRetryAt(), Date.now() + delay);
+    try { localStorage.setItem(RETRY_KEY, String(retryAt.current)); } catch { /* In-memory guard remains. */ }
+  }
+
+  useEffect(() => {
+    if (!blockedUntil) return;
+    const timer = window.setTimeout(() => setBlockedUntil(0), blockedUntil - Date.now());
+    return () => window.clearTimeout(timer);
+  }, [blockedUntil]);
+
   const [copied, setCopied] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [attempted, setAttempted] = useState(false);
@@ -96,6 +122,7 @@ export function Contact() {
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (sending.current) return;
     const form = e.currentTarget;
     const fd = new FormData(form);
 
@@ -126,14 +153,33 @@ export function Contact() {
       return;
     }
 
+    const deadline = Math.max(retryAt.current, readRetryAt());
+    if (deadline > Date.now()) {
+      setBlockedUntil(deadline);
+      setFormState('idle');
+      return;
+    }
+
+    sending.current = true;
+    setBlockedUntil(0);
     setFormState('sending');
     try {
       const { default: emailjs } = await import('@emailjs/browser');
+      reserve(10_000);
       await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form, EMAILJS_PUBLIC_KEY);
+      reserve(30_000);
       setFormState('success');
       form.reset();
-    } catch {
-      setFormState('error');
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'status' in error && error.status === 429) {
+        reserve(MAX_DELAY);
+        setBlockedUntil(retryAt.current);
+        setFormState('idle');
+      } else {
+        setFormState('error');
+      }
+    } finally {
+      sending.current = false;
     }
   };
 
@@ -237,6 +283,12 @@ export function Contact() {
                   )}
                 </div>
 
+                {blockedUntil > 0 && (
+                  <p role="alert" className="p-3 rounded-md bg-danger-soft text-danger text-sm">
+                    {t('contact.rateLimited', { email: EMAIL })}
+                  </p>
+                )}
+
                 {formState === 'error' && (
                   <p role="alert" className="flex items-start gap-2 p-3 rounded-md bg-danger-soft text-danger text-sm">
                     <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
@@ -245,7 +297,7 @@ export function Contact() {
                 )}
 
                 <div className="flex flex-wrap items-center gap-4 pt-1">
-                  <button type="submit" disabled={formState === 'sending'} className="btn-primary">
+                  <button type="submit" disabled={formState === 'sending' || blockedUntil > 0} className="btn-primary">
                     {formState === 'sending' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                     {formState === 'sending' ? t('contact.form.sending') : EMAILJS_READY ? t('contact.form.send') : t('contact.form.openMail')}
                   </button>

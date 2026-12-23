@@ -36,14 +36,39 @@ async function loadStats() {
   };
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
-    return res.status(405).end();
+// One refresh per warm instance, even across simultaneous CDN misses.
+// No IP addresses or request-specific keys are retained.
+export function createHandler() {
+  let latest = snapshot;
+  let expiresAt = 0;
+  let pending;
+
+  async function refresh() {
+    try {
+      latest = await loadStats();
+      expiresAt = Date.now() + 30 * 60_000;
+    } catch {
+      // Retain the last successful response and back off even on a cold start.
+      expiresAt = Date.now() + 60_000;
+    } finally {
+      pending = undefined;
+    }
   }
-  const result = await loadStats().catch(() => snapshot);
-  // Retry outages sooner. Preserve the snapshot date so clients can keep newer data.
-  const ttl = result === snapshot ? 60 : 1800;
-  res.setHeader('Cache-Control', `public, max-age=60, s-maxage=${ttl}, stale-while-revalidate=86400`);
-  return res.status(200).json(result);
+
+  return async function handler(req, res) {
+    if (req.method !== 'GET') {
+      res.setHeader('Allow', 'GET');
+      return res.status(405).end();
+    }
+    if (Date.now() >= expiresAt) {
+      pending ??= refresh();
+      await pending;
+    }
+    // Do not renew the full CDN lifetime on a warm cache hit.
+    const ttl = Math.max(1, Math.ceil((expiresAt - Date.now()) / 1000));
+    res.setHeader('Cache-Control', `public, max-age=${Math.min(ttl, 60)}, s-maxage=${ttl}, stale-while-revalidate=86400`);
+    return res.status(200).json(latest);
+  };
 }
+
+export default createHandler();

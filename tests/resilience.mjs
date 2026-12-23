@@ -436,6 +436,7 @@ if (!EMAILJS_BASE) {
   console.log('SKIP  Formulaire EmailJS — EMAILJS_BASE non défini (voir le job CI resilience)');
 } else {
   const { ctx, page } = await newPage();
+  await page.clock.install();
   const calls = [];
   let status = 200;
   await ctx.route(/api\.emailjs\.com/, r => { calls.push(r.request().postData() || ''); r.fulfill({ status, body: status === 200 ? 'OK' : 'Bad request' }); });
@@ -462,6 +463,18 @@ if (!EMAILJS_BASE) {
   record('EmailJS : la requête porte from_name, from_email, subject, message', calls.length === 1 && fields.length === 4 && body.includes('awa@banque.ci'), `champs=${fields.join(',')}`);
   record('EmailJS : succès confirmé seulement après réponse 200', sent);
 
+  const submit = page.locator('form button[type=submit]');
+  const alert = page.locator('#contact [role=alert]');
+  // A reload must not immediately consume another delivery from the quota.
+  await page.reload({ waitUntil: 'networkidle' });
+  await fill();
+  await submit.click();
+  await alert.waitFor({ timeout: 5000 });
+  record('EmailJS : deuxième envoi suspendu après rechargement',
+    calls.length === 1 && await submit.isDisabled() && (await alert.textContent()).includes('Envoi suspendu'));
+  await page.clock.fastForward(31_000);
+  record('EmailJS : envoi de nouveau disponible', await submit.isEnabled());
+
   // Service failure: visible error, no success claim
   status = 500;
   await page.goto(EMAILJS_BASE, { waitUntil: 'networkidle' });
@@ -472,7 +485,21 @@ if (!EMAILJS_BASE) {
     alert: document.querySelector('#contact [role=alert]')?.textContent || '',
     claimsSent: /Message envoyé|Message sent/.test(document.getElementById('contact').innerText),
   }));
-  record('EmailJS : une erreur 5xx affiche l’alerte, sans prétendre l’envoi', err.alert.length > 0 && !err.claimsSent, err.alert.slice(0, 60));
+  record('EmailJS : une erreur 5xx affiche l’alerte, sans prétendre l’envoi', calls.length === 2 && err.alert.length > 0 && !err.claimsSent, err.alert.slice(0, 60));
+  await page.clock.fastForward(11_000);
+  status = 429;
+  await page.locator('#contact form').evaluate(form => {
+    form.requestSubmit();
+    form.requestSubmit();
+  });
+  await alert.filter({ hasText: 'Envoi suspendu' }).waitFor({ timeout: 5000 });
+  record('EmailJS : double soumission bloquée et brouillon conservé après 429',
+    calls.length === 3 && await submit.isDisabled() && (await page.inputValue('textarea[name=message]')).includes('stage'));
+  await page.clock.fastForward(61_000);
+  status = 200;
+  await submit.click();
+  await page.getByText('Message envoyé', { exact: true }).waitFor({ timeout: 5000 });
+  record('EmailJS : nouvel envoi possible après le délai 429', calls.length === 4);
   await ctx.close();
 }
 
