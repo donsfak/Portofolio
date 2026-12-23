@@ -5,6 +5,12 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { checkEmailjsEnv, formatEmailjsProblems } from './scripts/emailjs-env.mjs';
 
+// Exercise the deployment policy in browser tests without restricting dev HMR.
+const deployment = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'));
+const previewHeaders = Object.fromEntries(deployment.headers[0].headers.map(
+  ({ key, value }: { key: string; value: string }) => [key, value],
+));
+
 // Plain Vite has no serverless runtime. Keep the same response shape offline.
 function serveSnapshot(server: ViteDevServer | PreviewServer) {
   server.middlewares.use('/api/github-stats', (_, res) => {
@@ -38,6 +44,7 @@ export default defineConfig(({ command, mode }) => {
       configureServer: serveSnapshot,
       configurePreviewServer: serveSnapshot,
     }],
+    preview: { headers: previewHeaders },
     server: {
       host: 'localhost',
       port: 5173,

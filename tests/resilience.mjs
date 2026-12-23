@@ -36,8 +36,13 @@ const rootFilled = page => page.evaluate(() => (document.getElementById('root')?
 {
   const { ctx, page, log } = await newPage();
   const t0 = Date.now();
-  await page.goto(BASE, { waitUntil: 'networkidle' });
+  const response = await page.goto(BASE, { waitUntil: 'networkidle' });
   const loadMs = Date.now() - t0;
+  const headers = response.headers();
+  record('En-têtes HTTP : isolation et protection contre le cadrage',
+    headers['content-security-policy']?.includes("frame-ancestors 'none'") &&
+    headers['x-frame-options'] === 'DENY' && headers['x-content-type-options'] === 'nosniff' &&
+    headers['cross-origin-opener-policy'] === 'same-origin');
   await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } });
   await page.waitForTimeout(1500);
   const broken = await page.evaluate(() => [...document.images].filter(i => i.complete && i.naturalWidth === 0).map(i => i.getAttribute('src')));

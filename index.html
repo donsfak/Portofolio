@@ -5,12 +5,10 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Security: GitHub Pages cannot set HTTP headers, so CSP lives here.
-         Allowed hosts: GitHub API + contributions API (stats), skillicons (skill logos),
-         Google Fonts, EmailJS (contact form). -->
+    <!-- Static-host fallback. Vercel adds frame-ancestors via the HTTP header. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://skillicons.dev https://avatars.githubusercontent.com; connect-src 'self' https://github-contributions-api.jogruber.de https://api.emailjs.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://skillicons.dev https://avatars.githubusercontent.com; connect-src 'self' https://github-contributions-api.jogruber.de https://api.emailjs.com; object-src 'none'; base-uri 'none'; frame-src 'none'; script-src-attr 'none'; form-action 'self'; upgrade-insecure-requests"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="color-scheme" content="dark light" />
