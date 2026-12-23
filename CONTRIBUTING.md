@@ -35,7 +35,23 @@ Vercel builds a preview URL for every PR — open it before merging.
 | quality | `npm run lint:contrast` | A design-token text/background pair drops below WCAG AA |
 | audit (non-blocking, also weekly) | `npm audit --audit-level=high` | A high or critical advisory in dependencies — shows red but does not block the merge |
 | quality | `npm run build` | Vite build fails |
-| resilience | `npm run test:resilience` | Any of the 34 Playwright checks fails (offline GitHub API, corrupted storage, XSS, form error state, a11y, 360 px layout, memory) |
+| resilience | `npm run test:resilience` | Any of the Playwright checks fails (offline GitHub API, corrupted storage, XSS, form error state, a11y, 360 px layout, memory) |
+
+### Security review
+
+The DevSecOps workflow runs on pull requests, pushes to main, Monday at 05:23 UTC and manual dispatch.
+CodeQL analyzes JavaScript/TypeScript and Actions workflows without running the build. Check the
+Security tab for findings even if analysis completed successfully. Only CodeQL can upload security events.
+
+Gitleaks checks the fetched Git history with full redaction. Run `gitleaks git --redact=100 --log-opts=--all .`
+locally with Gitleaks 8.30.1. When upgrading, update the version and the release archive's SHA-256 together.
+Never post a detected credential in an issue or PR. Revoke or rotate it immediately and follow the provider's
+incident procedure before removing it from the repository.
+
+Dependency review checks PR changes for newly introduced high or critical advisories.
+The existing npm audit covers the full lockfile including optional dependencies. Dependabot checks
+npm and Actions weekly. Security update PRs require review like any other change.
+The repository's branch protection settings determine which checks are mandatory.
 
 Run the resilience suite locally:
 
