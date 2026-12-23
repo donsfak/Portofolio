@@ -7,9 +7,7 @@ import { checkEmailjsEnv, formatEmailjsProblems } from './scripts/emailjs-env.mj
 
 // Exercise the deployment policy in browser tests without restricting dev HMR.
 const deployment = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'));
-const previewHeaders = Object.fromEntries(deployment.headers[0].headers.map(
-  ({ key, value }: { key: string; value: string }) => [key, value],
-));
+const previewHeaders: { key: string; value: string }[] = deployment.headers[0].headers;
 
 // Plain Vite has no serverless runtime. Keep the same response shape offline.
 function serveSnapshot(server: ViteDevServer | PreviewServer) {
@@ -42,9 +40,15 @@ export default defineConfig(({ command, mode }) => {
     }, {
       name: 'local-github-snapshot',
       configureServer: serveSnapshot,
-      configurePreviewServer: serveSnapshot,
+      configurePreviewServer(server) {
+        // Install before the snapshot middleware, which ends the response itself.
+        server.middlewares.use((_, res, next) => {
+          for (const { key, value } of previewHeaders) res.setHeader(key, value);
+          next();
+        });
+        serveSnapshot(server);
+      },
     }],
-    preview: { headers: previewHeaders },
     server: {
       host: 'localhost',
       port: 5173,

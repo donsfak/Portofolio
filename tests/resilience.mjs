@@ -1,6 +1,7 @@
 // Suite de tests de résistance du portfolio (Playwright, Chromium headless).
 // Usage : npm run build && npm run preview -- --port 4173  puis  npm run test:resilience
 // (premier lancement : npx playwright-core install chromium)
+import deployment from '../vercel.json' with { type: 'json' };
 import snapshot from '../src/data/github-snapshot.json' with { type: 'json' };
 import { chromium } from 'playwright-core';
 
@@ -39,10 +40,14 @@ const rootFilled = page => page.evaluate(() => (document.getElementById('root')?
   const response = await page.goto(BASE, { waitUntil: 'networkidle' });
   const loadMs = Date.now() - t0;
   const headers = response.headers();
-  record('En-têtes HTTP : isolation et protection contre le cadrage',
-    headers['content-security-policy']?.includes("frame-ancestors 'none'") &&
-    headers['x-frame-options'] === 'DENY' && headers['x-content-type-options'] === 'nosniff' &&
-    headers['cross-origin-opener-policy'] === 'same-origin');
+  const protectedResponse = values => deployment.headers[0].headers.every(
+    ({ key, value }) => values[key.toLowerCase()] === value,
+  );
+  record('En-têtes HTTP : accueil', protectedResponse(headers));
+  for (const path of ['/api/github-stats', '/assets/CV_Falibeta_Soro.pdf', '/assets/CV_Falibeta_Soro_EN.pdf', '/signal.svg']) {
+    const resource = await page.request.get(BASE + path);
+    record(`En-têtes HTTP : ${path}`, resource.ok() && protectedResponse(resource.headers()));
+  }
   await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } });
   await page.waitForTimeout(1500);
   const broken = await page.evaluate(() => [...document.images].filter(i => i.complete && i.naturalWidth === 0).map(i => i.getAttribute('src')));
