@@ -263,6 +263,20 @@
     @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16;
   }
 
+  /* Skip offscreen layout on phones. Keep anchors in the DOM and reuse
+     measured heights once each section has been laid out. */
+  @media screen and (max-width: 47.99rem) {
+    /* Fragment navigation needs exact heights above the destination. */
+    main:not(:has(> section:target)) > section[id] {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto var(--section-size, 60rem);
+    }
+    #projects { --section-size: 190rem; }
+    #method, #experience { --section-size: 95rem; }
+    #skills { --section-size: 140rem; }
+    #contact { --section-size: 75rem; }
+  }
+
   /* Section header row: heading left, optional note right */
   .section-head {
     @apply flex flex-wrap items-end justify-between gap-4 mb-8 md:mb-10;

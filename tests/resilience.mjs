@@ -242,6 +242,16 @@ for (const [label, init] of [
   await page.goto(BASE, { waitUntil: 'networkidle' });
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   record('Mobile 360 px : pas de scroll horizontal', over <= 0, `${over}px de débordement`);
+  // Estimated section heights must not displace the target of a menu link.
+  await page.locator('nav button[aria-expanded]').click();
+  await page.locator('nav a[href="#contact"]:visible').click();
+  await page.waitForFunction(() => location.hash === '#contact' && window.scrollY > 0);
+  await page.waitForFunction(() => {
+    const target = document.getElementById('contact');
+    return Math.abs(target.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 2;
+  }, undefined, { timeout: 5000 });
+  record('Mobile : le menu mène au formulaire sous la barre de navigation',
+    await page.locator('#contact h2').evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
   await ctx.close();
 }
 

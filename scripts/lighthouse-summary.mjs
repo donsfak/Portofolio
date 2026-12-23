@@ -35,6 +35,9 @@ for (const id of ['performance', 'accessibility', 'best-practices', 'seo']) {
 }
 measure('LCP (ms)', r => r.audits['largest-contentful-paint'].numericValue, 2500, false);
 measure('CLS', r => r.audits['cumulative-layout-shift'].numericValue, 0.1, false);
+if (profile === 'mobile') {
+  measure('TBT (ms)', r => r.audits['total-blocking-time'].numericValue, 200, false);
+}
 const summary = rows.join('\n') + '\n';
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
 else console.log(summary);
