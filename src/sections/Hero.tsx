@@ -35,7 +35,9 @@ export function Hero() {
         }}>
         <Signal />
         <div className="portrait-print">
-          <img src="/assets/portrait-soro.webp" alt={t('hero.portraitAlt')} width={360} height={450}
+          <img src="/assets/portrait-soro.webp" alt={t('hero.portraitAlt')} width={360} height={450} fetchPriority="high"
+            srcSet="/assets/thumbs/portrait-480.webp 480w, /assets/thumbs/portrait-800.webp 800w, /assets/portrait-soro.webp 1122w"
+            sizes="(min-width: 1024px) 390px, (min-width: 768px) 40vw, 34vw"
             className="w-full aspect-[4/5] object-cover" />
         </div>
       </figure>

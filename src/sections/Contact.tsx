@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import emailjs from '@emailjs/browser';
 import { AlertCircle, Check, CheckCircle2, Copy, Loader2, Mail } from 'lucide-react';
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, LOCATION, PHONE } from '../data/portfolio';
 
@@ -129,6 +128,7 @@ export function Contact() {
 
     setFormState('sending');
     try {
+      const { default: emailjs } = await import('@emailjs/browser');
       await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form, EMAILJS_PUBLIC_KEY);
       setFormState('success');
       form.reset();
