@@ -296,6 +296,20 @@ for (const scenario of ['offline', 'stale', 'fresh', 'malformed']) {
   }));
   record('A11y : boutons ont un nom accessible', a11y.unnamedButtons === 0, `${a11y.unnamedButtons} sans nom`);
   record('A11y : liens icônes ont un nom accessible', a11y.unnamedLinks === 0, `${a11y.unnamedLinks} sans nom`);
+  for (const area of ['.hero', 'footer', '#projects']) {
+    const brands = area === '#projects' ? ['GitHub'] : ['GitHub', 'LinkedIn'];
+    for (const name of brands) {
+      const links = page.locator(area).getByRole('link', { name, exact: true });
+      const valid = await links.evaluateAll((items, brand) => items.length > 0 && items.every(link => {
+        const url = new URL(link.href);
+        const host = brand === 'GitHub' ? 'github.com' : 'www.linkedin.com';
+        const icon = link.querySelector('svg[aria-hidden="true"]');
+        return url.protocol === 'https:' && url.hostname === host && link.relList.contains('noreferrer')
+          && icon?.querySelector('path') && icon.getBoundingClientRect().width > 0;
+      }), name);
+      record(`Liens et icônes ${name} dans ${area}`, valid);
+    }
+  }
   record('A11y : champs reliés à un <label>', a11y.unlabeled === 0, `${a11y.unlabeled} non reliés`);
   record('HTML valide : pas de <button> dans <a>', a11y.nestedInteractive === 0, `${a11y.nestedInteractive} imbrications`);
   await page.getByRole('button', { name: /Captures|Screenshots/i }).first().click();

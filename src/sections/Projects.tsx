@@ -1,6 +1,7 @@
 import { lazy, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Github, Images } from 'lucide-react';
+import { Images } from 'lucide-react';
+import { Github } from '../components/BrandIcons';
 import { DeferredContent } from '../components/DeferredContent';
 import { PROJECTS, type Project } from '../data/portfolio';
 import { useNearViewport } from '../lib/useNearViewport';

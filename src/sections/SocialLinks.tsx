@@ -1,4 +1,5 @@
-import { Github, Linkedin, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
+import { Github, Linkedin } from '../components/BrandIcons';
 import { EMAIL, GITHUB_URL, LINKEDIN_URL } from '../data/portfolio';
 
 const SOCIALS = [
@@ -14,7 +15,7 @@ export function SocialLinks({ linkClassName }: { linkClassName: string }) {
       {SOCIALS.map(({ href, Icon, label }) => (
         <a key={href} href={href} aria-label={label} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer"
           className={linkClassName}>
-          <Icon className="w-5 h-5" />
+          <Icon className="w-5 h-5" aria-hidden="true" />
         </a>
       ))}
     </>
