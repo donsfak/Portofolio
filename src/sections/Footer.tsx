@@ -1,9 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { SocialLinks } from './SocialLinks';
 import { useCv } from '../lib/useCv';
+import license from '../../LICENSE?raw';
+
+const [termsFr, termsEn] = license.trim().split(/\r?\n---\r?\n/);
 
 export function Footer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const english = i18n.language.startsWith('en');
   const cv = useCv();
 
   return (
@@ -26,7 +30,15 @@ export function Footer() {
         </div>
       </div>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-band-rule text-2xs text-band-mute">
-        © {new Date().getFullYear()} Soro Falibeta. {t('footer.rights')} {t('footer.builtWith')}
+        <p>© {new Date().getFullYear()} Soro Falibeta. {t('footer.rights')} {t('footer.builtWith')}</p>
+        <details className="mt-2">
+          <summary className="w-fit cursor-pointer py-2 text-sm underline underline-offset-4 hover:text-band-ink focus-visible:outline-marker">
+            {english ? 'Terms of use' : 'Conditions d’utilisation'}
+          </summary>
+          <div className="max-w-prose whitespace-pre-line text-sm leading-relaxed text-band-ink">
+            {(english ? termsEn : termsFr).trim()}
+          </div>
+        </details>
       </div>
     </footer>
   );

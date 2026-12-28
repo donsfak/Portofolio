@@ -176,7 +176,15 @@ npm run check   # same gates as CI, minus the browser suite
 
 ## License
 
-MIT © 2025 Soro Falibeta
+© 2025–2026 Soro Falibeta. All rights reserved.
+
+This public portfolio is available for review under a [proprietary license (FR / EN)](./LICENSE).
+You may inspect the code, share the portfolio link and circulate the résumé for recruitment.
+For other uses, [request written permission](https://falibeta-soro-portofolio.vercel.app/#contact).
+
+Previously granted rights, including MIT permissions for earlier versions, remain in effect.
+Third-party materials retain their own terms, including [Archivo](public/fonts/Archivo-LICENSE.txt)
+and the [Lucide brand icons](public/lucide-brand-icons-LICENSE.txt).
 
 ## Resilience tests
 
