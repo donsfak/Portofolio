@@ -137,7 +137,7 @@ jobs:
           options=()
           if [[ "$PROFILE" == desktop ]]; then options+=(--preset=desktop); fi
           for i in 1 2 3; do
-            npx --yes lighthouse@13.9.1 "$url" "${options[@]}" --quiet \
+            node scripts/lighthouse.mjs "$url" "${options[@]}" --quiet \
               --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
               --output=json --output=html --output-path="reports/$PROFILE$i"
           done
