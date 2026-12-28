@@ -6,6 +6,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      # Revisit when typescript-eslint supports TypeScript 7.
+      - dependency-name: "typescript"
+        versions: [">=7.0.0 <8.0.0"]
     commit-message:
       prefix: "chore(deps)"
     groups:
